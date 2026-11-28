@@ -193,8 +193,8 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
             if parent_cls != "Leading":
                 m = rs.loc[idx] >= long_rs_min
                 wb_val, n_qual = _weighted_breadth(n_total, rs.loc[idx][m].tolist())
-                # Fibonacci Structural Health Gate: Micro Leader ETF must hold >= 60.0% 52W range
-                etf_ok = (etf_rs is None) or (etf_rs > MICRO_THEME_CONFIG["MIN_ETF_RS_LEADER"] and etf_rng >= 60.0)
+                # Fibonacci Structural Health Gate: Micro Leader ETF must hold >= 61.8% 52W range
+                etf_ok = (etf_rs is None) or (etf_rs > MICRO_THEME_CONFIG["MIN_ETF_RS_LEADER"] and etf_rng >= 61.8)
                 need = min_wb if etf_rs is not None else min_wb * MICRO_THEME_CONFIG["NO_ETF_BREADTH_MULTIPLIER"]
                 if etf_ok and wb_val >= need:
                     tier = "Micro Leader"

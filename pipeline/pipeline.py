@@ -150,7 +150,7 @@ def build_theme_classification(theme_strength):
 
         if total_themes == 1:
             theme_class = "Leading"
-        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= 60.0:
+        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= 61.8:
             theme_class = "Leading"
         elif rank_position >= lagging_start and rng_52w <= 38.2:
             theme_class = "Lagging"

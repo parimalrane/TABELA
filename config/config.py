@@ -3,14 +3,14 @@ THEME_STRENGTH_CONFIG = {
     "BENCHMARK_TICKER": "SPY",
 
     # Relative-return weights by ETF performance period.
-    # Fast Sector Rotation (Idea 3): Focus purely on immediate 1W, 1M, and 3M capital flow.
+    # Tide & Wave Framework: 1M Tide (60%) + 1W Wave (30%) + 1D Ripple (10%)
     "PERIOD_WEIGHTS": {
-        "Performance 1M (%)": 0.40,
-        "Performance 1W (%)": 0.20,
-        "Performance 3M (%)": 0.40,
+        "Performance 1M (%)": 0.60,
+        "Performance 1W (%)": 0.30,
+        "Performance 1D (%)": 0.10,
+        "Performance 3M (%)": 0.00,
         "Performance 6M (%)": 0.00,
         "Performance 1Y (%)": 0.00,
-        "Performance 1D (%)": 0.00,
     },
 
     # Theme aggregation mode: "aum_weighted" or "equal_weight".
@@ -35,7 +35,7 @@ BOTTOM_UP_THEME_CONFIG = {
     "SHRINKAGE_C": 10.0,                # Confidence weighting parameter (smooths small themes)
     "TOP_TIER_PCT": 0.20,               # Top 20% of themes = Leading (Pareto 20/20)
     "BOTTOM_TIER_PCT": 0.20,            # Bottom 20% of themes = Lagging (Pareto 20/20)
-    "FIBONACCI_LEADING_FLOOR": 60.0,    # Must hold >= 60.0% 52W Range to qualify as Leading
+    "FIBONACCI_LEADING_FLOOR": 61.8,  # Must hold >= 61.8% 52W Range to qualify as Leading (Strict Golden Ratio)
     "FIBONACCI_LAGGING_CEILING": 38.2,  # Must be <= 38.2% 52W Range to qualify as Lagging
     # Dual-Engine Composite Weights:
     "WEIGHT_TOP_DOWN_ETF": 0.50,        # 50% Macro Top-Down ETF momentum

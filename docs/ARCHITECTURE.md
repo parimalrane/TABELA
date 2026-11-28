@@ -333,6 +333,68 @@ No engine should modify upstream data.
 
 ---
 
+## 9.1 Thematic Leadership Framework: Tide & Wave + Intersection
+
+TABELA employs an institutional multi-timeframe alignment engine to separate real, persistent theme leaders from transient 1-day noise or dying momentum traps.
+
+```text
+               ┌────────────────────────────────────────────────────────┐
+               │              THE TIDE & WAVE FRAMEWORK                 │
+               │   60% 1-Month (Tide) + 30% 1-Week (Wave) + 10% Today   │
+               └───────────────────────────┬────────────────────────────┘
+                                           │
+         ┌─────────────────────────────────┴─────────────────────────────────┐
+         │                                                                   │
+         ▼                                                                   ▼
+┌───────────────────────────┐                                       ┌───────────────────────────┐
+│    TOP-DOWN MACRO (ETFs)  │                                       │   BOTTOM-UP BREADTH       │
+│    Top 20% Institutional  │                                       │   Top 20% Stock Breadth   │
+│    Capital Inflow (~7)    │                                       │   Near 52W Highs (~24)    │
+└─────────────┬─────────────┘                                       └─────────────┬─────────────┘
+              │                                                                   │
+              └───────────────────────────────┬───────────────────────────────────┘
+                                              │
+                                              ▼
+                           ┌─────────────────────────────────────┐
+                           │            INTERSECTION             │
+                           │     Double-Confirmed Themes (~5-7)  │
+                           │  + Strict 52W Range Floor >= 61.8%  │
+                           └──────────────────┬──────────────────┘
+                                              │
+                                              ▼
+                           ┌─────────────────────────────────────┐
+                           │          VIP SAFETY VALVE           │
+                           │   + Micro-Leader (Own Sub-ETF)      │
+                           │   + Elite Solo IPOs (~ANT, RS>=95)  │
+                           └──────────────────┬──────────────────┘
+                                              │
+                                              ▼
+                                  FINAL TRADINGVIEW WATCHLIST
+```
+
+### 1. Multi-Timeframe Alignment (The Three Gears)
+- **1-Month Tide (60% Weight)**: The heavy institutional anchor. Ensures capital has been steadily flowing into the theme over the trailing 20–22 trading days.
+- **1-Week Wave (30% Weight)**: Intermediate directional momentum. Confirms that institutions are continuing to accumulate this week.
+- **1-Day Ripple / Early Radar (10% Weight)**: Immediate-term confirmation. Does not drive the score, but acts as an early warning radar against bull traps and rotation reversals.
+
+### 2. Dual-Engine Double Confirmation (The Intersection)
+Rather than an arbitrary formula blend where a strong macro score can mask hollow stock participation, the system enforces double confirmation:
+- **Top-Down Door**: Theme must sit in the Top 20% of Macro ETF strength.
+- **Bottom-Up Door**: Constituent stocks must sit in the Top 20% of breadth ($\text{RS} \ge 75$ within $15\%$ of 52-week highs, smoothed via Bayesian shrinkage $C=10$).
+- **The Intersection**: Naturally isolates ~5 to 7 pure institutional leadership themes without arbitrary list sizing.
+
+### 3. Strict Fibonacci Golden Ratio Structural Gates
+- **Bullish Floor ($\ge 61.8\%$)**: Leading themes must hold the upper Golden Ratio tier of their 52-week range. Disqualifies dead-cat bounces in damaged secular downtrends (e.g. `KRE` at 50.5%, `XHB` at 41.0%).
+- **Bearish Ceiling ($\le 38.2\%$)**: Lagging themes must break down into the lower Fibonacci basement. Disqualifies routine pullbacks in secular bull markets (e.g. `CLOU`, `SKYY`).
+- **Neutral Pocket ($38.2\% - 61.8\%$)**: Middle chop is strictly suppressed ("ignore the middle mess").
+
+### 4. VIP Safety Valve (Emerging IPOs & Solo Leaders)
+New market shifts and high-profile IPOs (e.g., Anthropic `ANT`) often debut before Wall Street launches a dedicated ETF:
+- **Manual Whitelist (`data/unclassified_overrides.csv`)**: Allows direct elevation to Leading status.
+- **Elite RS Exception**: Stocks with $\text{RS} \ge 95$ within $15\%$ of highs and Zacks 1 or 2 pass through directly into the actionable watchlists, designated with a tilde prefix (`~ANT`).
+
+---
+
 # 10. Historical Data Architecture
 
 Historical information is built from three independent sources.

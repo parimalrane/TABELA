@@ -38,11 +38,11 @@ When rendering rows in the Theme Breadth table or assigning stocks to TradingVie
 ## 3. TradingView Watchlist Export Rules
 The TradingView export engine enforces strict quantitative rules:
 1. **All Active Table ETFs Included**: Every ETF displayed in the Theme Breadth Analysis table is extracted (both primary and secondary tokens).
-2. **Individual Multi-Timeframe Scoring vs SPY**: Every ETF is scored individually against `SPY` using unified weights ($20\%\text{ 1W} + 40\%\text{ 1M} + 40\%\text{ 3M}$).
-3. **Dual-Gate Structural Health Filter (Fibonacci 52-Week Range Position)**:
-   - **Leading ETF Gate (Long Header `###leading_ETF,`)**: An ETF must be outperforming `SPY` ($\text{Relative Score} \ge 0.0\%$) **AND** holding the upper Fibonacci tier of its annual range ($\text{52W Range} \ge 60.0\%$). This prevents defensive, counter-trend cushions near 52-week lows (e.g., `VOX`) and range-bound chop (e.g., `KRE` at $50.5\%$, `XHB` at $30.9\%$) from masquerading as market leaders.
+2. **Individual Multi-Timeframe Scoring vs SPY (Tide & Wave Framework)**: Every ETF is scored individually against `SPY` using the institutional Tide & Wave weights ($60\%\text{ 1M (Tide)} + 30\%\text{ 1W (Wave)} + 10\%\text{ 1D (Ripple/Confirmation)}$). Fast rotations are captured immediately while filtering out single-day whipsaws.
+3. **Dual-Gate Structural Health Filter (Strict Fibonacci Golden Ratio Position)**:
+   - **Leading ETF Gate (Long Header `###leading_ETF,`)**: An ETF must be outperforming `SPY` ($\text{Relative Score} \ge 0.0\%$) **AND** holding the upper Fibonacci tier of its annual range ($\text{52W Range} \ge 61.8\%$, strict Golden Ratio). This prevents defensive, counter-trend cushions near 52-week lows (e.g., `VOX`) and range-bound chop (e.g., `KRE` at $50.5\%$, `XHB` at $41.0\%$) from masquerading as market leaders.
    - **Lagging ETF Gate (Short Header `###lagging_ETF,`)**: An ETF must be underperforming `SPY` ($\text{Relative Score} < 0.0\%$) **AND** breaking down below the lower Fibonacci Golden Ratio ($\text{52W Range} \le 38.2\%$). This prevents routine pullbacks in secular bull uptrends (e.g., `CLOU`, `SKYY`, `IGV`) from triggering premature short watches.
-   - **Neutral Golden Pocket ($38.2\% - 60.0\%$)**: ETFs with conflicting signals or trapped in middle consolidations are excluded from both watchlists.
+   - **Neutral Golden Pocket ($38.2\% - 61.8\%$)**: ETFs with conflicting signals or trapped in middle consolidations are excluded from both watchlists ("ignore the middle mess").
    - ETFs without pricing data in the input files (e.g., unpriced or defunct funds) are excluded.
 4. **Actionable 1:1 Header Filter (Active Stock Pruning)**:
    - To keep TradingView watchlists completely actionable and avoid opening empty charts, an ETF is printed in `###leading_ETF,` or `###lagging_ETF,` **only if it has at least 1 qualified stock candidate** in its bucket below.
@@ -52,7 +52,21 @@ The TradingView export engine enforces strict quantitative rules:
 
 ---
 
-## 4. Formatting Rules
+## 4. The VIP Safety Valve: Unclassified Leaders & Emerging IPOs (`~`)
+Wall Street ETF issuers take months or years to launch an ETF for brand-new technological shifts or newly listed market leaders (e.g. Anthropic `ANT`, emerging quantum computing, frontier AI). 
+
+To ensure the system **never misses an elite new IPO or solo institutional runner**, TABELA includes a dedicated VIP Safety Valve:
+1. **Manual Whitelist Bypass (`data/unclassified_overrides.csv`)**:
+   - Any ticker entered here is immediately promoted to `Leading` status, bypassing ETF structural gates.
+   - It is marked in daily reports with a leading tilde (e.g., `~ANT`).
+2. **Elite Momentum Exception (Config Gate)**:
+   - Stocks with exceptional organic leadership ($\text{RS} \ge 95$, within $15\%$ of 52W high, Zacks 1 or 2) qualify for watchlist inclusion even if their broad sector ETF is sluggish or unmapped.
+3. **Dedicated Watchlist Bucket**:
+   - Unclassified leaders are exported into an actionable TradingView bucket (`###Unclassified_Leaders,ANT,...`) alongside the primary ETF watchlists.
+
+---
+
+## 5. Formatting Rules
 To maintain crisp terminal table alignment without truncation or excessive line-wrapping:
 1. **Always prefix with parent Sector SPDR tag**: `[XLK]`, `[XLE]`, `[XLV]`, `[XLF]`, `[XLI]`, `[XLB]`, `[XLU]`, `[XLY]`, `[XLP]`, `[XLRE]`.
 2. **Cap pure-play ETFs at 1 or 2 tickers**: Maximum string length should stay $\le 18$ characters where possible (e.g., `[XLK] CIBR, BUG`). For multi-ETF mappings like `Utilities,"[XLU] XLU, VPU"`, enclose strings with commas in double quotes in CSV files.
