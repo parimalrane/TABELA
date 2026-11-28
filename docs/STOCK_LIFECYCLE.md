@@ -52,19 +52,19 @@ To enter the `SHORT UNIVERSE (Screened Stage 4 Candidates)`:
 
 ## 3. TradingView Watchlist Segregation
 
-The output pipeline renders two distinct watchlists governed by a **Dual-Gate Structural Health Filter** (requiring both relative momentum vs `SPY` and 52-week range positioning):
+The output pipeline renders two distinct watchlists governed by a **Dual-Gate Structural Health Filter** (requiring both relative momentum vs `SPY` and Fibonacci 52-week range positioning):
 1. **TRADINGVIEW WATCHLIST : BULLISH**
-   - Header: `###leading_ETF,IYK,KIE,XLU,IHI,XRT,XPH,XBI,VNQ,`
-   - Gate: Relative Score $\ge 0.0\%$ vs `SPY` **AND** `52W Range >= 50.0%` **AND** $\ge 1$ qualified active stock in the watchlist below.
-   - Stock Buckets: Each qualified stock appears under its most granular pure-play ETF (e.g. `###XBI,REPL,VCEL,...`, `###XRT,CROX,WWW,...`).
+   - Header: `###leading_ETF,XRT,XPH,PEJ,`
+   - Gate: Relative Score $\ge 0.0\%$ vs `SPY` **AND** `52W Range >= 60.0%` (Fibonacci Golden Floor) **AND** $\ge 1$ qualified active stock in the watchlist below.
+   - Stock Buckets: Each qualified stock appears under its most granular pure-play ETF (e.g. `###XRT,WWW,ANF,CROX,...`, `###PEJ,EAT,...`).
    - Stocks are listed strictly once (zero duplicates across buckets).
 2. **TRADINGVIEW WATCHLIST : BEARISH**
-   - Header: `###lagging_ETF,AIQ,BITQ,GDX,SMH,DRAM,SIL,LIT,COPX,NLR,`
-   - Gate: Relative Score $< 0.0\%$ vs `SPY` **AND** `52W Range <= 50.0%` **AND** $\ge 1$ qualified active stock in the watchlist below.
-   - Stock Buckets: Structurally broken stocks mapped to their thematic short vehicle (e.g. `###SMH,AMBA,AAOI,...`, `###COPX,ERO,FCX,...`).
+   - Header: `###lagging_ETF,AIQ,SMH,BITQ,NLR,ARKF,`
+   - Gate: Relative Score $< 0.0\%$ vs `SPY` **AND** `52W Range <= 38.2%` (Fibonacci Golden Ceiling) **AND** $\ge 1$ qualified active stock in the watchlist below.
+   - Stock Buckets: Structurally broken stocks mapped to their thematic short vehicle (e.g. `###SMH,AMKR,LRCX,...`, `###BITQ,IREN,MSTR,...`).
 3. **ACTIONABLE 1:1 PRUNING & NEUTRAL ZONE**
    - **Zero Empty Charts**: Any ETF without at least 1 qualified stock candidate below it (e.g. secondary ETFs like `SOXX`, `IAK`, `IBB` or themes with 0 passing stocks like `TAN`, `IYZ`) is pruned from the header list.
-   - Assets failing structural health (e.g. defensive cushions near lows like `VOX`, or high-range pullbacks like `CLOU`) are safely excluded.
+   - **The 38.2% - 60.0% Golden Pocket**: Assets trapped in middle chop (e.g. `KRE` at $50.5\%$, `XHB` at $30.9\%$, `VOX` at $28.8\%$, or `CLOU` at $58.5\%$) are safely excluded from both headers to guarantee pure Stage 2 vs Stage 4 setups.
 
 ---
 

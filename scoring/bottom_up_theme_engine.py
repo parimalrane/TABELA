@@ -12,16 +12,16 @@ from config.config import BOTTOM_UP_THEME_CONFIG
 from themes.theme_translation_engine import THEME_TRANSLATION
 
 
-def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=None, config=None):
+def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=None, config=None, etf_master=None):
     """
     Ranks themes using dual-engine composite scoring:
       - Top-Down ETF momentum (WEIGHT_TOP_DOWN_ETF, default 50%)
       - Bottom-Up stock breadth with Bayesian shrinkage (WEIGHT_BOTTOM_UP_BREADTH, default 50%)
       
     Classification:
-      Top TOP_TIER_PCT (default 30%) = Leading
-      Bottom BOTTOM_TIER_PCT (default 30%) = Lagging
-      Middle (default 40%) = Neutral
+      Top TOP_TIER_PCT (default 20%) = Leading
+      Bottom BOTTOM_TIER_PCT (default 20%) = Lagging
+      Middle (default 60%) = Neutral
     """
     if config is None:
         config = BOTTOM_UP_THEME_CONFIG
@@ -30,8 +30,10 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
     min_rs = float(config.get("LEADER_MIN_RS", 75.0))
     max_off_hi = float(config.get("LEADER_MAX_OFF_HIGH_PCT", 15.0))
     C = float(config.get("SHRINKAGE_C", 10.0))
-    top_pct = float(config.get("TOP_TIER_PCT", 0.30))
-    bot_pct = float(config.get("BOTTOM_TIER_PCT", 0.30))
+    top_pct = float(config.get("TOP_TIER_PCT", 0.20))
+    bot_pct = float(config.get("BOTTOM_TIER_PCT", 0.20))
+    fib_lead_floor = float(config.get("FIBONACCI_LEADING_FLOOR", 60.0))
+    fib_lag_ceil = float(config.get("FIBONACCI_LAGGING_CEILING", 38.2))
     w_td = float(config.get("WEIGHT_TOP_DOWN_ETF", 0.50))
     w_bu = float(config.get("WEIGHT_BOTTOM_UP_BREADTH", 0.50))
 
@@ -153,11 +155,69 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
     n_lagging = max(1, int(round(total_themes * bot_pct)))
     lagging_start_idx = total_themes - n_lagging
 
+    rng_map = {}
+    if top_down_theme_strength is not None and not top_down_theme_strength.empty:
+        if "52W_Range" in top_down_theme_strength.columns:
+            rng_map = dict(zip(
+                top_down_theme_strength["Theme"].astype(str).str.strip(),
+                pd.to_numeric(top_down_theme_strength["52W_Range"], errors="coerce").fillna(50.0)
+            ))
+
+    from themes.theme_translation_engine import THEME_ETF_MAPPING
+    import re
+
+    etf_range_lookup = {}
+    if etf_master is not None and not etf_master.empty and "Price as a % of 52 Wk H-L Range" in etf_master.columns:
+        for _, erow in etf_master.iterrows():
+            tkr = str(erow.get("Ticker", "")).strip().upper()
+            if tkr:
+                r_val = pd.to_numeric(
+                    str(erow.get("Price as a % of 52 Wk H-L Range", "")).replace("%", "").replace("$", "").replace(",", "").strip(),
+                    errors="coerce"
+                )
+                if pd.notna(r_val):
+                    etf_range_lookup[tkr] = float(r_val)
+
+    def _resolve_52w_range(theme_name):
+        th_str = str(theme_name).strip()
+        # 1. Direct ETF lookup from THEME_ETF_MAPPING
+        if etf_range_lookup:
+            raw_etfs = THEME_ETF_MAPPING.get(th_str)
+            if raw_etfs:
+                cleaned = re.sub(r"\[.*?\]", "", str(raw_etfs)).strip()
+                tokens = [t.strip().upper() for t in cleaned.split(",") if t.strip()]
+                valid_ranges = [etf_range_lookup[t] for t in tokens if t in etf_range_lookup]
+                if valid_ranges:
+                    return sum(valid_ranges) / len(valid_ranges)
+
+        # 2. Direct lookup in macro rng_map
+        if th_str in rng_map:
+            return rng_map[th_str]
+
+        # 3. Parent translation lookup in THEME_ETF_MAPPING or rng_map
+        parent_th = str(THEME_TRANSLATION.get(th_str, th_str)).strip()
+        if etf_range_lookup:
+            raw_parent_etfs = THEME_ETF_MAPPING.get(parent_th)
+            if raw_parent_etfs:
+                cleaned = re.sub(r"\[.*?\]", "", str(raw_parent_etfs)).strip()
+                tokens = [t.strip().upper() for t in cleaned.split(",") if t.strip()]
+                valid_ranges = [etf_range_lookup[t] for t in tokens if t in etf_range_lookup]
+                if valid_ranges:
+                    return sum(valid_ranges) / len(valid_ranges)
+
+        if parent_th in rng_map:
+            return rng_map[parent_th]
+
+        return 50.0
+
     theme_classes = []
     for idx in range(total_themes):
-        if idx < n_leading:
+        th_clean = str(stats.loc[idx, "Mapped_Theme"]).strip()
+        th_rng = _resolve_52w_range(th_clean)
+
+        if idx < n_leading and th_rng >= fib_lead_floor:
             theme_classes.append("Leading")
-        elif idx >= lagging_start_idx:
+        elif idx >= lagging_start_idx and th_rng <= fib_lag_ceil:
             theme_classes.append("Lagging")
         else:
             theme_classes.append("Neutral")

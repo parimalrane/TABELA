@@ -722,12 +722,13 @@ def print_macro_weather(stocks, theme_strength_settings):
         print(line)
     print("")
     
-    stock_count_str = f"{len(stocks):,} Equities" if stocks is not None and not stocks.empty else "3,000+ Equities"
-    print(f"[2] STRUCTURAL BREADTH ({stock_count_str})")
-
     # --- Breadth & Sentiment Calculations ---
     adv_today, dec_today, ad_ratio, ad_nets = _load_historical_advance_decline(limit=10)
     historical_nets = _load_historical_breadth_nets(limit=10)
+
+    total_ad = adv_today + dec_today
+    stock_count_str = f"{total_ad:,} Equities" if total_ad > 0 else (f"{len(stocks):,} Equities" if stocks is not None and not stocks.empty else "3,000+ Equities")
+    print(f"[2] STRUCTURAL BREADTH ({stock_count_str})")
 
     b_5d = None
     b_20d = None
@@ -752,14 +753,29 @@ def print_macro_weather(stocks, theme_strength_settings):
     # --- Structural Breadth Output Rows ---
     if ad_nets:
         ad_streak_str = " , ".join([f"{n:+d}" for n in reversed(ad_nets)])
-        print(f"    Advance / Decline : Ratio {ad_ratio:.2f}  ({adv_today:,} Adv / {dec_today:,} Dec)  | 10D Net (Today -> Past): {ad_streak_str}")
+        adv_pct = (adv_today / total_ad * 100) if total_ad > 0 else 50.0
+        print(f"    Advance / Decline : {adv_pct:.1f}% Advancing  (Ratio {ad_ratio:.2f} | {adv_today:,} Adv / {dec_today:,} Dec)  | 10D Net (Today -> Past): {ad_streak_str}")
+
+    tot_ext = nh + nl
+    pct_highs = (nh / tot_ext * 100) if tot_ext > 0 else 50.0
+
+    if net > 200:
+        ext_badge = "[STRONG EXPANSION]"
+    elif net >= 50:
+        ext_badge = "[MODERATE EXPANSION]"
+    elif net >= -50:
+        ext_badge = "[BALANCED]"
+    elif net >= -250:
+        ext_badge = "[STRUCTURAL DEFICIT]"
+    else:
+        ext_badge = "[SEVERE BREAKDOWN]"
 
     if historical_nets:
         ext_all = [f"{net:+d}"] + [f"{n:+d}" for n in reversed(historical_nets[-9:])]
         ext_streak_str = " , ".join(ext_all)
     else:
         ext_streak_str = f"{net:+d}"
-    print(f"    Price Extremes    : Net {net:+d}  ({nh} Highs / {nl} Lows)     | 10D Net (Today -> Past): {ext_streak_str}")
+    print(f"    Price Extremes    : {ext_badge} Net {net:+d}  ({pct_highs:.1f}% Highs | {nh} Highs / {nl} Lows)     | 10D Net (Today -> Past): {ext_streak_str}")
 
     if b_5d is not None and b_20d is not None:
         print(f"    Market Sentiment  : 5-Day: {b_5d}% Positive                  | 20-Day: {b_20d}% Positive")

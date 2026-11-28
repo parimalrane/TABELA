@@ -33,8 +33,10 @@ BOTTOM_UP_THEME_CONFIG = {
     "LEADER_MIN_RS": 75.0,              # Minimum RS for a stock to qualify as a group leader
     "LEADER_MAX_OFF_HIGH_PCT": 15.0,    # Must be within 15% of 52-week high
     "SHRINKAGE_C": 10.0,                # Confidence weighting parameter (smooths small themes)
-    "TOP_TIER_PCT": 0.20,               # Top 20% of themes = Leading (Backtest Winner)
-    "BOTTOM_TIER_PCT": 0.20,            # Bottom 20% of themes = Lagging (Backtest Winner)
+    "TOP_TIER_PCT": 0.20,               # Top 20% of themes = Leading (Pareto 20/20)
+    "BOTTOM_TIER_PCT": 0.20,            # Bottom 20% of themes = Lagging (Pareto 20/20)
+    "FIBONACCI_LEADING_FLOOR": 60.0,    # Must hold >= 60.0% 52W Range to qualify as Leading
+    "FIBONACCI_LAGGING_CEILING": 38.2,  # Must be <= 38.2% 52W Range to qualify as Lagging
     # Dual-Engine Composite Weights:
     "WEIGHT_TOP_DOWN_ETF": 0.50,        # 50% Macro Top-Down ETF momentum
     "WEIGHT_BOTTOM_UP_BREADTH": 0.50,   # 50% Organic Bottom-Up stock breadth

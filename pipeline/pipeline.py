@@ -134,8 +134,8 @@ def build_theme_classification(theme_strength):
     lagging_count = 1 if total_themes > 0 else 0
 
     if total_themes > 1:
-        leading_pct = THEME_STRENGTH_CONFIG.get("CLASSIFICATION_PERCENTAGE_LEADING", 0.16)
-        lagging_pct = THEME_STRENGTH_CONFIG.get("CLASSIFICATION_PERCENTAGE_LAGGING", 0.16)
+        leading_pct = THEME_STRENGTH_CONFIG.get("CLASSIFICATION_PERCENTAGE_LEADING", 0.20)
+        lagging_pct = THEME_STRENGTH_CONFIG.get("CLASSIFICATION_PERCENTAGE_LAGGING", 0.20)
         leading_count = max(1, math.ceil(total_themes * leading_pct))
         lagging_count = max(1, math.ceil(total_themes * lagging_pct))
     lagging_start = total_themes - lagging_count + 1
@@ -146,11 +146,13 @@ def build_theme_classification(theme_strength):
         theme_rank_map[theme] = rank_position
         theme_raw_score_map[theme] = round(row["ETF_RS_Raw"], 2)
 
+        rng_52w = float(row.get("52W_Range", 50.0))
+
         if total_themes == 1:
             theme_class = "Leading"
-        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0:
+        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= 60.0:
             theme_class = "Leading"
-        elif rank_position >= lagging_start:
+        elif rank_position >= lagging_start and rng_52w <= 38.2:
             theme_class = "Lagging"
         else:
             theme_class = "Neutral"
@@ -418,9 +420,21 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
                 f"Unsupported THEME_STRENGTH_CONFIG aggregation mode: '{aggregation_mode}'."
             )
 
+        # 52-Week Range aggregation
+        range_col = "Price as a % of 52 Wk H-L Range"
+        if range_col in group.columns:
+            clean_rng = pd.to_numeric(group[range_col].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce')
+            if aggregation_mode == "aum_weighted" and total_aum > 0:
+                avg_rng = (clean_rng.fillna(50.0) * weights).sum()
+            else:
+                avg_rng = clean_rng.mean()
+        else:
+            avg_rng = 50.0
+
         ret_dict = {
             "Theme_Relative_Score": aggregate_values.get("Relative_ETF_Score", 0.0),
             "Total_AUM_Mil": total_aum,
+            "52W_Range": avg_rng,
         }
         for col in diagnostics_columns:
             if col != "Relative_ETF_Score":
@@ -459,6 +473,7 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
         "Theme",
         "ETF_RS_Raw",
         "Theme_Strength_Normalized",
+        "52W_Range",
         "Rel_1D",
         "Rel_1W",
         "Rel_1M",
@@ -717,7 +732,8 @@ def run_tabela_pipeline():
         from scoring.bottom_up_theme_engine import calculate_bottom_up_theme_classification
         bu_class_map, bu_score_map, bu_rank_map, bu_stats = calculate_bottom_up_theme_classification(
             stocks,
-            top_down_theme_strength=theme_strength
+            top_down_theme_strength=theme_strength,
+            etf_master=etf_master
         )
         theme_class_map.update(bu_class_map)
         theme_score_map.update(bu_score_map)
