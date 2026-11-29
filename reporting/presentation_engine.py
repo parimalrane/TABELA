@@ -750,35 +750,17 @@ def print_macro_weather(stocks, theme_strength_settings):
             if not p4w.empty:
                 b_20d = int(round((p4w > 0).mean() * 100))
 
-    # --- Structural Breadth Output Rows ---
-    if ad_nets:
-        ad_streak_str = " , ".join([f"{n:+d}" for n in reversed(ad_nets)])
-        adv_pct = (adv_today / total_ad * 100) if total_ad > 0 else 50.0
-        print(f"    Advance / Decline : {adv_pct:.1f}% Advancing  (Ratio {ad_ratio:.2f} | {adv_today:,} Adv / {dec_today:,} Dec)  | 10D Net (Today -> Past): {ad_streak_str}")
-
+    # --- Structural Breadth Output Rows (Stateless Minimal Table) ---
+    adv_pct = (adv_today / total_ad * 100) if total_ad > 0 else 50.0
     tot_ext = nh + nl
     pct_highs = (nh / tot_ext * 100) if tot_ext > 0 else 50.0
 
-    if net > 200:
-        ext_badge = "[STRONG EXPANSION]"
-    elif net >= 50:
-        ext_badge = "[MODERATE EXPANSION]"
-    elif net >= -50:
-        ext_badge = "[BALANCED]"
-    elif net >= -250:
-        ext_badge = "[STRUCTURAL DEFICIT]"
-    else:
-        ext_badge = "[SEVERE BREAKDOWN]"
-
-    if historical_nets:
-        ext_all = [f"{net:+d}"] + [f"{n:+d}" for n in reversed(historical_nets[-9:])]
-        ext_streak_str = " , ".join(ext_all)
-    else:
-        ext_streak_str = f"{net:+d}"
-    print(f"    Price Extremes    : {ext_badge} Net {net:+d}  ({pct_highs:.1f}% Highs | {nh} Highs / {nl} Lows)     | 10D Net (Today -> Past): {ext_streak_str}")
-
+    print(f"    {'Category':<20} {'Count / Breakdown':<28} {'Key Metric':<18} {'Share':<14}")
+    print("    " + "-" * 75)
+    print(f"    {'Advance / Decline':<20} {f'{adv_today:,} Adv / {dec_today:,} Dec':<28} {f'Ratio: {ad_ratio:.2f}':<18} {f'{adv_pct:.1f}% Adv':<14}")
+    print(f"    {'52-Week Extremes':<20} {f'{nh:,} Highs / {nl:,} Lows':<28} {f'Net: {net:+d}':<18} {f'{pct_highs:.1f}% Highs':<14}")
     if b_5d is not None and b_20d is not None:
-        print(f"    Market Sentiment  : 5-Day: {b_5d}% Positive                  | 20-Day: {b_20d}% Positive")
+        print(f"    {'Breadth Momentum':<20} {f'5-Day: {b_5d}% Positive':<28} {f'20-Day: {b_20d}% Positive':<18}")
     _qa_warn = _range_data_quality_warning(stocks)
     if _qa_warn:
         print(_qa_warn)
