@@ -755,12 +755,12 @@ def print_macro_weather(stocks, theme_strength_settings):
     tot_ext = nh + nl
     pct_highs = (nh / tot_ext * 100) if tot_ext > 0 else 50.0
 
-    print(f"    {'Category':<20} {'Count / Breakdown':<28} {'Key Metric':<18} {'Share':<14}")
-    print("    " + "-" * 75)
+    print(f"    {'Category':<20} {'Breakdown':<28} {'Metric':<18} {'Share':<14}")
+    print("    " + "-" * 81)
     print(f"    {'Advance / Decline':<20} {f'{adv_today:,} Adv / {dec_today:,} Dec':<28} {f'Ratio: {ad_ratio:.2f}':<18} {f'{adv_pct:.1f}% Adv':<14}")
     print(f"    {'52-Week Extremes':<20} {f'{nh:,} Highs / {nl:,} Lows':<28} {f'Net: {net:+d}':<18} {f'{pct_highs:.1f}% Highs':<14}")
     if b_5d is not None and b_20d is not None:
-        print(f"    {'Breadth Momentum':<20} {f'5-Day: {b_5d}% Positive':<28} {f'20-Day: {b_20d}% Positive':<18}")
+        print(f"    {'Breadth Momentum':<20} {f'5-Day Pos: {b_5d}%':<28} {f'20-Day Pos: {b_20d}%':<18} {'-':<14}")
     _qa_warn = _range_data_quality_warning(stocks)
     if _qa_warn:
         print(_qa_warn)
@@ -1052,16 +1052,16 @@ def print_daily_scan(
                 rank_tier = f"#{macro_rank} Lagging"
             else:
                 if theme_class_map.get(mapped_theme) == "Leading":
-                    rank_tier = "Micro Leader"
+                    rank_tier = "Leading (BU)"
                 elif theme_class_map.get(mapped_theme) == "Lagging":
-                    rank_tier = "Micro Lagging"
+                    rank_tier = "Lagging (BU)"
                 else:
                     rank_tier = f"#{macro_rank} Neutral"
         else:
             if theme_class_map.get(mapped_theme) == "Leading":
-                rank_tier = "Micro Leader"
+                rank_tier = "Leading (BU)"
             elif theme_class_map.get(mapped_theme) == "Lagging":
-                rank_tier = "Micro Lagging"
+                rank_tier = "Lagging (BU)"
             else:
                 rank_tier = "Neutral"
 
@@ -1129,17 +1129,29 @@ def print_daily_scan(
     else:
         long_candidates_df['Price'] = "NA"
 
+    if '52 Week High' in long_candidates_df.columns and 'Last Close' in long_candidates_df.columns:
+        clean_hi_l = pd.to_numeric(long_candidates_df['52 Week High'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
+        long_candidates_df['52H %'] = ((clean_close_l - clean_hi_l) / clean_hi_l * 100.0).apply(
+            lambda v: f"{v:.1f}%" if pd.notna(v) else "NA"
+        )
+    elif 'Price as a % of 52 Wk H-L Range' in long_candidates_df.columns:
+        long_candidates_df['52H %'] = pd.to_numeric(long_candidates_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
+            lambda v: f"-{100.0 - v:.1f}%" if pd.notna(v) else "NA"
+        )
+    else:
+        long_candidates_df['52H %'] = "NA"
+
     if '52 Week Low' in long_candidates_df.columns and 'Last Close' in long_candidates_df.columns:
         clean_lo_l = pd.to_numeric(long_candidates_df['52 Week Low'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
-        long_candidates_df['% off Lo'] = ((clean_close_l - clean_lo_l) / clean_lo_l * 100.0).apply(
+        long_candidates_df['52L %'] = ((clean_close_l - clean_lo_l) / clean_lo_l * 100.0).apply(
             lambda v: f"+{v:.1f}%" if pd.notna(v) and v > 0 else (f"{v:.1f}%" if pd.notna(v) else "NA")
         )
     elif 'Price as a % of 52 Wk H-L Range' in long_candidates_df.columns:
-        long_candidates_df['% off Lo'] = pd.to_numeric(long_candidates_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
+        long_candidates_df['52L %'] = pd.to_numeric(long_candidates_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
             lambda v: f"{v:.1f}%" if pd.notna(v) else "NA"
         )
     else:
-        long_candidates_df['% off Lo'] = "NA"
+        long_candidates_df['52L %'] = "NA"
 
     long_candidates_df['Zacks'] = pd.to_numeric(long_candidates_df['Zacks Rank'], errors='coerce').fillna(0).astype(int).astype(str)
 
@@ -1151,7 +1163,8 @@ def print_daily_scan(
             "Theme_Class",
             "Zacks",
             "RS_Rating",
-            "% off Lo",
+            "52H %",
+            "52L %",
             "Sector (SPDR)",
             "Sector Rank"
         ]
@@ -1199,15 +1212,27 @@ def print_daily_scan(
 
         if '52 Week High' in dist_df.columns and 'Last Close' in dist_df.columns:
             clean_hi_s = pd.to_numeric(dist_df['52 Week High'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
-            dist_df['% off Hi'] = ((clean_close_s - clean_hi_s) / clean_hi_s * 100.0).apply(
+            dist_df['52H %'] = ((clean_close_s - clean_hi_s) / clean_hi_s * 100.0).apply(
                 lambda v: f"{v:.1f}%" if pd.notna(v) else "NA"
             )
         elif 'Price as a % of 52 Wk H-L Range' in dist_df.columns:
-            dist_df['% off Hi'] = pd.to_numeric(dist_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
+            dist_df['52H %'] = pd.to_numeric(dist_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
                 lambda v: f"-{100.0 - v:.1f}%" if pd.notna(v) else "NA"
             )
         else:
-            dist_df['% off Hi'] = "NA"
+            dist_df['52H %'] = "NA"
+
+        if '52 Week Low' in dist_df.columns and 'Last Close' in dist_df.columns:
+            clean_lo_s = pd.to_numeric(dist_df['52 Week Low'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
+            dist_df['52L %'] = ((clean_close_s - clean_lo_s) / clean_lo_s * 100.0).apply(
+                lambda v: f"+{v:.1f}%" if pd.notna(v) and v > 0 else (f"{v:.1f}%" if pd.notna(v) else "NA")
+            )
+        elif 'Price as a % of 52 Wk H-L Range' in dist_df.columns:
+            dist_df['52L %'] = pd.to_numeric(dist_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
+                lambda v: f"{v:.1f}%" if pd.notna(v) else "NA"
+            )
+        else:
+            dist_df['52L %'] = "NA"
 
         dist_df['Zacks'] = pd.to_numeric(dist_df['Zacks Rank'], errors='coerce').fillna(0).astype(int).astype(str)
 
@@ -1219,7 +1244,8 @@ def print_daily_scan(
                 "Theme_Class",
                 "Zacks",
                 "Short_RS_Rating",
-                "% off Hi",
+                "52H %",
+                "52L %",
                 "Sector (SPDR)",
                 "Sector Rank"
             ]
@@ -1251,7 +1277,7 @@ def print_daily_scan(
     bullish_list = []
     if not true_longs.empty:
         bullish_df = true_longs.copy()
-        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'RS_Rating', '% off Lo', 'Sector (Rk)', 'Micro_Tier']
+        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
         cols = [c for c in cols if c in bullish_df.columns]
         bullish_df = bullish_df[cols]
         bullish_df['_score_num'] = pd.to_numeric(bullish_df['RS_Rating'], errors='coerce').fillna(0)
@@ -1261,7 +1287,7 @@ def print_daily_scan(
     bearish_list = []
     if not distribution_watchlist.empty and not display_df.empty:
         bearish_df = display_df.copy()
-        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'Short_RS_Rating', '% off Hi', 'Sector (Rk)', 'Micro_Tier']
+        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'Short_RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
         cols = [c for c in cols if c in bearish_df.columns]
         bearish_df = bearish_df[cols]
         bullish_short_rs = 'Short_RS_Rating' if 'Short_RS_Rating' in bearish_df.columns else 'RS_Rating'
@@ -1283,9 +1309,10 @@ def print_daily_scan(
         theme = _micro_tag(r.get("Mapped_Theme", ""), r.get("Micro_Tier"))
         zk = str(r.get("Zacks", ""))[:2]
         rs = str(r.get("RS_Rating", ""))[:4]
-        lo = str(r.get("% off Lo", ""))[:9]
+        hi = str(r.get("52H %", ""))[:8]
+        lo = str(r.get("52L %", ""))[:9]
         sec = str(r.get("Sector (Rk)", ""))[:11]
-        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {rs:>5}   {lo:>9}  {sec:<11}"
+        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {rs:>5}   {hi:>8}   {lo:>9}  {sec:<11}"
 
     def format_bearish_row(r):
         t = str(r.get("Ticker", "")).strip()[:6]
@@ -1293,12 +1320,13 @@ def print_daily_scan(
         theme = _micro_tag(r.get("Mapped_Theme", ""), r.get("Micro_Tier"))
         zk = str(r.get("Zacks", ""))[:2]
         shrs = str(r.get("Short_RS_Rating", r.get("RS_Rating", "")))[:4]
-        hi = str(r.get("% off Hi", ""))[:9]
+        hi = str(r.get("52H %", ""))[:8]
+        lo = str(r.get("52L %", ""))[:9]
         sec = str(r.get("Sector (Rk)", ""))[:11]
-        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {shrs:>5}   {hi:>9}  {sec:<11}"
+        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {shrs:>5}   {hi:>8}   {lo:>9}  {sec:<11}"
 
-    b_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'RS':>5}   {'% off Lo':>9}  {'Sector (Rk)':<11}"
-    s_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'Sh_RS':>5}   {'% off Hi':>9}  {'Sector (Rk)':<11}"
+    b_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'RS':>5}   {'52H %':>8}   {'52L %':>9}  {'Sector (Rk)':<11}"
+    s_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'Sh_RS':>5}   {'52H %':>8}   {'52L %':>9}  {'Sector (Rk)':<11}"
     sep_line = '=' * len(b_hdr) + '\n'
 
     # Extract all active strong bullish & bearish tickers
@@ -1432,6 +1460,10 @@ def print_daily_scan(
             all_table_etfs.append(_metf)
 
     # 2. Score each ETF individually against SPY (exclude if no price data)
+    from config.config import BOTTOM_UP_THEME_CONFIG
+    fib_lead_floor = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LEADING_FLOOR", 61.8))
+    fib_lag_ceil = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LAGGING_CEILING", 38.2))
+
     leading_etfs = []
     lagging_etfs = []
 
@@ -1439,14 +1471,14 @@ def print_daily_scan(
         if e in etf_rel_score_map:
             score = etf_rel_score_map[e]
             rng_pos = etf_52w_range_map.get(e, 0.0)
-            # Dual-gate classification:
-            # 1. Leading (Bullish): Outperforming SPY (score >= 0) AND upper structural range (52W Range >= 50%)
-            # 2. Lagging (Bearish): Underperforming SPY (score < 0) AND lower structural range (52W Range <= 50%)
-            # 3. Neutral: Disqualified from both (e.g. falling slower than SPY but in a downtrend like VOX, or lagging on dip but high range like CLOU)
-            if score >= 0 and pd.notna(rng_pos) and rng_pos >= 50.0:
+            # Dual-gate classification (Strict Fibonacci Golden Ratio):
+            # 1. Leading (Bullish): Outperforming SPY (score >= 0) AND upper structural range (52W Range >= fib_lead_floor)
+            # 2. Lagging (Bearish): Underperforming SPY (score < 0) AND lower structural range (52W Range <= fib_lag_ceil)
+            # 3. Neutral: Disqualified from both
+            if score >= 0 and pd.notna(rng_pos) and rng_pos >= fib_lead_floor:
                 if e not in leading_etfs:
                     leading_etfs.append(e)
-            elif score < 0 and pd.notna(rng_pos) and rng_pos <= 50.0:
+            elif score < 0 and pd.notna(rng_pos) and rng_pos <= fib_lag_ceil:
                 if e not in lagging_etfs:
                     lagging_etfs.append(e)
 
@@ -1454,6 +1486,7 @@ def print_daily_scan(
     # HIERARCHICAL ETF-TO-STOCK WATCHLIST COLLECTION (SINGLE GRANULAR ETF PER STOCK)
     # =========================================================================
     leading_etf_stocks = {}
+    unassigned_long_stocks = []
     if not true_longs.empty:
         t_longs = true_longs.copy()
         t_longs['_rs_num'] = pd.to_numeric(t_longs.get('RS_Rating'), errors='coerce').fillna(0)
@@ -1506,12 +1539,24 @@ def print_daily_scan(
                 if cand_etf and cand_etf in leading_etfs:
                     target_etf = cand_etf
 
+            # 6. Mapped primary ETF fallback (group under theme ETF even if ETF didn't clear header gate)
+            if not target_etf:
+                target_etf = (
+                    extract_primary_theme_etf(THEME_ETF_MAPPING.get(micro_theme))
+                    or extract_primary_theme_etf(THEME_ETF_MAPPING.get(macro_theme))
+                    or extract_primary_theme_etf(row.get('ETF_Theme'))
+                )
+
             if target_etf:
                 leading_etf_stocks.setdefault(target_etf, [])
                 if tkr not in leading_etf_stocks[target_etf]:
                     leading_etf_stocks[target_etf].append(tkr)
+            else:
+                if tkr not in unassigned_long_stocks:
+                    unassigned_long_stocks.append(tkr)
 
     lagging_etf_stocks = {}
+    unassigned_short_stocks = []
     if not distribution_watchlist.empty:
         d_watch = distribution_watchlist.copy()
         sh_col = 'Short_RS_Rating' if 'Short_RS_Rating' in d_watch.columns else 'RS_Rating'
@@ -1565,10 +1610,21 @@ def print_daily_scan(
                 if cand_etf and cand_etf in lagging_etfs:
                     target_etf = cand_etf
 
+            # 6. Mapped primary ETF fallback (group under theme ETF even if ETF didn't clear header gate)
+            if not target_etf:
+                target_etf = (
+                    extract_primary_theme_etf(THEME_ETF_MAPPING.get(micro_theme))
+                    or extract_primary_theme_etf(THEME_ETF_MAPPING.get(macro_theme))
+                    or extract_primary_theme_etf(row.get('ETF_Theme'))
+                )
+
             if target_etf:
                 lagging_etf_stocks.setdefault(target_etf, [])
                 if tkr not in lagging_etf_stocks[target_etf]:
                     lagging_etf_stocks[target_etf].append(tkr)
+            else:
+                if tkr not in unassigned_short_stocks:
+                    unassigned_short_stocks.append(tkr)
 
     # Active ETF filter: Only keep ETFs in the header if they have at least 1 qualified stock
     active_leading_etfs = [e for e in leading_etfs if len(leading_etf_stocks.get(e, [])) > 0]
@@ -1621,6 +1677,8 @@ def print_daily_scan(
     for etf, stks in leading_etf_stocks.items():
         if etf not in printed_lead and stks:
             print(f'###{etf},' + ','.join(stks) + ',')
+    if unassigned_long_stocks:
+        print('###Unassigned_Long,' + ','.join(unassigned_long_stocks) + ',')
     print()
     print()
 
@@ -1635,6 +1693,8 @@ def print_daily_scan(
     for etf, stks in lagging_etf_stocks.items():
         if etf not in printed_lag and stks:
             print(f'###{etf},' + ','.join(stks) + ',')
+    if unassigned_short_stocks:
+        print('###Unassigned_Short,' + ','.join(unassigned_short_stocks) + ',')
     print()
     print()
 
