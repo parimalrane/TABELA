@@ -126,7 +126,7 @@ LONG_ENTRY = {
     "MIN_52W_RANGE": 0.0,              # Preserved for backward-compat / fallback
     "BREAKOUT_MIN_52W_RANGE": 85.0,    # Minimum 52W range for breakout classification (near highs)
     # Zacks 3 Exception:
-    "ZACKS_3_EXCEPTION_ENABLED": False,
+    "ZACKS_3_EXCEPTION_ENABLED": True,
     "ZACKS_3_ALLOWED_MIN_RS": 95.0,
     "ZACKS_3_ALLOWED_GROWTH": ["A", "B", "C"],
     # Elite Momentum Exception (e.g. KNSA):

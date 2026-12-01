@@ -1349,8 +1349,8 @@ def print_daily_scan(
     # 1. LONG UNIVERSE
     long_out = sep_line
     long_out += '1. LONG UNIVERSE (Screened Institutional Leaders)\n'
-    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors | Zacks 1-2 | Price >= $10 | Vol >= 1M\n'
-    long_out += 'Legend: [ML] = Micro Leader | ~ = Unclassified Leader\n'
+    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 Growth A-C) | Price >= $10 | Vol >= 1M\n'
+    long_out += 'Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader\n'
     long_out += sep_line
 
     if bullish_list:

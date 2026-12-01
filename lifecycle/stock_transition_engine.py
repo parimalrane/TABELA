@@ -88,7 +88,11 @@ def _meets_criteria(row, criteria_dict):
 
     if "BLOCKED_SECTOR_STATUSES" in criteria_dict:
         sec_status = str(row.get("Sector_Status", ""))
-        if sec_status in criteria_dict["BLOCKED_SECTOR_STATUSES"]: return False
+        if sec_status in criteria_dict["BLOCKED_SECTOR_STATUSES"]:
+            is_short_override = bool(row.get("Sub_ETF_Short_Override", False)) and ("LEADING" in criteria_dict["BLOCKED_SECTOR_STATUSES"])
+            is_long_override = bool(row.get("Sub_ETF_Long_Override", False)) and ("LAGGING" in criteria_dict["BLOCKED_SECTOR_STATUSES"])
+            if not (is_short_override or is_long_override):
+                return False
 
     if "BLOCKED_ZACKS" in criteria_dict:
         zacks_raw = row.get("Zacks Rank", 0)

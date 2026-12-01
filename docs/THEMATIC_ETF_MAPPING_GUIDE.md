@@ -49,6 +49,13 @@ The TradingView export engine enforces strict quantitative rules:
    - Secondary ETFs (e.g., `SOXX`, `IAK`, `IBB`) and themes where zero stocks passed institutional filters are pruned from the header. Every ETF in the header has a direct, actionable stock bucket below it.
 5. **Mutual Exclusion**: An ETF can appear in `leading_ETF` OR `lagging_ETF`, never both.
 6. **Single Stock Granularity**: Each stock candidate appears **once**, under its most granular active thematic ETF (primary pure-play preferred). Secondary ETFs do not duplicate stock rows.
+7. **Mapped Primary ETF Fallback (Zero Vanished Stocks)**: If a screened Long or Short stock belongs to a theme whose ETF did not clear the strict `61.8%` / `38.2%` header gate (e.g., `FDN` or `IGV`), the ETF is kept out of `###leading_ETF,` / `###lagging_ETF,`, while the stocks are still exported under their mapped primary ETF bucket (e.g., `###FDN,...`, `###IGV,...`). Only stocks with no mapped ETF anywhere fall into `###Unassigned_Long,` / `###Unassigned_Short,`.
+8. **Daily ETF Delta Lines**: At the bottom of the TradingView export, TABELA compares today's active `###leading_ETF,` and `###lagging_ETF,` headers against the prior day's scan report and prints:
+   - `###New_Leading_ETF,` — ETFs newly added to today's active leading header
+   - `###New_Lagging_ETF,` — ETFs newly added to today's active lagging header
+   - `###Dropped_Leading_ETF,` — ETFs dropped from yesterday's leading header
+   - `###Dropped_Lagging_ETF,` — ETFs dropped from yesterday's lagging header
+9. **Diverging Sub-ETF Sector Override**: Dedicated sub-ETFs distinct from their parent SPDR (`CIBR`/`BUG` vs `XLK`, `TAN` vs `XLE`) that independently clear the strict `61.8%` / `38.2%` Fibonacci gate override conflicting broad SPDR sector blocks (`LAGGING` on Long, `LEADING` on Short).
 
 ---
 
@@ -75,7 +82,7 @@ To maintain crisp terminal table alignment without truncation or excessive line-
 
 ---
 
-## 5. Quarterly & Yearly Review Protocol
+## 6. Quarterly & Yearly Review Protocol
 As financial markets evolve, ETF issuers regularly launch new thematic pure-plays (e.g., `DRAM` for memory/storage) or close underperforming funds.
 
 ### Review Cadence:
@@ -97,7 +104,7 @@ As financial markets evolve, ETF issuers regularly launch new thematic pure-play
 
 ---
 
-## 6. Audit Helper Command
+## 7. Audit Helper Command
 To quickly verify that all mapped themes in `data/theme_etf_mapping.csv` are properly formatted and valid, run:
 ```bash
 python -c "import pandas as pd; df = pd.read_csv('data/theme_etf_mapping.csv'); print('Entries:', len(df)); print('Sample:'); print(df.head(5))"

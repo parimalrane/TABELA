@@ -52,24 +52,27 @@ Legend: [No Prefix]=Long / #=Short
 Macro Theme      Micro Theme              Rank / Tier        ETFs               Stocks
 -------------------------------------------------------------------------------------------------------------------
 Restaurants      Restaurants              Leading (BU)       [XLY] PEJ          SG, CBRL, FWRG, EAT
-Biotech          Biotech                  #3 Leading         [XLV] XBI, IBB     REPL, VCEL, ROIV, IMVT, IRON, DNTH,
-                                                                                ZLAB, REGN, PTGX, ABCL, QGEN, TECH,
-                                                                                ABVX, GRAL, AVBP
+Biotech          Biotech                  #3 Leading         [XLV] XBI, IBB     VCEL, INSM, REPL, KOD, MRNA, ROIV, RYTM,
+                                                                                IMVT, IRON, DNTH, ZLAB, REGN, PTGX,
+                                                                                ABCL, QGEN, TECH, ABVX, GRAL, AVBP
 Insurance        Insurance                #6 Leading         [XLF] KIE, IAK     BRK.B, AFG, RLI, RDN, CNO, SLDE
-Retail           Footwear/Apparel         #7 Leading         [XLY] XRT          WWW, ANF, FIGS, VSXY, CROX, KTB, TPR,
-                                                                                RL, SHOO
+Retail           Footwear/Apparel         #7 Leading         [XLY] XRT          ANF, WWW, VFC, FIGS, VSXY, CROX, TPR,
+                                                                                KTB, RL, SHOO
 Retail           Retail                   #7 Leading         [XLY] XRT          ASO, ALH, HAS, FIVE
 Retail           Discount Retail          #7 Leading         [XLY] XRT          KSS, TGT, DG
-Pharma           Pharma                   #9 Leading         [XLV] XPH, IHE     SMMT, GRDN, NVS
+Pharma           Pharma                   #9 Leading         [XLV] XPH, IHE     XERS, SMMT, GRDN, BBIO, SNY, NVS
 Pharma           Pharmaceuticals          #9 Leading         [XLV] XPH, IHE     ETON
-Internet         Media Distribution       Micro Leader       [XLC] FDN          TME, TKO, WMG, NWS
-Internet         Leisure and Entertainm.. Leading (BU)       [XLC] FDN          CRSR, HZO, TCOM, CALY, SGHC, IMAX, EXPE
+Internet         Media Distribution       Micro Leader       [XLC] FDN          SPHR, LION, TME, TKO, WMG, NWS
+Internet         Leisure and Entertainm.. Leading (BU)       [XLC] FDN          LIND, TTWO, ATAT, CRSR, HZO, TCOM, CALY,
+                                                                                SGHC, IMAX, EXPE
+Software         Cybersecurity            Leading (BU)       [XLK] CIBR, BUG    ATEN, RPD, PANW, OKTA, QLYS, CRWD
 Artificial Int.. Automotive Technology    Lagging (BU)       [XLK] AIQ, BOTZ    #ADNT, #DAN, #GNTX, #GTX, #HSAI, #LKQ,
                                                                                 #MGA, #OPLN
-Uranium Mining   Nuclear Infrastructure   Lagging (BU)       [XLU] NLR, URNM    #VST
+Uranium Mining   Nuclear Infrastructure   Lagging (BU)       [XLU] NLR, URNM    #OKLO, #TLN, #VST
 Software         Education                Micro Lagging      [XLK] IGV, XSW     #TAL, #UTI
 Software         Digital Assets Infrast.. Micro Lagging      [XLK] BITQ         #COIN, #HUT, #IREN, #MSTR, #RIOT, #WULF
 Artificial Int.. AI Infrastructure        Micro Lagging      [XLK] AIQ, BOTZ    #AVGO, #CRDO, #INOD, #NBIS
+Infrastructure   Solar Infrastructure     Micro Lagging      [XLU] TAN          #ENPH, #FSLR, #SEDG
 Artificial Int.. Autonomous Mobility      Micro Lagging      [XLK] AIQ, BOTZ    #BWA
 Banking          Digital Banking          Micro Lagging      [XLF] ARKF         #NU
 Copper Mining    Copper Mining            #35 Lagging        [XLB] COPX         #BHP, #ERO, #FCX, #GLNCY, #HBM, #RIO,
@@ -86,50 +89,69 @@ AI Power Infra.. AI Power Infrastructure  Lagging (BU)       [XLI] GRID         
 
 ==================================================================================================
 1. LONG UNIVERSE (Screened Institutional Leaders)
-Criteria: Leading Themes | Non-Lagging Sectors | Zacks 1-2 | Price >= $10 | Vol >= 1M
-Legend: [ML] = Micro Leader | ~ = Unclassified Leader
+Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 Growth A-C) | Price >= $10 | Vol >= 1M
+Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader
 ==================================================================================================
 Ticker      Price   Theme                         Zacks     RS      52H %       52L %  Sector (Rk)
-REPL       $24.32   Biotech                           2     99       0.0%    +1330.6%  XLV (3)    
-SMMT       $20.41   Pharma                            2     99     -22.6%     +105.1%  XLV (3)    
+ATEN       $33.35   Cybersecurity                     1     99     -12.5%      +96.8%  XLK (11)   
 VCEL       $61.05   Biotech                           1     99      -0.5%     +108.1%  XLV (3)    
-KSS        $27.73   Discount Retail                   1     98      -0.1%     +136.6%  XLY (5)    
+^INSM     $170.55   Biotech                           3     99     -19.3%      +85.6%  XLV (3)    
+REPL       $24.32   Biotech                           2     99       0.0%    +1330.6%  XLV (3)    
+^XERS      $17.96   Pharma                            3     99       0.0%     +239.5%  XLV (3)    
+SMMT       $20.41   Pharma                            2     99     -22.6%     +105.1%  XLV (3)    
+^KOD      $118.26   Biotech                           3     99       0.0%     +462.9%  XLV (3)    
+^RPD       $17.29   Cybersecurity                     3     98      -3.6%     +242.4%  XLK (11)   
 SG         $12.54   Restaurants                       2     98      -6.1%     +166.8%  XLY (5)    
-ROIV       $44.57   Biotech                           2     98       0.0%     +121.7%  XLV (3)    
 GRDN       $51.89   Pharma                            1     98      -1.8%      +92.0%  XLV (3)    
-IMVT       $37.66   Biotech                           2     97     -16.2%      +71.0%  XLV (3)    
+KSS        $27.73   Discount Retail                   1     98      -0.1%     +136.6%  XLY (5)    
+^MRNA     $243.80   Biotech                           3     98      -9.4%     +913.3%  XLV (3)    
+^LIND      $40.56   Leisure and Entertainment         3     98       0.0%     +243.7%  XLY (5)    
+ROIV       $44.57   Biotech                           2     98       0.0%     +121.7%  XLV (3)    
+^RYTM     $117.80   Biotech                           3     97      -2.0%      +55.4%  XLV (3)    
+^SPHR     $138.06   Media Distribution [ML]           3     97     -21.7%      +69.5%  XLY (5)    
 ETON       $65.13   Pharmaceuticals                   1     97      -4.8%     +353.9%  XLV (3)    
-WWW        $26.03   Footwear/Apparel                  1     96       0.0%      +77.1%  XLY (5)    
-ANF       $186.12   Footwear/Apparel                  1     96       0.0%     +163.7%  XLY (5)    
+IMVT       $37.66   Biotech                           2     97     -16.2%      +71.0%  XLV (3)    
 ASO        $69.84   Retail                            2     96      -5.5%      +63.8%  XLY (5)    
+^LION      $14.39   Media Distribution [ML]           3     96     -12.3%     +104.4%  XLY (5)    
+^BBIO      $89.11   Pharma                            3     96      -2.2%      +40.8%  XLV (3)    
+ANF       $186.12   Footwear/Apparel                  1     96       0.0%     +163.7%  XLY (5)    
+^TTWO     $237.61   Leisure and Entertainment         3     96      -8.0%      +25.3%  XLY (5)    
+^SNY       $53.71   Pharma                            3     96      -1.3%      +37.3%  XLV (3)    
+WWW        $26.03   Footwear/Apparel                  1     96       0.0%      +77.1%  XLY (5)    
 TME        $10.26   Media Distribution [ML]           2     95     -45.2%      +32.6%  XLY (5)    
+^PANW     $403.96   Cybersecurity                     3     95      -3.8%     +185.1%  XLK (11)   
+^VFC       $20.80   Footwear/Apparel                  3     95      -6.5%      +64.8%  XLY (5)    
+^ATAT      $40.30   Leisure and Entertainment         3     95      -6.1%      +33.0%  XLY (5)    
 FIGS       $22.72   Footwear/Apparel                  2     95      -2.9%     +145.9%  XLY (5)    
+OKTA      $216.20   Cybersecurity                     2     95      -6.9%     +243.6%  XLK (11)   
 IRON       $89.37   Biotech                           2     94      -4.7%      +60.3%  XLV (3)    
-ALH        $26.01   Retail                            1     93      -7.1%      +36.5%  XLY (5)    
-CBRL       $75.73   Restaurants                       2     93      -1.1%     +202.7%  XLY (5)    
 DNTH       $99.88   Biotech                           2     93     -13.9%     +175.9%  XLV (3)    
+CBRL       $75.73   Restaurants                       2     93      -1.1%     +202.7%  XLY (5)    
+ALH        $26.01   Retail                            1     93      -7.1%      +36.5%  XLY (5)    
 VSXY      $103.08   Footwear/Apparel                  2     92      -9.2%     +156.5%  XLY (5)    
 CROX      $160.93   Footwear/Apparel                  2     91      -1.7%     +112.4%  XLY (5)    
-KTB        $82.53   Footwear/Apparel                  2     85      -6.4%      +43.6%  XLY (5)    
-TKO       $197.64   Media Distribution [ML]           1     85     -12.1%      +15.4%  XLY (5)    
 TPR       $130.25   Footwear/Apparel                  2     85     -21.0%      +19.2%  XLY (5)    
+TKO       $197.64   Media Distribution [ML]           1     85     -12.1%      +15.4%  XLY (5)    
+QLYS      $210.51   Cybersecurity                     2     85      -8.6%     +176.3%  XLK (11)   
+KTB        $82.53   Footwear/Apparel                  2     85      -6.4%      +43.6%  XLY (5)    
 TGT       $170.99   Discount Retail                   2     84      -2.9%      +90.4%  XLY (5)    
 WMG        $32.47   Media Distribution [ML]           2     83      -6.5%      +37.3%  XLY (5)    
 ZLAB       $23.75   Biotech                           2     82     -12.0%      +45.7%  XLV (3)    
 BRK.B     $574.12   Insurance                         2     81      -3.2%      +23.4%  XLF (7)    
 RL        $401.72   Footwear/Apparel                  2     80      -3.0%      +25.3%  XLY (5)    
 REGN      $969.60   Biotech                           2     80      -2.3%      +61.4%  XLV (3)    
-FWRG       $13.07   Restaurants                       2     78     -29.6%      +29.4%  XLY (5)    
 AFG       $158.90   Insurance                         2     78      -1.4%      +28.0%  XLF (7)    
+FWRG       $13.07   Restaurants                       2     78     -29.6%      +29.4%  XLY (5)    
 CRSR       $12.69   Leisure and Entertainment         2     76     -11.6%     +177.1%  XLY (5)    
-PTGX      $140.66   Biotech                           2     73     -11.3%      +76.4%  XLV (3)    
+CRWD      $235.24   Cybersecurity                     1     76     -15.6%     +168.7%  XLK (11)   
 DG        $137.97   Discount Retail                   2     73     -11.7%      +35.6%  XLY (5)    
+PTGX      $140.66   Biotech                           2     73     -11.3%      +76.4%  XLV (3)    
 ABCL       $11.22   Biotech                           2     70     -24.3%     +303.6%  XLV (3)    
 QGEN       $49.26   Biotech                           2     69     -11.5%      +51.0%  XLV (3)    
-HAS       $112.06   Retail                            1     67      -9.6%      +47.7%  XLY (5)    
 HZO        $52.98   Leisure and Entertainment         2     67       0.0%     +132.6%  XLY (5)    
-RLI        $67.26   Insurance                         2     66      -6.1%      +40.8%  XLF (7)    
+HAS       $112.06   Retail                            1     67      -9.6%      +47.7%  XLY (5)    
 TCOM       $41.24   Leisure and Entertainment         2     66     -47.8%       +8.6%  XLY (5)    
+RLI        $67.26   Insurance                         2     66      -6.1%      +40.8%  XLF (7)    
 CALY       $16.21   Leisure and Entertainment         1     65     -17.5%      +44.9%  XLY (5)    
 TECH       $72.88   Biotech                           2     65       0.0%      +68.3%  XLV (3)    
 EAT       $209.45   Restaurants                       2     62     -17.5%      +65.8%  XLY (5)    
@@ -156,8 +178,12 @@ Ticker      Price   Theme                         Zacks  Sh_RS      52H %       
 IREN       $14.89   Digital Assets Infra [MLg]        3      5     -78.1%      +26.0%  XLF (7)    
 AMBA       $36.46   Semiconductors                    4      6     -61.0%       +3.5%  XLK (11)   
 MSTR       $79.55   Digital Assets Infra [MLg]        3      7     -59.4%       +2.6%  XLF (7)    
+OKLO       $21.64   Nuclear Infrastructure            3      8     -80.6%      +12.7%  XLE (1)    
 COIN      $103.91   Digital Assets Infra [MLg]        3      8     -62.5%       +1.9%  XLF (7)    
 INOD       $32.34   AI Infrastructure [MLg]           4     13     -73.4%      +15.0%  XLI (9)    
+FSLR      $147.97   Solar Infrastructure [MLg]        3     14     -53.5%       +7.5%  XLE (1)    
+ENPH       $21.89   Solar Infrastructure [MLg]        4     15     -69.7%      +11.5%  XLE (1)    
+SEDG       $21.04   Solar Infrastructure [MLg]        3     16     -73.2%      +15.5%  XLE (1)    
 ERO        $21.46   Copper Mining                     5     16     -46.9%        0.0%  XLB (4)    
 UTI        $18.68   Education [MLg]                   4     22     -63.5%       +8.8%  XLY (5)    
 ADNT       $15.04   Automotive Technology             5     23     -44.5%       +3.9%  XLY (5)    
@@ -198,6 +224,7 @@ GTX        $20.99   Automotive Technology             3     62     -42.1%      +
 MGA        $62.87   Automotive Technology             3     64     -13.9%      +28.8%  XLY (5)    
 AME       $236.09   Semiconductor Equipment           3     66      -8.7%      +20.7%  XLK (11)   
 HAYW       $16.61   Semiconductor Equipment           3     70      -4.0%      +46.3%  XLK (11)   
+TLN       $372.40   Nuclear Infrastructure            5     71     -15.0%      +32.0%  XLE (1)    
 CGNX       $49.83   Semiconductor Equipment           3     71     -31.2%      +43.2%  XLK (11)   
 NXPI      $257.75   Semiconductors                    3     77     -22.5%      +37.5%  XLK (11)   
 STM        $41.67   Semiconductors                    3     84     -47.9%      +84.0%  XLK (11)   
@@ -213,19 +240,21 @@ MU        $690.46   Memory                            3     97     -43.1%     +2
 SNDK       $89.83   Memory                            3     98     -69.2%     +269.7%  XLK (11)   
 
 TRADINGVIEW WATCHLIST : BULLISH
-###leading_ETF,PEJ,XBI,KIE,XRT,XPH,
+###leading_ETF,PEJ,XBI,KIE,XRT,XPH,CIBR,
 ###PEJ,SG,CBRL,FWRG,EAT,
-###XBI,REPL,VCEL,ROIV,IMVT,IRON,DNTH,ZLAB,REGN,PTGX,ABCL,QGEN,TECH,ABVX,GRAL,AVBP,
+###XBI,VCEL,INSM,REPL,KOD,MRNA,ROIV,RYTM,IMVT,IRON,DNTH,ZLAB,REGN,PTGX,ABCL,QGEN,TECH,ABVX,GRAL,AVBP,
 ###KIE,BRK.B,AFG,RLI,RDN,CNO,SLDE,
-###XRT,KSS,WWW,ANF,ASO,FIGS,ALH,VSXY,CROX,KTB,TPR,TGT,RL,DG,HAS,FIVE,SHOO,
-###XPH,SMMT,GRDN,ETON,NVS,
-###FDN,TME,TKO,WMG,CRSR,HZO,TCOM,CALY,SGHC,IMAX,NWS,EXPE,
+###XRT,KSS,ASO,ANF,WWW,VFC,FIGS,ALH,VSXY,CROX,TPR,KTB,TGT,RL,DG,HAS,FIVE,SHOO,
+###XPH,XERS,SMMT,GRDN,ETON,BBIO,SNY,NVS,
+###CIBR,ATEN,RPD,PANW,OKTA,QLYS,CRWD,
+###FDN,LIND,SPHR,LION,TTWO,TME,ATAT,TKO,WMG,CRSR,HZO,TCOM,CALY,SGHC,IMAX,NWS,EXPE,
 
 TRADINGVIEW WATCHLIST : BEARISH
-###lagging_ETF,BOTZ,NLR,BITQ,ARKF,COPX,SMH,DRAM,GRID,
+###lagging_ETF,BOTZ,NLR,BITQ,TAN,ARKF,COPX,SMH,DRAM,GRID,
 ###BOTZ,INOD,ADNT,LKQ,NBIS,CRDO,HSAI,GNTX,DAN,AVGO,BWA,OPLN,GTX,MGA,
-###NLR,VST,
+###NLR,OKLO,VST,TLN,
 ###BITQ,IREN,MSTR,COIN,WULF,HUT,RIOT,
+###TAN,FSLR,ENPH,SEDG,
 ###ARKF,NU,
 ###COPX,ERO,FCX,HBM,SCCO,RIO,GLNCY,TECK,BHP,
 ###SMH,AMBA,MCHP,AMKR,LRCX,GFS,ACMR,ASML,TELWY,ONTO,AMAT,QCOM,AME,HAYW,CGNX,NXPI,STM,UMC,COHU,SYNA,STX,AEHR,
@@ -233,8 +262,8 @@ TRADINGVIEW WATCHLIST : BEARISH
 ###GRID,ETN,MOD,MPWR,
 ###IGV,UTI,TAL,
 
-###New_Leading_ETF,
-###New_Lagging_ETF,BOTZ,GRID,
+###New_Leading_ETF,CIBR,
+###New_Lagging_ETF,BOTZ,TAN,GRID,
 ###Dropped_Leading_ETF,IYK,VNQ,IHI,
 ###Dropped_Lagging_ETF,AIQ,
 

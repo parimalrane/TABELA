@@ -34,10 +34,16 @@ def build_long_watchlist(stocks, registry=None):
 
     stocks_clean["% off Lo"] = pct_off_low
 
-    # Sector Filter: Never swim upstream against lagging sectors
+    # Sector Filter: Never swim upstream against lagging sectors,
+    # unless a Leading theme's own dedicated sub-ETF independently clears the Fibonacci Leading gate.
     blocked_sector_statuses = LONG_ENTRY.get("BLOCKED_SECTOR_STATUSES", ["LAGGING"])
+    sub_etf_long_override = (
+        stocks_clean["Sub_ETF_Long_Override"].fillna(False).astype(bool)
+        if "Sub_ETF_Long_Override" in stocks_clean.columns
+        else pd.Series(False, index=stocks_clean.index)
+    )
     sector_ok = (
-        ~stocks_clean["Sector_Status"].isin(blocked_sector_statuses)
+        (~stocks_clean["Sector_Status"].isin(blocked_sector_statuses)) | sub_etf_long_override
         if "Sector_Status" in stocks_clean.columns
         else pd.Series(True, index=stocks_clean.index)
     )
@@ -56,7 +62,7 @@ def build_long_watchlist(stocks, registry=None):
         )
     )
 
-    # Zacks 3 Exception: Leading theme + Exceptional RS >= 95 + Growth A/B/C
+    # Zacks 3 Exception: Leading theme + Sector/Sub-ETF Gate + Exceptional RS >= 95 + Growth A/B/C
     z3_exception_enabled = LONG_ENTRY.get("ZACKS_3_EXCEPTION_ENABLED", False)
     z3_min_rs = LONG_ENTRY.get("ZACKS_3_ALLOWED_MIN_RS", 95.0)
     z3_growth = LONG_ENTRY.get("ZACKS_3_ALLOWED_GROWTH", ["A", "B", "C"])
@@ -64,6 +70,7 @@ def build_long_watchlist(stocks, registry=None):
     if z3_exception_enabled:
         z3_exception_mask = (
             stocks_clean["Theme_Class"].isin(allowed_entry_themes)
+            & sector_ok
             & (stocks_clean["RS_Rating"] >= z3_min_rs)
             & (zacks_numeric == 3)
             & (growth_score.isin(z3_growth))

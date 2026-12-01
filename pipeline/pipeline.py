@@ -537,9 +537,9 @@ def score_stocks(stocks):
 
 
 
-def build_candidates(stocks):
+def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_strength_settings=None):
     # Sector Gate: derive Sector (SPDR) and Sector_Status (LEADING, LAGGING, NEUTRAL)
-    from config.config import ZACKS_TO_SPDR
+    from config.config import ZACKS_TO_SPDR, BOTTOM_UP_THEME_CONFIG
     from scoring.sector_intelligence import SectorIntelligence, get_historical_etf_path
     
     sector_status_map = {}
@@ -556,6 +556,63 @@ def build_candidates(stocks):
     if "Sector" in stocks.columns:
         stocks["Sector (SPDR)"] = stocks["Sector"].map(ZACKS_TO_SPDR).fillna("N/A")
         stocks["Sector_Status"] = stocks["Sector (SPDR)"].map(sector_status_map).fillna("NEUTRAL")
+
+    # Diverging Sub-ETF Sector Override (Option 1):
+    # A Leading/Lagging theme with its own dedicated sub-ETF (distinct from the broad SPDR)
+    # that independently clears the strict Fibonacci Golden Ratio gate overrides a conflicting broad SPDR sector.
+    stocks["Sub_ETF_Long_Override"] = False
+    stocks["Sub_ETF_Short_Override"] = False
+    if (
+        etf_master is not None
+        and not etf_master.empty
+        and benchmark_returns is not None
+        and theme_strength_settings is not None
+        and "Mapped_Theme" in stocks.columns
+        and "Sector (SPDR)" in stocks.columns
+    ):
+        try:
+            from scoring.micro_theme_engine import _etf_relative_scores, _parse_etf_tokens
+            from themes.theme_translation_engine import THEME_ETF_MAPPING
+
+            fib_lead_floor = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LEADING_FLOOR", 61.8))
+            fib_lag_ceil = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LAGGING_CEILING", 38.2))
+            etf_scores, etf_aum, etf_ranges = _etf_relative_scores(
+                etf_master, benchmark_returns, theme_strength_settings["period_weights"]
+            )
+
+            theme_override_long = {}
+            theme_override_short = {}
+            pairs = stocks[["Mapped_Theme", "Sector (SPDR)"]].drop_duplicates()
+            for _, pair_row in pairs.iterrows():
+                m_th = str(pair_row["Mapped_Theme"]).strip()
+                spdr = str(pair_row["Sector (SPDR)"]).strip().upper()
+                all_tokens = _parse_etf_tokens(THEME_ETF_MAPPING.get(m_th))
+                # Must be a dedicated sub-ETF distinct from the broad SPDR sector itself
+                if not all_tokens or spdr in all_tokens:
+                    continue
+                valid_tokens = [t for t in all_tokens if t in etf_scores]
+                if not valid_tokens:
+                    continue
+                tot_aum = sum(etf_aum.get(t, 0.0) for t in valid_tokens)
+                if tot_aum > 0:
+                    sub_rs = sum(etf_scores[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
+                else:
+                    sub_rs = sum(etf_scores[t] for t in valid_tokens) / len(valid_tokens)
+                sub_rng = sum(etf_ranges.get(t, 50.0) for t in valid_tokens) / len(valid_tokens)
+
+                if sub_rs > 0 and sub_rng >= fib_lead_floor:
+                    theme_override_long[(m_th, spdr)] = True
+                elif sub_rs < 0 and sub_rng <= fib_lag_ceil:
+                    theme_override_short[(m_th, spdr)] = True
+
+            if theme_override_long:
+                long_keys = list(zip(stocks["Mapped_Theme"].astype(str).str.strip(), stocks["Sector (SPDR)"].astype(str).str.strip().str.upper()))
+                stocks["Sub_ETF_Long_Override"] = [theme_override_long.get(k, False) for k in long_keys]
+            if theme_override_short:
+                short_keys = list(zip(stocks["Mapped_Theme"].astype(str).str.strip(), stocks["Sector (SPDR)"].astype(str).str.strip().str.upper()))
+                stocks["Sub_ETF_Short_Override"] = [theme_override_short.get(k, False) for k in short_keys]
+        except Exception:
+            pass
 
     long_watchlist = build_long_watchlist(stocks)
 
@@ -766,7 +823,12 @@ def run_tabela_pipeline():
         avg_leading_score,
     )
 
-    stocks, long_candidates, distribution_watchlist, theme_breadth, recovered = build_candidates(stocks)
+    stocks, long_candidates, distribution_watchlist, theme_breadth, recovered = build_candidates(
+        stocks,
+        etf_master=etf_master,
+        benchmark_returns=benchmark_returns,
+        theme_strength_settings=theme_strength_settings,
+    )
 
     today = context.market_date
     save_history(stocks)

@@ -393,6 +393,25 @@ New market shifts and high-profile IPOs (e.g., Anthropic `ANT`) often debut befo
 - **Manual Whitelist (`data/unclassified_overrides.csv`)**: Allows direct elevation to Leading status.
 - **Elite RS Exception**: Stocks with $\text{RS} \ge 95$ within $15\%$ of highs and Zacks 1 or 2 pass through directly into the actionable watchlists, designated with a tilde prefix (`~ANT`).
 
+### 5. Diverging Sub-ETF Sector Override (Long & Short Mirror)
+Broad SPDR sector gates (`BLOCKED_SECTOR_STATUSES: ["LAGGING"]` on Long, `["LEADING"]` on Short) remain active by default, **except** when a theme has its own dedicated sub-ETF (distinct from the broad SPDR itself) that independently passes the strict Fibonacci gate:
+- **Long Override (`Sub_ETF_Long_Override`)**: A `Leading` theme whose dedicated sub-ETF ($\neq$ lagging SPDR) has $\text{Rel vs SPY} > 0$ and $\text{52W Range} \ge 61.8\%$ overrides a `LAGGING` sector (e.g., Cybersecurity `CIBR`/`BUG` breaks through Semiconductor-dragged `XLK = LAGGING`, while weak Tech `SMH`/`IGV` and broad `Utilities` `XLU` remain blocked).
+- **Short Override (`Sub_ETF_Short_Override`)**: Exact mirror — a `Lagging` theme whose dedicated sub-ETF ($\neq$ leading SPDR) has $\text{Rel vs SPY} < 0$ and $\text{52W Range} \le 38.2\%$ overrides a `LEADING` sector (e.g., Solar `TAN` overriding `XLE = LEADING`).
+
+### 6. Zacks 3 Elite Exception (`^`)
+Because Zacks EPS revision ranks can lag institutional price accumulation on established leaders (e.g., `PANW`), `LONG_ENTRY["ZACKS_3_EXCEPTION_ENABLED"] = True` permits Zacks Rank 3 stocks **only** when they pass all strict guardrails:
+- `Leading` theme + Sector / Diverging Sub-ETF Gate
+- Top 5% relative strength (`RS_Rating >= 95.0`)
+- Strong Zacks Growth Style Score (`A`, `B`, or `C`)
+- Upper-half 52W range (`>= 50.0%`), Price $\ge \$10$, Liquidity $\ge 1\text{M}$ (or dollar-volume exception)
+- Visually tagged with a caret prefix (`^PANW`) in the Long Universe table.
+
+### 7. Terminal Presentation Standards
+- **Stateless Structural Breadth (`[2] STRUCTURAL BREADTH`)**: Pure-number aligned table (`Category | Breakdown | Metric | Share`) with zero subjective status tags or multi-day clutter.
+- **Theme Breadth Tier Clarity**: `Micro Leader` / `Micro Lagging` is reserved strictly for themes promoted by `micro_theme_engine.py` (matching `[ML]` / `[MLg]` 1:1 in the stock tables). Bottom-Up leaders/laggards whose macro parent is Neutral display `Leading (BU)` / `Lagging (BU)`.
+- **Dual 52-Week Distance Columns**: Both **1. LONG UNIVERSE** (`RS`) and **2. SHORT UNIVERSE** (`Sh_RS`) display both **`52H %`** (distance from 52W High) and **`52L %`** (distance from 52W Low) side by side.
+- **TradingView Watchlists & Daily ETF Deltas**: Header lines (`###leading_ETF,`, `###lagging_ETF,`) enforce strict Fibonacci `61.8%` / `38.2%` thresholds from `config.py`. Screened stocks whose theme ETF didn't clear the header gate still group under their mapped primary ETF (`###FDN,...`, `###IGV,...`) so zero candidates vanish. Daily rotation delta lines (`###New_Leading_ETF,`, `###New_Lagging_ETF,`, `###Dropped_Leading_ETF,`, `###Dropped_Lagging_ETF,`) track day-over-day header additions and drops.
+
 ---
 
 # 10. Historical Data Architecture

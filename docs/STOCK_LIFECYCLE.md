@@ -30,11 +30,11 @@ TABELA manages whipsawing by decoupling the **initial conviction bar** from the 
 
 ### Phase 1: The Initial Entry Cut (Get-In)
 To enter the `LONG UNIVERSE (Screened Institutional Leaders)`:
-* **Momentum:** `RS_Rating >= 90`.
-* **52W Extreme:** `Price as a % of 52 Wk H-L Range >= 85.0%`.
-* **Theme & Sector:** Must belong to a `Leading Theme` (or `Micro Leader`) AND a Non-Lagging Sector.
-* **Fundamentals:** Zacks Rank 1 (Strong Buy) or 2 (Buy).
-* **Liquidity & Price:** Price $\ge \$10.00$ and 20-Day Avg Volume $\ge 1,000,000$ (or Market Cap exception).
+* **Momentum:** `RS_Rating` (60% 4W + 20% 12W + 20% 1W; higher = stronger).
+* **Theme & Sector:** Must belong to a `Leading` theme (Macro Leading, `Leading (BU)`, or `Micro Leader`) **AND** a Non-Lagging SPDR Sector — **except** when the theme's own dedicated sub-ETF ($\neq$ lagging SPDR) independently clears `Rel vs SPY > 0` and `52W Range >= 61.8%` (e.g., Cybersecurity `CIBR`/`BUG` overriding `XLK = LAGGING`).
+* **Fundamentals:** Zacks Rank 1 (Strong Buy) or 2 (Buy) — **or Zacks Rank 3 Elite Exception (`^`)** when `RS_Rating >= 95`, Zacks Growth Score in `["A", "B", "C"]`, and `52W Range >= 50.0%`.
+* **Liquidity & Price:** Price $\ge \$10.00$ and 20-Day Avg Volume $\ge 1,000,000$ (or `>= 500k` vol with `>= $30M` dollar volume).
+* **Distance Columns:** Both `52H %` (distance from 52W High) and `52L %` (distance from 52W Low) are displayed side by side.
 
 ### Phase 2: Pullback Monitoring (Stay-In)
 Once drafted, the stock is kept on the active watchlist for chart review while you wait for a favorable risk/reward pullback:
@@ -45,26 +45,27 @@ Once drafted, the stock is kept on the active watchlist for chart review while y
 
 ### Phase 3: Short Engine Mirror (Stage 4 Candidates)
 To enter the `SHORT UNIVERSE (Screened Stage 4 Candidates)`:
-* **Get-In:** `RS_Rating` between 8 and 60 (or `Short_RS_Rating`), `52W Range <= 30.0%`, `Theme = Lagging` (or `Micro Lagging`), Non-Leading Sector, `Zacks 3-5`, Price $\ge \$10$, Volume $\ge 1\text{M}$.
-* **Stay-In:** `RS_Rating <= 75.0`, `Theme = Lagging/Neutral`, `Zacks 2-5`.
+* **Momentum:** `Short_RS_Rating` (`Sh_RS`: 40% YTD + 30% 4W + 20% 12W + 10% 1W; **lower = more bearish**, sorted ascending).
+* **Theme & Sector:** `Lagging` theme (Macro Lagging, `Lagging (BU)`, or `Micro Lagging`) **AND** Non-Leading SPDR Sector — **except** when the theme's own dedicated sub-ETF ($\neq$ leading SPDR) independently fails `Rel vs SPY < 0` and `52W Range <= 38.2%` (e.g., Solar `TAN` overriding `XLE = LEADING`).
+* **Fundamentals & Liquidity:** Zacks Rank 3–5, Price $\ge \$10$, Volume $\ge 1\text{M}$. Both `52H %` and `52L %` are displayed side by side.
 
 ---
 
 ## 3. TradingView Watchlist Segregation
 
-The output pipeline renders two distinct watchlists governed by a **Dual-Gate Structural Health Filter** (requiring both relative momentum vs `SPY` and Fibonacci 52-week range positioning):
+The output pipeline renders two distinct watchlists governed by a **Dual-Gate Structural Health Filter** reading strict Fibonacci Golden Ratio thresholds from `config/config.py`:
 1. **TRADINGVIEW WATCHLIST : BULLISH**
-   - Header: `###leading_ETF,XRT,XPH,PEJ,`
-   - Gate: Relative Score $\ge 0.0\%$ vs `SPY` **AND** `52W Range >= 60.0%` (Fibonacci Golden Floor) **AND** $\ge 1$ qualified active stock in the watchlist below.
-   - Stock Buckets: Each qualified stock appears under its most granular pure-play ETF (e.g. `###XRT,WWW,ANF,CROX,...`, `###PEJ,EAT,...`).
-   - Stocks are listed strictly once (zero duplicates across buckets).
+   - Header: `###leading_ETF,PEJ,XBI,KIE,XRT,XPH,CIBR,`
+   - Gate: Relative Score $\ge 0.0\%$ vs `SPY` **AND** `52W Range >= 61.8%` (Strict Fibonacci Golden Ratio) **AND** $\ge 1$ qualified active stock in the watchlist below.
+   - Stock Buckets: Each qualified stock appears once under its most granular pure-play ETF (e.g., `###CIBR,ATEN,RPD,PANW,OKTA,QLYS,CRWD,`). Screened stocks whose theme ETF didn't clear the header gate still group cleanly under their mapped primary ETF (e.g., `###FDN,...`) so zero candidates vanish.
 2. **TRADINGVIEW WATCHLIST : BEARISH**
-   - Header: `###lagging_ETF,AIQ,SMH,BITQ,NLR,ARKF,`
-   - Gate: Relative Score $< 0.0\%$ vs `SPY` **AND** `52W Range <= 38.2%` (Fibonacci Golden Ceiling) **AND** $\ge 1$ qualified active stock in the watchlist below.
-   - Stock Buckets: Structurally broken stocks mapped to their thematic short vehicle (e.g. `###SMH,AMKR,LRCX,...`, `###BITQ,IREN,MSTR,...`).
-3. **ACTIONABLE 1:1 PRUNING & NEUTRAL ZONE**
-   - **Zero Empty Charts**: Any ETF without at least 1 qualified stock candidate below it (e.g. secondary ETFs like `SOXX`, `IAK`, `IBB` or themes with 0 passing stocks like `TAN`, `IYZ`) is pruned from the header list.
-   - **The 38.2% - 60.0% Golden Pocket**: Assets trapped in middle chop (e.g. `KRE` at $50.5\%$, `XHB` at $30.9\%$, `VOX` at $28.8\%$, or `CLOU` at $58.5\%$) are safely excluded from both headers to guarantee pure Stage 2 vs Stage 4 setups.
+   - Header: `###lagging_ETF,BOTZ,NLR,BITQ,TAN,ARKF,COPX,SMH,DRAM,GRID,`
+   - Gate: Relative Score $< 0.0\%$ vs `SPY` **AND** `52W Range <= 38.2%` (Strict Fibonacci Ceiling) **AND** $\ge 1$ qualified active stock in the watchlist below.
+   - Stock Buckets: Structurally broken stocks mapped to their thematic short vehicle (e.g., `###SMH,...`, `###TAN,...`), with mapped primary ETF fallback (e.g., `###IGV,...`).
+3. **ACTIONABLE 1:1 PRUNING, NEUTRAL ZONE & DAILY DELTAS**
+   - **Zero Empty Charts**: Any ETF without at least 1 qualified stock candidate below it is pruned from the header list.
+   - **The 38.2% - 61.8% Golden Pocket**: Assets trapped in middle chop (e.g., `KRE`, `XHB`, `VOX`, `CLOU`) are excluded from both headers to guarantee pure Stage 2 vs Stage 4 setups.
+   - **Daily Rotation Deltas**: Prints `###New_Leading_ETF,`, `###New_Lagging_ETF,`, `###Dropped_Leading_ETF,`, and `###Dropped_Lagging_ETF,` comparing today's active headers against the prior day's scan report.
 
 ---
 
