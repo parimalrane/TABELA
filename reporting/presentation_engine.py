@@ -1578,15 +1578,17 @@ def print_daily_scan(
     lagging_etf_str = ','.join(active_lagging_etfs)
 
     # =========================================================================
-    # DROPPED WATCHLIST CALCULATION
+    # NEW & DROPPED WATCHLIST CALCULATION
     # =========================================================================
     prev_leading_etfs = []
     prev_lagging_etfs = []
+    has_prev_report = False
     try:
         report_dir = Path('market_data') / 'daily_reports'
         current_date_str = str(context.market_date)
         reports = sorted([f for f in report_dir.rglob('*.txt') if f.stem < current_date_str])
         if reports:
+            has_prev_report = True
             for line in reports[-1].read_text(encoding='utf-8').splitlines():
                 if line.startswith('###Leading_ETF,') or line.startswith('###leading_ETF,'):
                     prev_leading_etfs = [x.strip() for x in line.replace('###Leading_ETF,', '').replace('###leading_ETF,', '').split(',') if x.strip()]
@@ -1595,9 +1597,13 @@ def print_daily_scan(
     except Exception:
         pass
 
+    new_leading_etfs = [e for e in active_leading_etfs if e not in prev_leading_etfs] if has_prev_report else []
+    new_lagging_etfs = [e for e in active_lagging_etfs if e not in prev_lagging_etfs] if has_prev_report else []
     dropped_leading_etfs = [e for e in prev_leading_etfs if e not in active_leading_etfs]
     dropped_lagging_etfs = [e for e in prev_lagging_etfs if e not in active_lagging_etfs]
 
+    n_lead_etf_str = ','.join(new_leading_etfs)
+    n_lag_etf_str = ','.join(new_lagging_etfs)
     d_lead_etf_str = ','.join(dropped_leading_etfs)
     d_lag_etf_str = ','.join(dropped_lagging_etfs)
 
@@ -1632,6 +1638,8 @@ def print_daily_scan(
     print()
     print()
 
+    print('###New_Leading_ETF,' + n_lead_etf_str + ',') if n_lead_etf_str else print('###New_Leading_ETF,')
+    print('###New_Lagging_ETF,' + n_lag_etf_str + ',') if n_lag_etf_str else print('###New_Lagging_ETF,')
     print('###Dropped_Leading_ETF,' + d_lead_etf_str + ',') if d_lead_etf_str else print('###Dropped_Leading_ETF,')
     print('###Dropped_Lagging_ETF,' + d_lag_etf_str + ',') if d_lag_etf_str else print('###Dropped_Lagging_ETF,')
     print()
