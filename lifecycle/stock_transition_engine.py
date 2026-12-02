@@ -108,7 +108,26 @@ def _meets_criteria(row, criteria_dict):
             zacks_val = int(float(zacks_raw)) if pd.notna(zacks_raw) else 0
         except (ValueError, TypeError):
             zacks_val = 0
-        if zacks_val not in criteria_dict["ALLOWED_ZACKS"]: return False
+        if zacks_val not in criteria_dict["ALLOWED_ZACKS"]:
+            z3_ok = False
+            if criteria_dict.get("ZACKS_3_EXCEPTION_ENABLED", False) and zacks_val == 3:
+                z3_max_srs = criteria_dict.get("ZACKS_3_MAX_SHORT_RS")
+                z3_max_off_hi = criteria_dict.get("ZACKS_3_MAX_PCT_OFF_HIGH")
+                if z3_max_srs is not None and short_rs <= float(z3_max_srs):
+                    z3_ok = True
+                if not z3_ok and z3_max_off_hi is not None:
+                    hi_raw = row.get("52 Week High")
+                    close_raw = row.get("Last Close")
+                    if pd.notna(hi_raw) and pd.notna(close_raw):
+                        try:
+                            hi_val = float(str(hi_raw).replace('$', '').replace(',', '').strip())
+                            close_val = float(str(close_raw).replace('$', '').replace(',', '').strip())
+                            if hi_val > 0 and ((close_val - hi_val) / hi_val * 100.0) <= float(z3_max_off_hi):
+                                z3_ok = True
+                        except (ValueError, TypeError):
+                            pass
+            if not z3_ok:
+                return False
 
     if "MIN_PRICE" in criteria_dict:
         price_raw = row.get("Last Close", 0)

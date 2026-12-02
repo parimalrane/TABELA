@@ -3,14 +3,14 @@ THEME_STRENGTH_CONFIG = {
     "BENCHMARK_TICKER": "SPY",
 
     # Relative-return weights by ETF performance period.
-    # Tide & Wave Framework: 1M Tide (60%) + 1W Wave (30%) + 1D Ripple (10%)
+    # Intermediate Trend + Weekly Pulse: 40% 1M + 40% 3M + 20% 1W (0% 1D noise)
     "PERIOD_WEIGHTS": {
-        "Performance 1M (%)": 0.60,
-        "Performance 1W (%)": 0.30,
-        "Performance 1D (%)": 0.10,
-        "Performance 3M (%)": 0.00,
+        "Performance 1M (%)": 0.40,
+        "Performance 1W (%)": 0.20,
+        "Performance 3M (%)": 0.40,
         "Performance 6M (%)": 0.00,
         "Performance 1Y (%)": 0.00,
+        "Performance 1D (%)": 0.00,
     },
 
     # Theme aggregation mode: "aum_weighted" or "equal_weight".
@@ -36,7 +36,7 @@ BOTTOM_UP_THEME_CONFIG = {
     "TOP_TIER_PCT": 0.20,               # Top 20% of themes = Leading (Pareto 20/20)
     "BOTTOM_TIER_PCT": 0.20,            # Bottom 20% of themes = Lagging (Pareto 20/20)
     "FIBONACCI_LEADING_FLOOR": 61.8,  # Must hold >= 61.8% 52W Range to qualify as Leading (Strict Golden Ratio)
-    "FIBONACCI_LAGGING_CEILING": 38.2,  # Must be <= 38.2% 52W Range to qualify as Lagging
+    "FIBONACCI_LAGGING_CEILING": 42.0,  # Must be <= 42.0% 52W Range to qualify as Lagging (allows bear-rally short entries)
     # Dual-Engine Composite Weights:
     "WEIGHT_TOP_DOWN_ETF": 0.50,        # 50% Macro Top-Down ETF momentum
     "WEIGHT_BOTTOM_UP_BREADTH": 0.50,   # 50% Organic Bottom-Up stock breadth
@@ -143,13 +143,18 @@ LONG_ENTRY = {
 
 SHORT_ENTRY = {
     "MIN_SHORT_RS": 0.0,
-    "MAX_SHORT_RS": 100.0,             # Sh_RS unconstrained in screening (evaluated on chart)
+    "MAX_SHORT_RS": 100.0,             # Sh_RS unconstrained for Zacks 4-5 (evaluated on chart)
     "THEMES": ["Lagging"],
     "BLOCKED_SECTOR_STATUSES": ["LEADING"], # Never short into a leading sector tide
+    "ALLOWED_ZACKS": [4, 5],           # Standard Short: Zacks 4-5 (mirrors Long Zacks 1-2)
     "BLOCKED_ZACKS": [1, 2],
+    # Zacks 3 Short Exception (mirrors Long Z3 Elite): allow Z3 only on real breakdown
+    "ZACKS_3_EXCEPTION_ENABLED": True,
+    "ZACKS_3_MAX_SHORT_RS": 25.0,      # Sh_RS <= 25
+    "ZACKS_3_MAX_PCT_OFF_HIGH": -30.0, # OR at least 30% below 52W High
     "MIN_PRICE": 10.0,
     "MIN_VOLUME": 1_000_000,
-    "MAX_PCT_OFF_HIGH": 0.0,           # 52W distance unconstrained (evaluated on chart)
+    "MAX_PCT_OFF_HIGH": 0.0,           # 52W distance unconstrained for Z4-5 (evaluated on chart)
     "MAX_52W_RANGE": 100.0,            # Preserved for backward-compat
 }
 

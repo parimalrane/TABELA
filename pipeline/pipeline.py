@@ -140,6 +140,10 @@ def build_theme_classification(theme_strength):
         lagging_count = max(1, math.ceil(total_themes * lagging_pct))
     lagging_start = total_themes - lagging_count + 1
 
+    from config.config import BOTTOM_UP_THEME_CONFIG
+    fib_lead_floor = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LEADING_FLOOR", 61.8))
+    fib_lag_ceil = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LAGGING_CEILING", 42.0))
+
     for i, row in theme_strength.iterrows():
         theme = row["Theme"]
         rank_position = i + 1
@@ -150,9 +154,9 @@ def build_theme_classification(theme_strength):
 
         if total_themes == 1:
             theme_class = "Leading"
-        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= 61.8:
+        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= fib_lead_floor:
             theme_class = "Leading"
-        elif rank_position >= lagging_start and rng_52w <= 38.2:
+        elif rank_position >= lagging_start and rng_52w <= fib_lag_ceil:
             theme_class = "Lagging"
         else:
             theme_class = "Neutral"
