@@ -1131,11 +1131,11 @@ def print_daily_scan(
 
     if '52 Week High' in long_candidates_df.columns and 'Last Close' in long_candidates_df.columns:
         clean_hi_l = pd.to_numeric(long_candidates_df['52 Week High'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
-        long_candidates_df['52H %'] = ((clean_close_l - clean_hi_l) / clean_hi_l * 100.0).apply(
+        long_candidates_df['52H %'] = ((clean_close_l - clean_hi_l) / clean_hi_l * 100.0).clip(upper=0.0).apply(
             lambda v: f"{v:.1f}%" if pd.notna(v) else "NA"
         )
     elif 'Price as a % of 52 Wk H-L Range' in long_candidates_df.columns:
-        long_candidates_df['52H %'] = pd.to_numeric(long_candidates_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
+        long_candidates_df['52H %'] = pd.to_numeric(long_candidates_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').clip(0.0, 100.0).apply(
             lambda v: f"-{100.0 - v:.1f}%" if pd.notna(v) else "NA"
         )
     else:
@@ -1143,7 +1143,7 @@ def print_daily_scan(
 
     if '52 Week Low' in long_candidates_df.columns and 'Last Close' in long_candidates_df.columns:
         clean_lo_l = pd.to_numeric(long_candidates_df['52 Week Low'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
-        long_candidates_df['52L %'] = ((clean_close_l - clean_lo_l) / clean_lo_l * 100.0).apply(
+        long_candidates_df['52L %'] = ((clean_close_l - clean_lo_l) / clean_lo_l * 100.0).clip(lower=0.0).apply(
             lambda v: f"+{v:.1f}%" if pd.notna(v) and v > 0 else (f"{v:.1f}%" if pd.notna(v) else "NA")
         )
     elif 'Price as a % of 52 Wk H-L Range' in long_candidates_df.columns:
@@ -1212,11 +1212,11 @@ def print_daily_scan(
 
         if '52 Week High' in dist_df.columns and 'Last Close' in dist_df.columns:
             clean_hi_s = pd.to_numeric(dist_df['52 Week High'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
-            dist_df['52H %'] = ((clean_close_s - clean_hi_s) / clean_hi_s * 100.0).apply(
+            dist_df['52H %'] = ((clean_close_s - clean_hi_s) / clean_hi_s * 100.0).clip(upper=0.0).apply(
                 lambda v: f"{v:.1f}%" if pd.notna(v) else "NA"
             )
         elif 'Price as a % of 52 Wk H-L Range' in dist_df.columns:
-            dist_df['52H %'] = pd.to_numeric(dist_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').apply(
+            dist_df['52H %'] = pd.to_numeric(dist_df['Price as a % of 52 Wk H-L Range'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').clip(0.0, 100.0).apply(
                 lambda v: f"-{100.0 - v:.1f}%" if pd.notna(v) else "NA"
             )
         else:
@@ -1224,7 +1224,7 @@ def print_daily_scan(
 
         if '52 Week Low' in dist_df.columns and 'Last Close' in dist_df.columns:
             clean_lo_s = pd.to_numeric(dist_df['52 Week Low'].astype(str).str.replace(r'[%$,]', '', regex=True), errors='coerce').replace(0, float('nan'))
-            dist_df['52L %'] = ((clean_close_s - clean_lo_s) / clean_lo_s * 100.0).apply(
+            dist_df['52L %'] = ((clean_close_s - clean_lo_s) / clean_lo_s * 100.0).clip(lower=0.0).apply(
                 lambda v: f"+{v:.1f}%" if pd.notna(v) and v > 0 else (f"{v:.1f}%" if pd.notna(v) else "NA")
             )
         elif 'Price as a % of 52 Wk H-L Range' in dist_df.columns:
@@ -1349,7 +1349,7 @@ def print_daily_scan(
     # 1. LONG UNIVERSE
     long_out = sep_line
     long_out += '1. LONG UNIVERSE (Screened Institutional Leaders)\n'
-    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 Growth A-C) | Price >= $10 | Vol >= 1M | Beta >= 0.8\n'
+    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 Growth A-C) | RS >= 50 | 52W >= 50% | Price >= $10 | Vol >= 1M | Beta >= 0.8\n'
     long_out += 'Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader\n'
     long_out += sep_line
 
@@ -1540,13 +1540,16 @@ def print_daily_scan(
                 if cand_etf and cand_etf in leading_etfs:
                     target_etf = cand_etf
 
-            # 6. Mapped primary ETF fallback (group under theme ETF even if ETF didn't clear header gate)
+            # 6. Mapped primary ETF fallback (group under theme ETF even if ETF didn't clear header gate,
+            #    while enforcing strict mutual exclusion against opposite-side lagging_etfs)
             if not target_etf:
-                target_etf = (
+                cand_fb = (
                     extract_primary_theme_etf(THEME_ETF_MAPPING.get(micro_theme))
                     or extract_primary_theme_etf(THEME_ETF_MAPPING.get(macro_theme))
                     or extract_primary_theme_etf(row.get('ETF_Theme'))
                 )
+                if cand_fb and cand_fb not in lagging_etfs:
+                    target_etf = cand_fb
 
             if target_etf:
                 leading_etf_stocks.setdefault(target_etf, [])
@@ -1619,13 +1622,16 @@ def print_daily_scan(
                 if cand_etf and cand_etf in lagging_etfs:
                     target_etf = cand_etf
 
-            # 6. Mapped primary ETF fallback (group under theme ETF even if ETF didn't clear header gate)
+            # 6. Mapped primary ETF fallback (group under theme ETF even if ETF didn't clear header gate,
+            #    while enforcing strict mutual exclusion against opposite-side leading_etfs / bullish buckets)
             if not target_etf:
-                target_etf = (
+                cand_fb = (
                     extract_primary_theme_etf(THEME_ETF_MAPPING.get(micro_theme))
                     or extract_primary_theme_etf(THEME_ETF_MAPPING.get(macro_theme))
                     or extract_primary_theme_etf(row.get('ETF_Theme'))
                 )
+                if cand_fb and cand_fb not in leading_etfs and cand_fb not in leading_etf_stocks:
+                    target_etf = cand_fb
 
             if target_etf:
                 lagging_etf_stocks.setdefault(target_etf, [])

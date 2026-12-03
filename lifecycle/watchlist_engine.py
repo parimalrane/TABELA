@@ -59,12 +59,14 @@ def build_long_watchlist(stocks, registry=None):
     else:
         beta_ok = pd.Series(True, index=stocks_clean.index)
 
-    # Standard Entry: Leading theme + Non-lagging sector + Zacks 1-2 + Price >= $10 + Vol >= 1M + Beta >= 1.0
+    # Standard Entry: Leading theme + Non-lagging sector + Zacks 1-2 + RS >= MIN_RS + 52W Range >= MIN_52W_RANGE + Price >= $10 + Vol >= 1M + Beta >= MIN_BETA
+    min_52w_std = LONG_ENTRY.get("MIN_52W_RANGE", min_52w)
     standard_entry_mask = (
         stocks_clean["Theme_Class"].isin(allowed_entry_themes)
         & sector_ok
         & beta_ok
         & (stocks_clean["RS_Rating"] >= min_rs)
+        & (range_52w >= min_52w_std)
         & (zacks_numeric.isin(allowed_zacks))
         & (pct_off_low >= min_pct_off_low)
         & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
