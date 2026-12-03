@@ -122,6 +122,7 @@ LONG_ENTRY = {
     "BLOCKED_ZACKS": [3, 4, 5],
     "MIN_PRICE": 10.0,
     "MIN_VOLUME": 1_000_000,
+    "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
     "MIN_PCT_OFF_LOW": 0.0,            # 52W distance unconstrained (evaluated on chart)
     "MIN_52W_RANGE": 0.0,              # Preserved for backward-compat / fallback
     "BREAKOUT_MIN_52W_RANGE": 85.0,    # Minimum 52W range for breakout classification (near highs)
@@ -154,6 +155,7 @@ SHORT_ENTRY = {
     "ZACKS_3_MAX_PCT_OFF_HIGH": -30.0, # OR at least 30% below 52W High
     "MIN_PRICE": 10.0,
     "MIN_VOLUME": 1_000_000,
+    "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
     "MAX_PCT_OFF_HIGH": 0.0,           # 52W distance unconstrained for Z4-5 (evaluated on chart)
     "MAX_52W_RANGE": 100.0,            # Preserved for backward-compat
 }

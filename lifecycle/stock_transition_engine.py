@@ -145,6 +145,16 @@ def _meets_criteria(row, criteria_dict):
             vol_val = 0.0
         if vol_val < criteria_dict["MIN_VOLUME"]: return False
 
+    if "MIN_BETA" in criteria_dict and criteria_dict["MIN_BETA"] is not None:
+        if "Beta" in row and pd.notna(row["Beta"]):
+            try:
+                beta_str = str(row["Beta"]).replace('%', '').replace('$', '').replace(',', '').strip()
+                if beta_str != "" and beta_str.upper() not in ("NA", "N/A", "NAN", "NONE"):
+                    if float(beta_str) < float(criteria_dict["MIN_BETA"]):
+                        return False
+            except (ValueError, TypeError):
+                pass
+
     if "MAX_PCT_OFF_HIGH" in criteria_dict:
         max_pct = criteria_dict["MAX_PCT_OFF_HIGH"]
         if max_pct is not None and max_pct < 0:

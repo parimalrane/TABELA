@@ -48,10 +48,22 @@ def build_long_watchlist(stocks, registry=None):
         else pd.Series(True, index=stocks_clean.index)
     )
 
-    # Standard Entry: Leading theme + Non-lagging sector + Zacks 1-2 + Price >= $10 + Vol >= 1M
+    # Beta Filter: Exclude slow movers when Beta is present and populated (missing/NA Beta for new IPOs passes)
+    min_beta = LONG_ENTRY.get("MIN_BETA")
+    if min_beta is not None and "Beta" in stocks_clean.columns:
+        beta_numeric = pd.to_numeric(
+            stocks_clean["Beta"].astype(str).str.replace(r'[%$,]', '', regex=True),
+            errors="coerce"
+        )
+        beta_ok = beta_numeric.isna() | (beta_numeric >= float(min_beta))
+    else:
+        beta_ok = pd.Series(True, index=stocks_clean.index)
+
+    # Standard Entry: Leading theme + Non-lagging sector + Zacks 1-2 + Price >= $10 + Vol >= 1M + Beta >= 1.0
     standard_entry_mask = (
         stocks_clean["Theme_Class"].isin(allowed_entry_themes)
         & sector_ok
+        & beta_ok
         & (stocks_clean["RS_Rating"] >= min_rs)
         & (zacks_numeric.isin(allowed_zacks))
         & (pct_off_low >= min_pct_off_low)
@@ -71,6 +83,7 @@ def build_long_watchlist(stocks, registry=None):
         z3_exception_mask = (
             stocks_clean["Theme_Class"].isin(allowed_entry_themes)
             & sector_ok
+            & beta_ok
             & (stocks_clean["RS_Rating"] >= z3_min_rs)
             & (zacks_numeric == 3)
             & (growth_score.isin(z3_growth))
@@ -97,7 +110,8 @@ def build_long_watchlist(stocks, registry=None):
     theme_exempt_mask = pd.Series(False, index=stocks_clean.index)
     if theme_exemption_enabled:
         theme_exempt_mask = (
-            (stocks_clean["RS_Rating"] >= theme_exempt_min_rs)
+            beta_ok
+            & (stocks_clean["RS_Rating"] >= theme_exempt_min_rs)
             & (range_52w >= theme_exempt_min_range)
             & (zacks_numeric.isin(theme_exempt_zacks))
             & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
