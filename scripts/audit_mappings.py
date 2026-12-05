@@ -224,7 +224,17 @@ def run_audit():
                 cnt = int((ranked_stocks["_etf_theme"] == t).sum())
                 themes_without_etf.append([t, src_name, cnt])
 
-    # 1D. Compact macro_theme_mapping.csv Rollup Audit (Benchmark_ETF_Theme -> Narrative_Themes)
+    # 1E. ETF Collision Check (ETFs shared across multiple distinct themes in theme_etf_mapping.csv)
+    etf_to_themes = {}
+    for _, row in theme_etf_df.iterrows():
+        thm = str(row["Theme"]).strip()
+        for tok in _extract_etf_tokens(row["Top_ETFs"]):
+            etf_to_themes.setdefault(tok, []).append(thm)
+    etf_collision_rows = [
+        [tok, len(thms), ", ".join(thms)]
+        for tok, thms in sorted(etf_to_themes.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        if len(thms) > 1
+    ]
     macro_by_parent = {}
     for _, r in macro_df.iterrows():
         nt = str(r["Narrative_Theme"]).strip()
@@ -445,6 +455,9 @@ def run_audit():
 
 ### 1D. `macro_theme_mapping.csv` Rollup Audit (Parent ETF Theme → Micro/Narrative Themes)
 {_md_table(["Benchmark_ETF_Theme", "Count", "Narrative Themes Rolling Up Here"], macro_rollup_rows)}
+
+### 1E. Shared / Colliding ETFs Across Multiple Themes in `theme_etf_mapping.csv`
+{_md_table(["ETF", "Themes Using It", "Theme List"], etf_collision_rows)}
 
 ---
 

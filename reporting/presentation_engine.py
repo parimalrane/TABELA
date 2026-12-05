@@ -1729,9 +1729,16 @@ def print_daily_scan(
                 if tkr not in unassigned_short_stocks:
                     unassigned_short_stocks.append(tkr)
 
-    # Active ETF filter: Only keep ETFs in the header if they have at least 1 qualified stock
+    # Active ETF filter: Sync header 1:1 with every printed section ETF (Macro ETFs first, then Micro Leader/Lagging buckets)
     active_leading_etfs = [e for e in leading_etfs if len(leading_etf_stocks.get(e, [])) > 0]
+    for _e, _stks in leading_etf_stocks.items():
+        if _stks and _e not in active_leading_etfs:
+            active_leading_etfs.append(_e)
+
     active_lagging_etfs = [e for e in lagging_etfs if len(lagging_etf_stocks.get(e, [])) > 0]
+    for _e, _stks in lagging_etf_stocks.items():
+        if _stks and _e not in active_lagging_etfs:
+            active_lagging_etfs.append(_e)
 
     leading_etf_str = ','.join(active_leading_etfs)
     lagging_etf_str = ','.join(active_lagging_etfs)

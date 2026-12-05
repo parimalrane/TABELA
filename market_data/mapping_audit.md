@@ -1,5 +1,5 @@
 # TABELA Full-Stack Mapping Audit Packet
-**Market Date:** `2026-12-03`
+**Market Date:** `2026-12-04`
 **Coverage:** `theme_etf_mapping.csv` (61 themes) | `macro_theme_mapping.csv` (126 mappings) | `industry_theme_mapping.csv` (111 industries) | `stock_theme_mapping.csv` (413 stocks) | `unclassified_overrides.csv` (3 overrides)
 
 ---
@@ -56,7 +56,7 @@
 | Medical Devices | [XLV] IHI | Medical Devices Pure-Plays |
 | Pharma | [XLV] XPH, IHE | Pharmaceutical Pure-Plays |
 | Pharmaceuticals | [XLV] XPH, IHE | Pharmaceutical Pure-Plays |
-| Healthcare | [XLV] IHI, XBI | Healthcare Sub-industries |
+| Healthcare | [XLV] IHF, XLV | Healthcare Providers & Services |
 | Exploration | [XLE] XOP, IEO | Oil & Gas Exploration & Production Pure-Play |
 | Refining & Marketing | [XLE] CRAK | Oil Refiners Pure-Play |
 | Oil Services | [XLE] OIH, XES | Oilfield Equipment & Services Pure-Play |
@@ -100,65 +100,67 @@
 ## Layer 1: Themes & ETFs
 
 ### 1A. Missing / Broken ETFs in `theme_etf_mapping.csv` (Not Found in Latest Zacks ETF Feed)
-_None found._
+| Theme | Missing ETF | Current Top_ETFs |
+| --- | --- | --- |
+| Digital Assets | BITQ | [XLK] BITQ, BLOK |
+| Digital Assets Infrastructure | BITQ | [XLK] BITQ |
 
 
 ### 1B. Unmapped Institutional ETFs in Zacks Feed (Top 25 Bullish + Bottom 15 Bearish + Top 15 AUM)
 | Ticker | ETF Name | 1M % | 3M % | AUM |
 | --- | --- | --- | --- | --- |
-| BUG | Global X Cybersecurity ETF | +21.1% | +36.1% | $2.8B |
-| WCBR | WisdomTree Cybersecurity Fund | +19.2% | +34.4% | $272M |
-| IHAK | iShares Cybersecurity and Tech ETF | +20.1% | +32.6% | $1.3B |
-| BBH | VanEck Biotech ETF | +4.5% | +9.5% | $572M |
-| FSTA | Fidelity MSCI Consumer Staples Index ETF | +3.3% | +9.4% | $1.6B |
-| VDC | Vanguard Consumer Staples Index Fund ETF Shares | +3.4% | +9.2% | $8.3B |
-| RTH | VanEck Retail ETF | +3.4% | +6.9% | $263M |
-| FBT | First Trust NYSE Arca Biotechnology Index Fund | +4.1% | +5.0% | $3.2B |
-| ESPO | VanEck Video Gaming and eSports ETF | +4.4% | +4.6% | $258M |
-| KXI | iShares Global Consumer Staples ETF | +2.0% | +6.9% | $1.2B |
-| RSPS | Invesco S&P 500 Equal Weight Consumer Staples ETF | +3.5% | +4.8% | $266M |
-| UTES | Virtus Reaves Utilities ETF | +2.4% | +5.1% | $1.1B |
-| IYC | iShares U.S. Consumer Discretionary ETF | +3.2% | +4.2% | $1.5B |
-| RSPU | Invesco S&P 500 Equal Weight Utilities ETF | +2.6% | +4.8% | $559M |
-| JXI | iShares Global Utilities ETF | +2.8% | +4.5% | $332M |
-| IDU | iShares U.S. Utilities ETF | +2.6% | +4.6% | $1.4B |
-| FUTY | Fidelity MSCI Utilities Index ETF | +2.6% | +4.2% | $2.1B |
-| FTXH | First Trust NASDAQ Pharmaceuticals ETF | +1.4% | +5.4% | $1.1B |
-| JETS | U.S. Global Jets ETF | +4.8% | +1.8% | $812M |
-| KBWP | Invesco KBW Property & Casualty Insurance ETF | +1.4% | +5.1% | $356M |
-| RSPH | Invesco S&P 500 Equal Weight Health Care ETF | +0.3% | +6.0% | $1.3B |
-| IXJ | iShares Global Healthcare ETF | +0.2% | +5.8% | $4.7B |
-| PPH | VanEck Pharmaceutical ETF | +1.3% | +4.1% | $829M |
-| NFRX | Harrison Street Infrastructure Active ETF | +1.9% | +3.4% | $245M |
-| REZ | iShares Residential and Multisector Real Estate ETF | +3.2% | +2.0% | $868M |
-| VHT | Vanguard Health Care Index Fund ETF Shares | -0.3% | +5.0% | $20.8B |
-| SCHH | Schwab U.S. REIT ETF | +0.8% | +0.3% | $12.4B |
-| VFH | Vanguard Financials Index Fund ETF Shares | -1.7% | -4.2% | $13.4B |
-| VDE | Vanguard Energy Index Fund ETF Shares | -6.2% | -3.7% | $10.7B |
-| AMLP | Alerian MLP ETF | -3.1% | -8.0% | $12.2B |
-| IGM | iShares Expanded Tech Sector ETF | -2.8% | -9.2% | $10.0B |
-| BAI | iShares A.I. Innovation and Tech Active ETF | -1.2% | -13.0% | $11.8B |
-| VGT | Vanguard Information Technology Index Fund ETF Shares | -5.4% | -9.7% | $133.3B |
-| FTEC | Fidelity MSCI Information Technology Index ETF | -5.4% | -9.7% | $19.3B |
-| PHYMF | iShares Physical Metals PLC | -4.1% | -15.9% | $30.0B |
-| GLDM | SPDR Gold MiniShares Trust | -4.6% | -16.4% | $28.1B |
-| GLD | SPDR Gold Shares | -4.6% | -16.4% | $121.4B |
-| IAU | iShares Gold Trust | -4.6% | -16.4% | $54.3B |
-| AIS | VistaShares Artificial Intelligence Supercycle ETF | -5.9% | -18.0% | $703M |
-| MGNR | American Beacon GLG Natural Resources ETF | -5.4% | -20.0% | $1.1B |
-| PICK | iShares MSCI Global Metals & Mining Producers ETF | -5.8% | -21.2% | $2.0B |
-| GLTR | abrdn Physical Precious Metals Basket Shares ETF | -5.3% | -22.4% | $2.1B |
-| CPER | United States Copper Index Fund | -12.3% | -15.4% | $629M |
-| XME | State Street SPDR S&P Metals & Mining ETF | -5.7% | -22.9% | $3.2B |
-| PBW | Invesco WilderHill Clean Energy ETF | -8.1% | -22.5% | $258M |
-| SLVP | iShares MSCI Global Silver and Metals Miners ETF | -0.6% | -31.2% | $702M |
-| ICOP | iShares Copper and Metals Mining ETF | -7.8% | -25.7% | $355M |
-| SLVR | Sprott Silver Miners & Physical Silver ETF | -2.5% | -34.5% | $516M |
-| SETM | Sprott Critical Materials ETF | -5.0% | -33.5% | $364M |
-| SIVR | abrdn Physical Silver Shares ETF | -7.4% | -31.4% | $3.0B |
-| SLV | iShares Silver Trust | -7.4% | -31.4% | $22.6B |
-| URNJ | Sprott Junior Uranium Miners ETF | -5.8% | -39.4% | $277M |
-| PDBC | Invesco Optimum Yield Diversified Commodity Stratgy No | -30.8% | -29.9% | $7.1B |
+| BUG | Global X Cybersecurity ETF | +23.3% | +40.0% | $3.3B |
+| WCBR | WisdomTree Cybersecurity Fund | +21.7% | +37.6% | $302M |
+| IHAK | iShares Cybersecurity and Tech ETF | +20.2% | +35.5% | $1.4B |
+| BBH | VanEck Biotech ETF | +3.1% | +11.9% | $576M |
+| VDC | Vanguard Consumer Staples Index Fund ETF Shares | +1.0% | +11.1% | $8.5B |
+| FSTA | Fidelity MSCI Consumer Staples Index ETF | +0.9% | +11.0% | $1.6B |
+| FBT | First Trust NYSE Arca Biotechnology Index Fund | +3.1% | +6.3% | $3.2B |
+| FTXH | First Trust NASDAQ Pharmaceuticals ETF | +0.4% | +7.8% | $1.1B |
+| KXI | iShares Global Consumer Staples ETF | -0.5% | +8.3% | $1.2B |
+| RSPS | Invesco S&P 500 Equal Weight Consumer Staples ETF | +0.7% | +6.9% | $266M |
+| RTH | VanEck Retail ETF | -0.3% | +7.7% | $265M |
+| PPH | VanEck Pharmaceutical ETF | -0.0% | +7.2% | $845M |
+| KBWP | Invesco KBW Property & Casualty Insurance ETF | -0.6% | +7.6% | $353M |
+| IXJ | iShares Global Healthcare ETF | -1.6% | +8.4% | $4.7B |
+| RSPH | Invesco S&P 500 Equal Weight Health Care ETF | -2.1% | +8.8% | $1.3B |
+| RSPU | Invesco S&P 500 Equal Weight Utilities ETF | +2.1% | +4.3% | $561M |
+| BNO | United States Brent Oil ETF | -0.6% | +7.0% | $808M |
+| IDU | iShares U.S. Utilities ETF | +1.9% | +4.2% | $1.4B |
+| FHLC | Fidelity MSCI Health Care Index ETF | -1.8% | +7.5% | $4.0B |
+| VHT | Vanguard Health Care Index Fund ETF Shares | -1.9% | +7.5% | $21.0B |
+| IYH | iShares U.S. Healthcare ETF | -2.4% | +7.9% | $4.8B |
+| REZ | iShares Residential and Multisector Real Estate ETF | +1.2% | +4.3% | $875M |
+| UTES | Virtus Reaves Utilities ETF | +3.5% | +2.0% | $1.1B |
+| FUTY | Fidelity MSCI Utilities Index ETF | +1.7% | +3.5% | $2.1B |
+| JXI | iShares Global Utilities ETF | +1.1% | +4.1% | $332M |
+| SCHH | Schwab U.S. REIT ETF | -1.1% | +1.9% | $12.5B |
+| VDE | Vanguard Energy Index Fund ETF Shares | -1.2% | -2.9% | $10.4B |
+| AMLP | Alerian MLP ETF | -0.2% | -8.3% | $12.0B |
+| VFH | Vanguard Financials Index Fund ETF Shares | -5.1% | -3.9% | $13.2B |
+| IGM | iShares Expanded Tech Sector ETF | -6.4% | -12.7% | $10.2B |
+| PHYMF | iShares Physical Metals PLC | -6.1% | -14.4% | $31.0B |
+| BAI | iShares A.I. Innovation and Tech Active ETF | -2.6% | -18.6% | $12.3B |
+| GLDM | SPDR Gold MiniShares Trust | -6.9% | -14.7% | $28.8B |
+| IAU | iShares Gold Trust | -6.9% | -14.7% | $55.5B |
+| GLD | SPDR Gold Shares | -6.9% | -14.7% | $123.9B |
+| FTEC | Fidelity MSCI Information Technology Index ETF | -8.9% | -13.0% | $19.6B |
+| VGT | Vanguard Information Technology Index Fund ETF Shares | -8.9% | -13.0% | $136.6B |
+| SOXQ | Invesco PHLX Semiconductor ETF | -8.8% | -20.1% | $3.0B |
+| CPER | United States Copper Index Fund | -13.1% | -16.0% | $631M |
+| PICK | iShares MSCI Global Metals & Mining Producers ETF | -8.1% | -21.2% | $2.1B |
+| IGPT | Invesco AI and Next Gen Software ETF | -8.2% | -21.2% | $1.1B |
+| WTAI | WisdomTree Artificial Intelligence and Innovation Fund | -6.8% | -22.9% | $587M |
+| AIS | VistaShares Artificial Intelligence Supercycle ETF | -6.9% | -26.2% | $730M |
+| SLVP | iShares MSCI Global Silver and Metals Miners ETF | -8.7% | -28.7% | $715M |
+| ICOP | iShares Copper and Metals Mining ETF | -12.0% | -25.6% | $359M |
+| PBW | Invesco WilderHill Clean Energy ETF | -12.8% | -26.4% | $258M |
+| SLV | iShares Silver Trust | -11.5% | -30.3% | $23.3B |
+| SIVR | abrdn Physical Silver Shares ETF | -11.6% | -30.3% | $3.1B |
+| SLVR | Sprott Silver Miners & Physical Silver ETF | -11.0% | -32.5% | $529M |
+| SETM | Sprott Critical Materials ETF | -10.6% | -34.5% | $368M |
+| URNJ | Sprott Junior Uranium Miners ETF | -10.1% | -42.4% | $279M |
+| PDBC | Invesco Optimum Yield Diversified Commodity Stratgy No | -28.6% | -30.0% | $5.3B |
 
 
 ### 1C. Themes Across Mapping CSVs With No Row in `theme_etf_mapping.csv`
@@ -166,7 +168,7 @@ _None found._
 | --- | --- | --- |
 | Broad | macro_theme_mapping.csv | 3 |
 | Business Services | industry_theme_mapping.csv | 16 |
-| Consumer Discretionary | industry_theme_mapping.csv | 30 |
+| Consumer Discretionary | industry_theme_mapping.csv | 33 |
 | Broad | stock_theme_mapping.csv | 3 |
 
 
@@ -207,6 +209,31 @@ _None found._
 | Restaurants | 1 | Restaurants |
 | Silver Mining | 1 | Silver Mining |
 | Utilities | 1 | Utilities |
+
+
+### 1E. Shared / Colliding ETFs Across Multiple Themes in `theme_etf_mapping.csv`
+| ETF | Themes Using It | Theme List |
+| --- | --- | --- |
+| CLOU | 6 | Cloud Computing, Cloud Infrastructure, Enterprise Cloud, Communications Cloud, Data Infrastructure, Developer Infrastructure |
+| SMH | 4 | Semiconductors, AI Servers, AI Compute, Optical Networking |
+| AIQ | 3 | Artificial Intelligence, AI Servers, AI Compute |
+| IGV | 3 | Software, Data Infrastructure, Developer Infrastructure |
+| KRE | 3 | Banking, Specialty Finance / Debt Collection, Financial Services |
+| ARKF | 2 | Digital Banking, Digital Payments |
+| BITQ | 2 | Digital Assets, Digital Assets Infrastructure |
+| BOTZ | 2 | Artificial Intelligence, Industrial Automation |
+| FDN | 2 | Internet, E Commerce Infrastructure |
+| IBB | 2 | Biotech, Biotechnology |
+| IHE | 2 | Pharma, Pharmaceuticals |
+| ITA | 2 | Aerospace & Defense, Space Infrastructure |
+| ITB | 2 | Building Materials, Homebuilders |
+| IYT | 2 | Transportation/Shipping, Transportation Platform |
+| PAVE | 2 | Infrastructure, Building Materials |
+| SKYY | 2 | Cloud Computing, Enterprise Cloud |
+| URNM | 2 | Uranium Mining, Nuclear Infrastructure |
+| XBI | 2 | Biotech, Biotechnology |
+| XPH | 2 | Pharma, Pharmaceuticals |
+| XRT | 2 | Retail, Footwear/Apparel |
 
 
 ---
@@ -308,15 +335,36 @@ _None found._
 ### 3A. Potential New IPOs (Missing Beta, Price >= $10, Vol >= 500k, Not in `stock_theme_mapping.csv`)
 | Ticker | Company Name | Zacks Industry | Price | Avg Vol | RS | Current Theme |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAG | Conagra Brands | Food - Miscellaneous | $14.79 | 10.97M | 39 | Consumer Staples |
-| MDLN | Medline Inc. | Medical - Products | $38.40 | 10.85M | 57 | Medical Devices |
-| BETA | BETA Technologies, Inc. | Aerospace - Defense | $19.15 | 2.35M | 20 | Aerospace & Defense |
-| YUMC | Yum China | Retail - Restaurants | $50.71 | 2.16M | 71 | Restaurants |
-| Q | Qnity Electronics, Inc. | Electronics - Semiconductors | $121.69 | 2.15M | 81 | Semiconductors |
-| CBC | Central Bancompany | Banks - Northeast | $36.15 | 822K | 54 | Banking |
-| MICC | The Magnum Ice Cream Company N.V. | Food - Miscellaneous | $19.64 | 788K | 49 | Consumer Staples |
-| BLLN | BillionToOne, Inc. | Medical - Products | $106.42 | 685K | 59 | Medical Devices |
-| ANDG | Andersen Group Inc. | Financial - Miscellaneous Services | $54.21 | 561K | 15 | Financial Services |
+| ANT | Anthropic, PBC | Computers - IT Services | $126.00 | 284.71M | 86 | Software |
+| SPCX | Space Exploration Technologies Corp | Wireless National | $132.01 | 90.91M | 65 | Telecom |
+| SKHY | SK Hynix, Inc. - Sponsored ADR | Electronics - Semiconductors | $132.32 | 21.06M | 63 | Semiconductors |
+| CBRS | Cerebras Systems Inc. | Technology Services | $105.36 | 13.55M | 88 | Software |
+| MDLN | Medline Inc. | Medical - Products | $39.17 | 10.85M | 65 | Medical Devices |
+| FPS | Forgent Power Solutions, Inc. | Electronics - Miscellaneous Compone | $21.90 | 9.20M | 86 | Semiconductors |
+| FRVO | Fervo Energy Company | Alternative Energy - Other | $12.43 | 8.51M | 98 | Exploration |
+| MMED | MiniMed Group, Inc. | Medical Services | $18.47 | 5.58M | 44 | Healthcare |
+| INIO | INNIO N.V. | Alternative Energy - Other | $14.89 | 4.90M | 74 | Exploration |
+| MBGL | Mobility Global Inc. | Automotive - Original Equipment | $24.28 | 4.56M | 94 | Automotive Technology |
+| VYLR | Vylor Inc. | Agriculture - Operations | $71.10 | 4.04M | 66 | Agribusiness |
+| BSP | Bending Spoons S.p.A. | Technology Services | $41.54 | 3.60M | 33 | Software |
+| QNT | Quantinuum Inc. | Internet - Software | $51.52 | 3.32M | 99 | Software |
+| WSE | WISE GROUP PLC | Technology Services | $11.81 | 3.16M | 71 | Software |
+| BXDC | Blackstone Digital Infrastructure T | REIT and Equity Trust - Other | $15.54 | 3.14M | 38 | REITs |
+| EQPT | EquipmentShare.com Inc. | Industrial Services | $17.79 | 3.07M | 95 | Infrastructure |
+| JAN | Janus Living, Inc. | REIT and Equity Trust - Residential | $35.20 | 3.07M | 89 | REITs |
+| SUNB | Sunbelt Rentals Holdings, Inc. | Electronics - Miscellaneous Service | $82.15 | 2.98M | 84 | Unknown |
+| OCTV | Octave Intelligence plc | Internet - Software | $22.60 | 2.97M | 73 | Software |
+| HONA | Honeywell Aerospace inc. | Aerospace - Defense Equipment | $164.92 | 2.78M | 82 | Aerospace & Defense |
+| JMKE | Jersey Mike?s Subs Inc. | Retail - Restaurants | $19.97 | 2.71M | 60 | Restaurants |
+| LFTO | Liftoff Mobile, Inc | Advertising and Marketing | $24.27 | 2.47M | 98 | Digital Advertising |
+| BETA | BETA Technologies, Inc. | Aerospace - Defense | $18.27 | 2.35M | 14 | Aerospace & Defense |
+| MWH | SOLV Energy Inc. | Electric Construction | $31.55 | 2.27M | 97 | Infrastructure |
+| Q | Qnity Electronics, Inc. | Electronics - Semiconductors | $115.47 | 2.15M | 67 | Semiconductors |
+| MAIR | Madison Air Solutions Corporation | Electronics - Miscellaneous Product | $24.87 | 2.14M | 87 | Semiconductor Equipment |
+| HAWK | HawkEye 360 Inc. | Aerospace - Defense | $19.73 | 1.94M | 99 | Aerospace & Defense |
+| CSQR | Csquare, Inc. | Internet - Software | $16.74 | 1.89M | 92 | Software |
+| VSNT | Versant Media Group, Inc. | Media Conglomerates | $35.19 | 1.76M | 59 | Media Distribution |
+| DPC | DPC Holdings PLC | Aerospace - Defense | $34.85 | 1.64M | 91 | Aerospace & Defense |
 
 
 ### 3B. High-RS Liquid `Unclassified` Stocks (RS >= 70, Price >= $10, Vol >= 500k)
@@ -326,71 +374,71 @@ _None found._
 ### 3C. Bullish Unpinned Leaders Not in `stock_theme_mapping.csv` (RS >= 90, Vol >= 1M)
 | Ticker | Company Name | Zacks Industry | Current Theme | Price | Avg Vol | RS |
 | --- | --- | --- | --- | --- | --- | --- |
-| SMMT | Summit Therapeutics | Medical - Drugs | Pharma | $28.32 | 12.32M | 99 |
-| BRBR | BellRing Brands | Food - Miscellaneous | Consumer Staples | $16.95 | 4.86M | 99 |
-| XERS | Xeris Pharmaceuticals | Medical - Drugs | Pharma | $18.48 | 3.12M | 99 |
+| SMMT | Summit Therapeutics | Medical - Drugs | Pharma | $29.05 | 12.32M | 99 |
+| TLS | Telos | Computers - IT Services | Software | $10.00 | 1.47M | 99 |
+| BRBR | BellRing Brands | Food - Miscellaneous | Consumer Staples | $16.78 | 4.86M | 99 |
+| XERS | Xeris Pharmaceuticals | Medical - Drugs | Pharma | $18.94 | 3.12M | 99 |
+| QNT | Quantinuum Inc. | Internet - Software | Software | $51.52 | 3.32M | 99 |
+| AVEX | AEVEX Corp. | Aerospace - Defense | Aerospace & Defense | $16.11 | 1.52M | 99 |
+| REPL | Replimune Group | Medical - Biomedical and Genetics | Biotech | $26.62 | 2.46M | 99 |
 | INSM | Insmed | Medical - Biomedical and Genetics | Biotech | $170.50 | 10.04M | 99 |
-| REPL | Replimune Group | Medical - Biomedical and Genetics | Biotech | $25.69 | 2.46M | 99 |
-| PRCT | PROCEPT BIOROBO | Medical - Instruments | Medical Devices | $28.92 | 1.27M | 99 |
-| MLTX | MOONLAKE IMMUNO | Medical - Biomedical and Genetics | Biotech | $15.92 | 1.46M | 99 |
-| VRDN | Viridian Therapeutics | Medical - Biomedical and Genetics | Biotech | $38.59 | 2.54M | 99 |
-| KYMR | Kymera Therapeutics | Medical - Biomedical and Genetics | Biotech | $178.72 | 1.90M | 98 |
-| LIND | Lindblad Expeditions | Leisure and Recreation Services | Leisure and Entertainment | $40.41 | 2.00M | 98 |
-| ERAS | Erasca | Medical - Biomedical and Genetics | Biotech | $18.71 | 6.26M | 98 |
-| AXGN | AxoGen | Medical - Instruments | Medical Devices | $63.07 | 1.46M | 97 |
-| LGN | Legence Corp. | Engineering - R and D Services | Infrastructure | $38.68 | 1.61M | 97 |
-| PTRN | Pattern Group Inc. | Internet - Commerce | Internet | $23.31 | 1.05M | 97 |
-| NAMS | NewAmsterdam Pharma Company N.V. | Medical - Drugs | Pharma | $26.09 | 1.84M | 97 |
-| BIIB | Biogen | Medical - Biomedical and Genetics | Biotech | $308.25 | 1.27M | 97 |
-| RSKD | Riskified | Internet - Software | Software | $10.20 | 2.63M | 97 |
-| HLF | Herbalife Ltd | Retail - Pharmacies and Drug Stores | Pharma | $18.66 | 1.53M | 97 |
-| GMAB | Genmab | Medical - Biomedical and Genetics | Biotech | $59.94 | 3.63M | 97 |
-| CECO | CECO Environmental | Pollution Control | Infrastructure | $55.26 | 1.27M | 97 |
-| SGRY | Surgery Partners | Medical Services | Healthcare | $26.45 | 2.90M | 96 |
-| AEVA | Aeva Technologies | Automotive - Original Equipment | Automotive Technology | $12.27 | 1.71M | 96 |
-| UPBD | Upbound Group, Inc. | Financial - Leasing Companies | Unknown | $29.62 | 1.36M | 96 |
-| SN | SharkNinja, Inc. | Consumer Products - Discretionary | Consumer Discretionary | $257.99 | 2.38M | 96 |
-| IMVT | Immunovant | Medical - Biomedical and Genetics | Biotech | $39.04 | 1.24M | 96 |
-| PAR | PAR Technology | Financial Transaction Services | Banking | $24.40 | 1.26M | 96 |
-| NN | Spartacus Acquisition | Technology Services | Software | $11.08 | 2.85M | 96 |
-| SOLS | Solstice Advanced Materials Inc. | Chemical - Specialty | Infrastructure | $71.64 | 1.92M | 96 |
-| COGT | Cogent Biosciences | Medical - Biomedical and Genetics | Biotech | $39.08 | 2.76M | 96 |
-| GDYN | Grid Dynamics | Computers - IT Services | Software | $14.72 | 1.64M | 96 |
+| HAWK | HawkEye 360 Inc. | Aerospace - Defense | Aerospace & Defense | $19.73 | 1.94M | 99 |
+| FRVO | Fervo Energy Company | Alternative Energy - Other | Exploration | $12.43 | 8.51M | 98 |
+| VRDN | Viridian Therapeutics | Medical - Biomedical and Genetics | Biotech | $38.55 | 2.54M | 98 |
+| ERAS | Erasca | Medical - Biomedical and Genetics | Biotech | $19.10 | 6.26M | 98 |
+| LIND | Lindblad Expeditions | Leisure and Recreation Services | Leisure and Entertainment | $40.43 | 2.00M | 98 |
+| LFTO | Liftoff Mobile, Inc | Advertising and Marketing | Digital Advertising | $24.27 | 2.47M | 98 |
+| PRCT | PROCEPT BIOROBO | Medical - Instruments | Medical Devices | $27.64 | 1.27M | 98 |
+| MLTX | MOONLAKE IMMUNO | Medical - Biomedical and Genetics | Biotech | $15.30 | 1.46M | 98 |
+| KYMR | Kymera Therapeutics | Medical - Biomedical and Genetics | Biotech | $172.34 | 1.90M | 98 |
+| MWH | SOLV Energy Inc. | Electric Construction | Infrastructure | $31.55 | 2.27M | 97 |
+| RSKD | Riskified | Internet - Software | Software | $10.33 | 2.63M | 97 |
+| AXGN | AxoGen | Medical - Instruments | Medical Devices | $63.27 | 1.46M | 97 |
+| AKAM | Akamai Technologies | Internet - Services | Software | $108.82 | 7.18M | 97 |
+| UPBD | Upbound Group, Inc. | Financial - Leasing Companies | Unknown | $30.31 | 1.36M | 97 |
+| SN | SharkNinja, Inc. | Consumer Products - Discretionary | Consumer Discretionary | $262.71 | 2.38M | 97 |
+| COGT | Cogent Biosciences | Medical - Biomedical and Genetics | Biotech | $39.99 | 2.76M | 97 |
+| TNGX | Tango Therapeutics | Medical - Biomedical and Genetics | Biotech | $27.87 | 2.72M | 97 |
+| SGRY | Surgery Partners | Medical Services | Healthcare | $26.46 | 2.90M | 97 |
+| ACM | AECOM | Engineering - R and D Services | Infrastructure | $86.14 | 1.71M | 96 |
+| PTRN | Pattern Group Inc. | Internet - Commerce | Internet | $22.73 | 1.05M | 96 |
+| SOLS | Solstice Advanced Materials Inc. | Chemical - Specialty | Infrastructure | $72.57 | 1.92M | 96 |
+| HLF | Herbalife Ltd | Retail - Pharmacies and Drug Stores | Pharma | $18.31 | 1.53M | 96 |
 
 
 ### 3D. Bearish Unpinned Laggards Not in `stock_theme_mapping.csv` (RS <= 15, Vol >= 1M)
 | Ticker | Company Name | Zacks Industry | Current Theme | Price | Avg Vol | RS |
 | --- | --- | --- | --- | --- | --- | --- |
-| ASST | Strive, Inc. | Financial - Investment Management | Financial Services | $11.73 | 7.75M | 1 |
-| GDS | GDS Holdings | Technology Services | Software | $13.50 | 4.66M | 2 |
-| HIMS | Hims & Hers Health | Medical Info Systems | Medical Devices | $15.39 | 15.70M | 3 |
-| BMNR | BitMine Immersion Technologies, Inc | Technology Services | Software | $13.17 | 33.84M | 4 |
-| VSXY | Victoria's Secret | Retail - Apparel and Shoes | Footwear/Apparel | $69.26 | 2.04M | 4 |
-| MUX | McEwen Inc. | Mining - Miscellaneous | Gold Mining | $10.11 | 1.75M | 4 |
-| JANX | Janux Therapeutics | Medical - Biomedical and Genetics | Biotech | $10.79 | 1.03M | 4 |
-| AMBA | Ambarella | Electronics - Semiconductors | Semiconductors | $38.18 | 2.50M | 5 |
-| GRPN | Groupon | Internet - Commerce | Internet | $10.73 | 1.81M | 5 |
-| OMDA | Omada Health, Inc. | Medical Services | Healthcare | $12.79 | 1.56M | 5 |
-| IONS | Ionis Pharmaceuticals | Medical - Drugs | Pharma | $30.16 | 5.03M | 6 |
-| CAI | Caris Life Sciences,?Inc. | Medical Services | Healthcare | $18.17 | 4.02M | 6 |
-| SNEX | StoneX Group | Financial - Miscellaneous Services | Financial Services | $39.05 | 1.46M | 6 |
-| UPST | Upstart | Financial - Miscellaneous Services | Financial Services | $16.86 | 4.25M | 7 |
-| BLSH | Bullish | Internet - Software | Software | $17.38 | 1.82M | 7 |
-| DKNG | DraftKings | Gaming | Leisure and Entertainment | $17.88 | 17.41M | 8 |
-| BVN | Buenaventura Mining | Mining - Silver | Silver Mining | $21.96 | 1.69M | 8 |
-| ETOR | eToro Group Ltd. | Insurance - Brokerage | Insurance | $18.72 | 1.57M | 8 |
-| WSM | WilliamsSonoma | Retail - Home Furnishings | Retail | $192.95 | 1.46M | 8 |
-| ERO | Ero Copper | Mining - Non Ferrous | Copper Mining | $22.74 | 1.81M | 9 |
-| CVI | CVR Energy | Oil and Gas - Refining and Marketin | Energy | $31.78 | 1.78M | 9 |
-| IRTC | IRHYTHM HLDGS | Medical Info Systems | Medical Devices | $96.98 | 1.10M | 9 |
-| TCEHY | Tencent | Internet - Services | Software | $43.23 | 3.64M | 10 |
-| NTNX | Nutanix | Computers - IT Services | Software | $47.58 | 3.42M | 10 |
-| INTU | Intuit | Computer - Software | Software | $272.51 | 3.28M | 10 |
-| ACAD | ACADIA Pharmaceuticals | Medical - Biomedical and Genetics | Biotech | $17.90 | 2.46M | 10 |
-| YPF | YPF Sociedad Anonima | Oil and Gas - Integrated - Internat | Exploration | $32.48 | 2.14M | 10 |
-| EC | Ecopetrol | Oil and Gas - Integrated - Internat | Exploration | $12.94 | 1.68M | 10 |
-| HWC | Hancock Whitney | Banks - Southeast | Banking | $58.00 | 1.67M | 10 |
-| ACIW | ACI Worldwide | Computer - Software | Software | $46.62 | 1.41M | 10 |
+| ASST | Strive, Inc. | Financial - Investment Management | Financial Services | $10.35 | 7.75M | 1 |
+| GDS | GDS Holdings | Technology Services | Software | $12.63 | 4.66M | 2 |
+| BMNR | BitMine Immersion Technologies, Inc | Technology Services | Software | $12.27 | 33.84M | 3 |
+| HIMS | Hims & Hers Health | Medical Info Systems | Medical Devices | $14.87 | 15.70M | 4 |
+| AMBA | Ambarella | Electronics - Semiconductors | Semiconductors | $35.47 | 2.50M | 4 |
+| JANX | Janux Therapeutics | Medical - Biomedical and Genetics | Biotech | $10.67 | 1.03M | 4 |
+| GRPN | Groupon | Internet - Commerce | Internet | $10.63 | 1.81M | 5 |
+| MUX | McEwen Inc. | Mining - Miscellaneous | Gold Mining | $10.16 | 1.75M | 5 |
+| OMDA | Omada Health, Inc. | Medical Services | Healthcare | $12.66 | 1.56M | 5 |
+| SNEX | StoneX Group | Financial - Miscellaneous Services | Financial Services | $37.12 | 1.46M | 5 |
+| CAI | Caris Life Sciences,?Inc. | Medical Services | Healthcare | $17.71 | 4.02M | 6 |
+| IONS | Ionis Pharmaceuticals | Medical - Drugs | Pharma | $30.35 | 5.03M | 7 |
+| WHR | Whirlpool | Household Appliances | Unknown | $24.37 | 2.99M | 7 |
+| UPST | Upstart | Financial - Miscellaneous Services | Financial Services | $17.02 | 4.25M | 8 |
+| BLSH | Bullish | Internet - Software | Software | $17.50 | 1.82M | 8 |
+| ETOR | eToro Group Ltd. | Insurance - Brokerage | Insurance | $18.36 | 1.57M | 8 |
+| DKNG | DraftKings | Gaming | Leisure and Entertainment | $17.66 | 17.41M | 9 |
+| BIDU | Baidu | Internet - Services | Software | $62.47 | 2.82M | 9 |
+| VSXY | Victoria's Secret | Retail - Apparel and Shoes | Footwear/Apparel | $75.92 | 2.04M | 9 |
+| ERO | Ero Copper | Mining - Non Ferrous | Copper Mining | $22.49 | 1.81M | 9 |
+| WSM | WilliamsSonoma | Retail - Home Furnishings | Retail | $193.32 | 1.46M | 9 |
+| ORCL | Oracle | Computer - Software | Software | $97.52 | 27.45M | 10 |
+| CVI | CVR Energy | Oil and Gas - Refining and Marketin | Energy | $31.57 | 1.78M | 10 |
+| HWC | Hancock Whitney | Banks - Southeast | Banking | $57.23 | 1.67M | 10 |
+| HUBG | Hub Group | Transportation - Services | Transportation/Shipping | $21.55 | 1.09M | 10 |
+| BABA | Alibaba | Internet - Commerce | Internet | $85.38 | 12.47M | 11 |
+| BZ | Kanzhun | Internet - Software | Software | $13.91 | 6.71M | 11 |
+| TCEHY | Tencent | Internet - Services | Software | $42.80 | 3.64M | 11 |
+| ACAD | ACADIA Pharmaceuticals | Medical - Biomedical and Genetics | Biotech | $17.87 | 2.46M | 11 |
+| EC | Ecopetrol | Oil and Gas - Integrated - Internat | Exploration | $12.80 | 1.68M | 11 |
 
 
 ### 3E. Stale / Delisted Tickers in `stock_theme_mapping.csv` or `unclassified_overrides.csv` (Not in Latest Zacks Feed)
