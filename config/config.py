@@ -122,6 +122,8 @@ LONG_ENTRY = {
     "BLOCKED_ZACKS": [3, 4, 5],
     "MIN_PRICE": 10.0,
     "MIN_VOLUME": 1_000_000,
+    "ALT_MIN_VOLUME": 500_000,         # High-priced institutional exception (requires ALT_MIN_DOLLAR_VOL)
+    "ALT_MIN_DOLLAR_VOL": 50_000_000,  # >= $50M/day dollar volume for 500k-999k share stocks
     "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
     "MIN_PCT_OFF_LOW": 0.0,            # 52W distance unconstrained (evaluated on chart)
     "MIN_52W_RANGE": 50.0,             # Must hold upper half of 52W range (blocks broken Stage 4 stocks)

@@ -59,9 +59,16 @@ def build_long_watchlist(stocks, registry=None):
     else:
         beta_ok = pd.Series(True, index=stocks_clean.index)
 
-    # Standard Entry: Leading theme + Non-lagging sector + Zacks 1-2 + RS >= MIN_RS + 52W Range >= MIN_52W_RANGE + Price >= $10 + Vol >= 1M + Beta >= MIN_BETA
+    # Standard Entry: Leading theme + Non-lagging sector + Zacks 1-2 + RS >= MIN_RS + 52W Range >= MIN_52W_RANGE + Price >= $10 + Liquidity + Beta >= MIN_BETA
     min_52w_std = LONG_ENTRY.get("MIN_52W_RANGE", min_52w)
     min_vol = LONG_ENTRY.get("MIN_VOLUME", 1_000_000)
+    alt_min_vol = LONG_ENTRY.get("ALT_MIN_VOLUME")
+    alt_min_dvol = LONG_ENTRY.get("ALT_MIN_DOLLAR_VOL")
+    if alt_min_vol is not None and alt_min_dvol is not None:
+        vol_ok = (vol_numeric >= min_vol) | ((vol_numeric >= alt_min_vol) & (dollar_vol >= alt_min_dvol))
+    else:
+        vol_ok = vol_numeric >= min_vol
+
     standard_entry_mask = (
         stocks_clean["Theme_Class"].isin(allowed_entry_themes)
         & sector_ok
@@ -71,7 +78,7 @@ def build_long_watchlist(stocks, registry=None):
         & (zacks_numeric.isin(allowed_zacks))
         & (pct_off_low >= min_pct_off_low)
         & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
-        & (vol_numeric >= min_vol)
+        & vol_ok
     )
 
     # Zacks 3 Exception: Leading theme + Sector/Sub-ETF Gate + Exceptional RS >= 95 + Growth A/B/C
@@ -89,7 +96,7 @@ def build_long_watchlist(stocks, registry=None):
             & (growth_score.isin(z3_growth))
             & (range_52w >= min_52w)
             & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
-            & (vol_numeric >= min_vol)
+            & vol_ok
         )
 
     stocks_clean["Is_Elite_Exception"] = False
@@ -112,7 +119,7 @@ def build_long_watchlist(stocks, registry=None):
             & (range_52w >= theme_exempt_min_range)
             & (zacks_numeric.isin(theme_exempt_zacks))
             & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
-            & (vol_numeric >= min_vol)
+            & vol_ok
         )
 
     stocks_clean["Is_Theme_Exempt"] = False

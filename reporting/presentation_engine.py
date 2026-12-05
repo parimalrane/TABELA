@@ -1706,12 +1706,17 @@ def print_daily_scan(
             if _tok not in etf_label_map and clean_lbl:
                 etf_label_map[_tok] = clean_lbl
 
-    def _format_tv_bucket(etf, stks, companions_map):
-        prefix_etfs = companions_map.get(etf, [etf])
+    def _format_tv_bucket(etf, stks, companions_map, section_etfs):
+        raw_prefix = companions_map.get(etf, [etf])
+        # Omit companion ETFs that already have their own dedicated section on the same side
+        prefix_etfs = [e for e in raw_prefix if e == etf or e not in section_etfs]
         items = list(prefix_etfs) + [s for s in stks if s not in prefix_etfs]
         lbl = etf_label_map.get(etf, '')
         hdr = f'###{etf} | {lbl}' if lbl else f'###{etf}'
         return hdr + ',' + ','.join(items) + ','
+
+    lead_section_etfs = {e for e, s in leading_etf_stocks.items() if s}
+    lag_section_etfs = {e for e, s in lagging_etf_stocks.items() if s}
 
     print('TRADINGVIEW WATCHLIST : BULLISH')
     print('###leading_ETF,' + leading_etf_str + ',') if leading_etf_str else print('###leading_ETF,')
@@ -1719,11 +1724,11 @@ def print_daily_scan(
     for etf in active_leading_etfs:
         stks = leading_etf_stocks.get(etf, [])
         if stks:
-            print(_format_tv_bucket(etf, stks, leading_etf_companions))
+            print(_format_tv_bucket(etf, stks, leading_etf_companions, lead_section_etfs))
             printed_lead.add(etf)
     for etf, stks in leading_etf_stocks.items():
         if etf not in printed_lead and stks:
-            print(_format_tv_bucket(etf, stks, leading_etf_companions))
+            print(_format_tv_bucket(etf, stks, leading_etf_companions, lead_section_etfs))
     if unassigned_long_stocks:
         print('###Unassigned_Long,' + ','.join(unassigned_long_stocks) + ',')
     print()
@@ -1735,11 +1740,11 @@ def print_daily_scan(
     for etf in active_lagging_etfs:
         stks = lagging_etf_stocks.get(etf, [])
         if stks:
-            print(_format_tv_bucket(etf, stks, lagging_etf_companions))
+            print(_format_tv_bucket(etf, stks, lagging_etf_companions, lag_section_etfs))
             printed_lag.add(etf)
     for etf, stks in lagging_etf_stocks.items():
         if etf not in printed_lag and stks:
-            print(_format_tv_bucket(etf, stks, lagging_etf_companions))
+            print(_format_tv_bucket(etf, stks, lagging_etf_companions, lag_section_etfs))
     if unassigned_short_stocks:
         print('###Unassigned_Short,' + ','.join(unassigned_short_stocks) + ',')
     print()
