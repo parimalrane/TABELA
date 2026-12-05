@@ -750,17 +750,54 @@ def print_macro_weather(stocks, theme_strength_settings):
             if not p4w.empty:
                 b_20d = int(round((p4w > 0).mean() * 100))
 
-    # --- Structural Breadth Output Rows (Stateless Minimal Table) ---
+    # --- Structural Breadth Output Rows (Stateless Minimal Table + Read Column) ---
     adv_pct = (adv_today / total_ad * 100) if total_ad > 0 else 50.0
     tot_ext = nh + nl
     pct_highs = (nh / tot_ext * 100) if tot_ext > 0 else 50.0
 
-    print(f"    {'Category':<20} {'Breakdown':<28} {'Metric':<18} {'Share':<14}")
-    print("    " + "-" * 81)
-    print(f"    {'Advance / Decline':<20} {f'{adv_today:,} Adv / {dec_today:,} Dec':<28} {f'Ratio: {ad_ratio:.2f}':<18} {f'{adv_pct:.1f}% Adv':<14}")
-    print(f"    {'52-Week Extremes':<20} {f'{nh:,} Highs / {nl:,} Lows':<28} {f'Net: {net:+d}':<18} {f'{pct_highs:.1f}% Highs':<14}")
+    if adv_pct >= 75.0:
+        ad_read = "Broad Thrust"
+    elif adv_pct >= 60.0:
+        ad_read = "Bullish Breadth"
+    elif adv_pct >= 45.0:
+        ad_read = "Neutral / Mixed"
+    elif adv_pct >= 30.0:
+        ad_read = "Bearish Pressure"
+    else:
+        ad_read = "Broad Washout"
+
+    if pct_highs >= 75.0:
+        ext_read = "Strong Expansion"
+    elif pct_highs >= 60.0:
+        ext_read = "Healthy Uptrend"
+    elif pct_highs >= 45.0:
+        ext_read = "Balanced / Choppy"
+    elif pct_highs >= 25.0:
+        ext_read = "Lows Dominating"
+    else:
+        ext_read = "Broad Breakdown"
+
+    mom_read = "Mixed / Rotating"
     if b_5d is not None and b_20d is not None:
-        print(f"    {'Breadth Momentum':<20} {f'5-Day Pos: {b_5d}%':<28} {f'20-Day Pos: {b_20d}%':<18} {'-':<14}")
+        if b_5d >= 75 and b_20d >= 70:
+            mom_read = "Overbought / Stretched"
+        elif b_5d >= 60 and b_20d >= 55:
+            mom_read = "Broad Participation"
+        elif b_5d >= 60 and b_20d < 45:
+            mom_read = "Oversold Bounce"
+        elif b_5d <= 35 and b_20d >= 55:
+            mom_read = "Short-Term Pullback"
+        elif b_5d <= 30 and b_20d <= 30:
+            mom_read = "Washed Out"
+        elif b_5d < 45 and b_20d < 45:
+            mom_read = "Broad Weakness"
+
+    print(f"    {'Category':<20} {'Breakdown':<28} {'Metric':<18} {'Share':<14} {'Read'}")
+    print("    " + "-" * 103)
+    print(f"    {'Advance / Decline':<20} {f'{adv_today:,} Adv / {dec_today:,} Dec':<28} {f'Ratio: {ad_ratio:.2f}':<18} {f'{adv_pct:.1f}% Adv':<14} {ad_read}")
+    print(f"    {'52-Week Extremes':<20} {f'{nh:,} Highs / {nl:,} Lows':<28} {f'Net: {net:+d}':<18} {f'{pct_highs:.1f}% Highs':<14} {ext_read}")
+    if b_5d is not None and b_20d is not None:
+        print(f"    {'Breadth Momentum':<20} {f'5-Day Pos: {b_5d}%':<28} {f'20-Day Pos: {b_20d}%':<18} {'-':<14} {mom_read}")
     _qa_warn = _range_data_quality_warning(stocks)
     if _qa_warn:
         print(_qa_warn)
