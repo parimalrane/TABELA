@@ -133,8 +133,6 @@ LONG_ENTRY = {
     # Elite Momentum Exception (e.g. KNSA):
     "ELITE_MIN_RS": 95.0,
     "ELITE_ALLOWED_GROWTH": ["A", "B"],
-    "ELITE_ALT_MIN_VOLUME": 500_000,
-    "ELITE_ALT_MIN_DOLLAR_VOL": 30_000_000,
     # Independent Leader Theme Exemption (Safety Valve against flawed/neutral themes):
     "THEME_EXEMPTION_ENABLED": False,
     "THEME_EXEMPTION_MIN_RS": 95.0,
