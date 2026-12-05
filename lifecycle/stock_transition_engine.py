@@ -126,6 +126,16 @@ def _meets_criteria(row, criteria_dict):
                                 z3_ok = True
                         except (ValueError, TypeError):
                             pass
+                if z3_ok and criteria_dict.get("ZACKS_3_MAX_RANK_CHANGE") is not None:
+                    rc_col = "Zacks Rank Change Indicator"
+                    if rc_col in row and pd.notna(row[rc_col]):
+                        try:
+                            rc_str = str(row[rc_col]).replace('%', '').replace('$', '').replace(',', '').replace('+', '').strip()
+                            if rc_str != "" and rc_str.upper() not in ("NA", "N/A", "NAN", "NONE"):
+                                if float(rc_str) > float(criteria_dict["ZACKS_3_MAX_RANK_CHANGE"]):
+                                    z3_ok = False
+                        except (ValueError, TypeError):
+                            pass
             if not z3_ok:
                 return False
 

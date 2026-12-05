@@ -81,10 +81,20 @@ def build_long_watchlist(stocks, registry=None):
         & vol_ok
     )
 
-    # Zacks 3 Exception: Leading theme + Sector/Sub-ETF Gate + Exceptional RS >= 95 + Growth A/B/C
+    # Zacks 3 Exception: Leading theme + Sector/Sub-ETF Gate + Exceptional RS >= 95 + Non-negative 1M Zacks Rank Change
     z3_exception_enabled = LONG_ENTRY.get("ZACKS_3_EXCEPTION_ENABLED", False)
     z3_min_rs = LONG_ENTRY.get("ZACKS_3_ALLOWED_MIN_RS", 95.0)
-    z3_growth = LONG_ENTRY.get("ZACKS_3_ALLOWED_GROWTH", ["A", "B", "C"])
+    z3_min_rank_change = LONG_ENTRY.get("ZACKS_3_MIN_RANK_CHANGE")
+    z3_rank_change_col = "Zacks Rank Change Indicator"
+    if z3_min_rank_change is not None and z3_rank_change_col in stocks_clean.columns:
+        z3_rc_numeric = pd.to_numeric(
+            stocks_clean[z3_rank_change_col].astype(str).str.replace(r'[%$,+]', '', regex=True).str.strip(),
+            errors="coerce"
+        )
+        z3_rank_change_ok = z3_rc_numeric.isna() | (z3_rc_numeric >= float(z3_min_rank_change))
+    else:
+        z3_rank_change_ok = pd.Series(True, index=stocks_clean.index)
+
     z3_exception_mask = pd.Series(False, index=stocks_clean.index)
     if z3_exception_enabled:
         z3_exception_mask = (
@@ -93,7 +103,7 @@ def build_long_watchlist(stocks, registry=None):
             & beta_ok
             & (stocks_clean["RS_Rating"] >= z3_min_rs)
             & (zacks_numeric == 3)
-            & (growth_score.isin(z3_growth))
+            & z3_rank_change_ok
             & (range_52w >= min_52w)
             & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
             & vol_ok

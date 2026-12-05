@@ -1153,7 +1153,23 @@ def print_daily_scan(
     else:
         long_candidates_df['52L %'] = "NA"
 
+    def _fmt_z_delta(df_src):
+        col = "Zacks Rank Change Indicator"
+        if col not in df_src.columns:
+            return pd.Series("-", index=df_src.index)
+        nums = pd.to_numeric(
+            df_src[col].astype(str).str.replace(r'[%$,+]', '', regex=True).str.strip(),
+            errors='coerce'
+        )
+        def _f(v):
+            if pd.isna(v):
+                return "-"
+            iv = int(round(v))
+            return f"+{iv}" if iv > 0 else str(iv)
+        return nums.apply(_f)
+
     long_candidates_df['Zacks'] = pd.to_numeric(long_candidates_df['Zacks Rank'], errors='coerce').fillna(0).astype(int).astype(str)
+    long_candidates_df['ZΔ'] = _fmt_z_delta(long_candidates_df)
 
     display_df = long_candidates_df[
         [
@@ -1162,6 +1178,7 @@ def print_daily_scan(
             "Mapped_Theme",
             "Theme_Class",
             "Zacks",
+            "ZΔ",
             "RS_Rating",
             "52H %",
             "52L %",
@@ -1235,6 +1252,7 @@ def print_daily_scan(
             dist_df['52L %'] = "NA"
 
         dist_df['Zacks'] = pd.to_numeric(dist_df['Zacks Rank'], errors='coerce').fillna(0).astype(int).astype(str)
+        dist_df['ZΔ'] = _fmt_z_delta(dist_df)
 
         display_df = dist_df[
             [
@@ -1243,6 +1261,7 @@ def print_daily_scan(
                 "Mapped_Theme",
                 "Theme_Class",
                 "Zacks",
+                "ZΔ",
                 "Short_RS_Rating",
                 "52H %",
                 "52L %",
@@ -1277,7 +1296,7 @@ def print_daily_scan(
     bullish_list = []
     if not true_longs.empty:
         bullish_df = true_longs.copy()
-        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
+        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'ZΔ', 'RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
         cols = [c for c in cols if c in bullish_df.columns]
         bullish_df = bullish_df[cols]
         bullish_df['_score_num'] = pd.to_numeric(bullish_df['RS_Rating'], errors='coerce').fillna(0)
@@ -1287,7 +1306,7 @@ def print_daily_scan(
     bearish_list = []
     if not distribution_watchlist.empty and not display_df.empty:
         bearish_df = display_df.copy()
-        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'Short_RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
+        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'ZΔ', 'Short_RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
         cols = [c for c in cols if c in bearish_df.columns]
         bearish_df = bearish_df[cols]
         bullish_short_rs = 'Short_RS_Rating' if 'Short_RS_Rating' in bearish_df.columns else 'RS_Rating'
@@ -1308,25 +1327,27 @@ def print_daily_scan(
         pr = str(r.get("Price", ""))[:8]
         theme = _micro_tag(r.get("Mapped_Theme", ""), r.get("Micro_Tier"))
         zk = str(r.get("Zacks", ""))[:2]
+        zd = str(r.get("ZΔ", "-"))[:3]
         rs = str(r.get("RS_Rating", ""))[:4]
         hi = str(r.get("52H %", ""))[:8]
         lo = str(r.get("52L %", ""))[:9]
         sec = str(r.get("Sector (Rk)", ""))[:11]
-        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {rs:>5}   {hi:>8}   {lo:>9}  {sec:<11}"
+        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {zd:>3}  {rs:>5}   {hi:>8}   {lo:>9}  {sec:<11}"
 
     def format_bearish_row(r):
         t = str(r.get("Ticker", "")).strip()[:6]
         pr = str(r.get("Price", ""))[:8]
         theme = _micro_tag(r.get("Mapped_Theme", ""), r.get("Micro_Tier"))
         zk = str(r.get("Zacks", ""))[:2]
+        zd = str(r.get("ZΔ", "-"))[:3]
         shrs = str(r.get("Short_RS_Rating", r.get("RS_Rating", "")))[:4]
         hi = str(r.get("52H %", ""))[:8]
         lo = str(r.get("52L %", ""))[:9]
         sec = str(r.get("Sector (Rk)", ""))[:11]
-        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {shrs:>5}   {hi:>8}   {lo:>9}  {sec:<11}"
+        return f"{t:<6}   {pr:>8}   {theme:<28}  {zk:>5}  {zd:>3}  {shrs:>5}   {hi:>8}   {lo:>9}  {sec:<11}"
 
-    b_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'RS':>5}   {'52H %':>8}   {'52L %':>9}  {'Sector (Rk)':<11}"
-    s_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'Sh_RS':>5}   {'52H %':>8}   {'52L %':>9}  {'Sector (Rk)':<11}"
+    b_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'ZΔ':>3}  {'RS':>5}   {'52H %':>8}   {'52L %':>9}  {'Sector (Rk)':<11}"
+    s_hdr = f"{'Ticker':<6}   {'Price':>8}   {'Theme':<28}  {'Zacks':>5}  {'ZΔ':>3}  {'Sh_RS':>5}   {'52H %':>8}   {'52L %':>9}  {'Sector (Rk)':<11}"
     sep_line = '=' * len(b_hdr) + '\n'
 
     # Extract all active strong bullish & bearish tickers
@@ -1349,7 +1370,7 @@ def print_daily_scan(
     # 1. LONG UNIVERSE
     long_out = sep_line
     long_out += '1. LONG UNIVERSE (Screened Institutional Leaders)\n'
-    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 Growth A-C) | RS >= 50 | 52W >= 50% | Price >= $10 | Vol >= 1M | Beta >= 0.8\n'
+    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 ZΔ>=0) | RS >= 50 | 52W >= 50% | Price >= $10 | Vol >= 1M (or 500k+$50M$) | Beta >= 0.8\n'
     long_out += 'Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader\n'
     long_out += sep_line
 
@@ -1364,7 +1385,7 @@ def print_daily_scan(
     # 2. SHORT UNIVERSE (Stage 4 Candidates)
     short_out = sep_line
     short_out += '2. SHORT UNIVERSE (Screened Stage 4 Candidates)\n'
-    short_out += 'Criteria: Lagging Themes | Non-Leading Sectors (or Diverging Sub-ETF) | Zacks 4-5 (or Z3 Sh_RS<=25 / 52H<=-30%) | Price >= $10 | Vol >= 1M | Beta >= 0.8\n'
+    short_out += 'Criteria: Lagging Themes | Non-Leading Sectors (or Diverging Sub-ETF) | Zacks 4-5 (or Z3 Sh_RS<=25 / 52H<=-30% ZΔ<=0) | Price >= $10 | Vol >= 1M | Beta >= 0.8\n'
     short_out += 'Legend: [MLg] = Micro Lagging\n'
     short_out += sep_line
 

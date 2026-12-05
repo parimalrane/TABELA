@@ -131,7 +131,7 @@ LONG_ENTRY = {
     # Zacks 3 Exception:
     "ZACKS_3_EXCEPTION_ENABLED": True,
     "ZACKS_3_ALLOWED_MIN_RS": 95.0,
-    "ZACKS_3_ALLOWED_GROWTH": ["A", "B", "C"],
+    "ZACKS_3_MIN_RANK_CHANGE": 0,      # Block negative 1M Zacks revisions (-1..-4); 0/+1..+4/NA pass (skipped if col absent)
     # Elite Momentum Exception (e.g. KNSA):
     "ELITE_MIN_RS": 95.0,
     "ELITE_ALLOWED_GROWTH": ["A", "B"],
@@ -153,6 +153,7 @@ SHORT_ENTRY = {
     "ZACKS_3_EXCEPTION_ENABLED": True,
     "ZACKS_3_MAX_SHORT_RS": 25.0,      # Sh_RS <= 25
     "ZACKS_3_MAX_PCT_OFF_HIGH": -30.0, # OR at least 30% below 52W High
+    "ZACKS_3_MAX_RANK_CHANGE": 0,      # Block positive 1M Zacks upgrades (+1..+4); 0/-1..-4/NA pass (skipped if col absent)
     "MIN_PRICE": 10.0,
     "MIN_VOLUME": 1_000_000,
     "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
