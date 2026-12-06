@@ -52,22 +52,26 @@ Legend: [No Prefix]=Long / #=Short
 ========================================
 Macro Theme      Micro Theme              Rank / Tier        ETFs               Stocks
 -------------------------------------------------------------------------------------------------------------------
-Biotech          Biotech                  #1 Leading         [XLV] XBI, IBB     KOD, KYMR, ABSI, ROIV, IMVT, ABCL, IRON,
+Biotech          Biotech                  #1 Leading         [XLV] XBI, IBB     KOD, KYMR, ABSI, IMVT, ROIV, ABCL, IRON,
                                                                                 PTGX, GRAL, DNTH, AVBP, ABVX
 Infrastructure   Steel Manufacturing      #9 Leading         [XLI] PAVE, IGF    NUE
 Healthcare       Healthcare               Leading (BU)       [XLV] IHF, XLV     SGRY, RVTY, LFST, SHC, EHC, GMRS, WGS,
                                                                                 RDNT, OMDA
 Healthcare       Healthcare Services      Leading (BU)       [XLV] IHF, XLV     PGNY, BTSG
+Consumer Staples Consumer Staples         Micro Leader       [XLP] IYK          ELF, CHA
+Restaurants      Restaurants              Micro Leader       [XLY] PEJ          SG, CBRL, FWRG, EAT
 Internet         Media Distribution       Micro Leader       [XLC] FDN          DIS, WMG, VSNT, NWS
 Medical Devices  Diagnostics              Micro Leader       [XLV] IHI          CDNA, ADPT
 Retail           Discount Retail          Micro Leader       [XLY] XRT          KSS
 Cloud Computing  Cloud Infrastructure     Micro Leader       [XLK] CLOU, WCLD   SNOW
 Software         Data Infrastructure      Micro Leader       [XLK] IGV, CLOU    NTAP, MDB
-Software         Cybersecurity            Leading (BU)       [XLK] CIBR, HACK   SAIL, ATEN, NTSK, FTNT, CRWD
+Software         Cybersecurity            Leading (BU)       [XLK] CIBR, HACK   NTSK, SAIL, ATEN, FTNT, CRWD
 Software         IT Services              Leading (BU)       [XLK] IGV, XSW     NSIT
 Software         Digital Health           Leading (BU)       [XLK] IGV, XSW     HNGE
 Digital Assets   Retail Trading Platform  Lagging (BU)       [XLK] BITQ, BLOK   #HOOD
 Internet         Leisure and Entertainm.. Leading (BU)       [XLC] FDN          CALY, SGHC, EXPE, CRSR
+Automotive Tec.. Automotive Technology    Micro Lagging      [XLY] DRIV         #ADNT, #DAN, #F, #GTX, #HSAI, #LKQ,
+                                                                                #RIVN
 Software         Education                Micro Lagging      [XLK] IGV, XSW     #UTI
 Artificial Int.. AI Infrastructure        Micro Lagging      [XLK] AIQ, BOTZ    #APLD, #AVGO, #CRDO, #HUT, #INOD, #NBIS,
                                                                                 #WYFI
@@ -96,45 +100,51 @@ Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-
 Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader
 =======================================================================================================
 Ticker      Price   Theme                         Zacks   ZΔ     RS      52H %       52L %  Sector (Rk)
-^SAIL      $26.27   Cybersecurity                     3    0     99      -4.3%     +150.4%  XLK (11)   
-ATEN       $35.21   Cybersecurity                     1   +1     99      -7.6%     +107.7%  XLK (11)   
 ^KOD      $119.03   Biotech                           3    0     99      -1.7%     +466.5%  XLV (3)    
 ^NTSK      $36.91   Cybersecurity                     3    0     99      -0.3%     +377.5%  XLK (11)   
-^FTNT     $178.25   Cybersecurity                     3    0     98      -8.5%     +136.9%  XLK (11)   
+^SAIL      $26.27   Cybersecurity                     3    0     99      -4.3%     +150.4%  XLK (11)   
+ATEN       $35.21   Cybersecurity                     1   +1     99      -7.6%     +107.7%  XLK (11)   
+SG         $13.82   Restaurants [ML]                  2    0     98      -4.0%     +194.0%  XLY (8)    
 ^KYMR     $172.34   Biotech                           3    0     98      -3.6%     +168.1%  XLV (3)    
+^FTNT     $178.25   Cybersecurity                     3    0     98      -8.5%     +136.9%  XLK (11)   
 ^SGRY      $26.46   Healthcare                        3   +1     97      -1.9%     +130.3%  XLV (3)    
 CRWD      $267.31   Cybersecurity                     1   +2     96      -4.1%     +205.3%  XLK (11)   
 ^ABSI      $11.16   Biotech                           3    0     96      -7.8%     +385.2%  XLV (3)    
-ROIV       $47.19   Biotech                           2   +1     95       0.0%     +134.8%  XLV (3)    
 CDNA       $83.24   Diagnostics [ML]                  1   +2     95      -5.9%     +418.6%  XLV (3)    
 IMVT       $37.71   Biotech                           2   +1     95     -16.1%      +71.3%  XLV (3)    
+ROIV       $47.19   Biotech                           2   +1     95       0.0%     +134.8%  XLV (3)    
 KSS        $26.76   Discount Retail [ML]              1   +2     94      -3.6%     +128.3%  XLY (8)    
 ADPT       $31.01   Diagnostics [ML]                  2   +1     93      -1.2%     +149.9%  XLV (3)    
+CBRL       $75.03   Restaurants [ML]                  1   +1     93      -2.2%     +199.9%  XLY (8)    
+ELF       $123.65   Consumer Staples [ML]             1    0     92      -1.3%     +149.4%  XLP (2)    
 ABCL       $12.47   Biotech                           2   +1     91     -15.9%     +348.6%  XLV (3)    
-PGNY       $37.92   Healthcare Services               2   -1     91       0.0%     +132.6%  XLV (3)    
 CALY       $18.22   Leisure and Entertainment         1   +1     91      -7.3%      +62.8%  XLY (8)    
+PGNY       $37.92   Healthcare Services               2   -1     91       0.0%     +132.6%  XLV (3)    
 DIS       $130.03   Media Distribution [ML]           2   +1     88      -1.0%      +40.7%  XLY (8)    
+CHA        $13.25   Consumer Staples [ML]             2   +1     87     -18.4%      +44.7%  XLP (2)    
 NSIT      $170.50   IT Services                       1   +2     86      -4.6%     +164.6%  XLY (8)    
 NUE       $274.16   Steel Manufacturing               1   +1     86      -1.3%      +73.7%  XLB (4)    
 HNGE      $118.72   Digital Health                    1   +2     85      -3.7%     +280.9%  XLV (3)    
-RVTY      $157.53   Healthcare                        2   +1     84      -5.0%      +91.5%  XLV (3)    
 IRON       $86.77   Biotech                           2   +1     84      -7.5%      +55.7%  XLV (3)    
+RVTY      $157.53   Healthcare                        2   +1     84      -5.0%      +91.5%  XLV (3)    
 BTSG       $69.88   Healthcare Services               1   +1     84      -4.2%     +102.3%  XLV (3)    
+FWRG       $13.79   Restaurants [ML]                  2   +1     84     -24.1%      +36.5%  XLY (8)    
 PTGX      $146.22   Biotech                           2   +1     79      -7.8%      +83.4%  XLV (3)    
-WMG        $33.19   Media Distribution [ML]           2   -1     78      -4.4%      +40.3%  XLY (8)    
 LFST       $14.43   Healthcare                        2   +1     78      -1.2%     +131.2%  XLV (3)    
+WMG        $33.19   Media Distribution [ML]           2   -1     78      -4.4%      +40.3%  XLY (8)    
+EAT       $222.21   Restaurants [ML]                  2   +1     74     -12.5%      +75.9%  XLY (8)    
 SNOW      $293.19   Cloud Infrastructure [ML]         2    0     73     -20.5%     +142.1%  XLK (11)   
 GRAL      $108.08   Biotech                           2   +2     67     -32.0%     +151.2%  XLV (3)    
 SHC        $16.69   Healthcare                        2   +2     64     -14.7%      +27.1%  XLV (3)    
-EHC       $137.28   Healthcare                        2    0     59      -3.7%      +46.3%  XLV (3)    
-VSNT       $35.19   Media Distribution [ML]           1    0     59     -20.8%      +28.3%  XLY (8)    
 NTAP      $172.42   Data Infrastructure [ML]          1   +1     59     -27.9%      +83.2%  XLK (11)   
+VSNT       $35.19   Media Distribution [ML]           1    0     59     -20.8%      +28.3%  XLY (8)    
+EHC       $137.28   Healthcare                        2    0     59      -3.7%      +46.3%  XLV (3)    
 SGHC       $11.71   Leisure and Entertainment         1   +2     54     -24.9%      +37.4%  XLY (8)    
 NWS        $29.43   Media Distribution [ML]           2   -1     52     -16.7%      +14.7%  XLY (8)    
 GMRS       $11.94   Healthcare                        2   -1     46     -24.1%      +26.8%  XLV (3)    
 EXPE      $258.23   Leisure and Entertainment         2   -1     43     -23.9%      +37.0%  XLY (8)    
-CRSR       $12.12   Leisure and Entertainment         2   +1     42     -15.5%     +164.6%  XLY (8)    
 DNTH       $86.35   Biotech                           2   +1     42     -25.5%     +138.5%  XLV (3)    
+CRSR       $12.12   Leisure and Entertainment         2   +1     42     -15.5%     +164.6%  XLY (8)    
 WGS        $60.17   Healthcare                        1   +2     38     -62.8%      +74.4%  XLV (3)    
 RDNT       $72.60   Healthcare                        2   +1     37     -10.5%      +40.0%  XLV (3)    
 AVBP       $12.72   Biotech                           2   +1     24     -63.4%      +20.9%  XLV (3)    
@@ -161,15 +171,20 @@ INOD       $31.36   AI Infrastructure [MLg]           4   +1     13     -74.2%  
 ENPH       $21.88   Solar Infrastructure [MLg]        4    0     13     -69.7%      +11.5%  XLE (1)    
 HOOD       $69.06   Retail Trading Platform           3    0     14     -49.6%      +11.1%  XLF (9)    
 HL         $13.00   Silver Mining                     3    0     17     -59.1%      +23.6%  XLB (4)    
+RIVN       $12.31   Automotive Technolog [MLg]        3   -1     17     -45.2%      +19.2%  XLY (8)    
 ERO        $22.49   Copper Mining                     4   +1     17     -44.3%       +4.8%  XLB (4)    
 AG         $12.62   Silver Mining                     5   -1     18     -60.6%      +17.3%  XLB (4)    
+LKQ        $19.24   Automotive Technolog [MLg]        5    0     18     -44.7%      +12.5%  XLY (8)    
+HSAI       $12.98   Automotive Technolog [MLg]        4    0     18     -54.9%       +9.7%  XLY (8)    
 APLD       $14.49   AI Infrastructure [MLg]           5    0     18     -70.8%      +26.1%  XLF (9)    
 JEF        $42.74   Financial Services                3   -1     19     -35.5%      +18.7%  XLF (9)    
 CRDO      $102.25   AI Infrastructure [MLg]           5   -2     19     -66.2%      +16.4%  XLK (11)   
 COF       $177.09   Banking                           3   -1     21     -31.3%       +0.6%  XLF (9)    
 EQX        $10.18   Gold Mining                       5   -1     21     -45.7%      +21.3%  XLB (4)    
+ADNT       $15.26   Automotive Technolog [MLg]        5   -1     22     -43.7%       +5.4%  XLY (8)    
 HWC        $57.23   Banking                           3    0     23     -28.3%        0.0%  XLF (9)    
 FLG        $10.11   Banking                           5   -1     23     -34.2%       +1.5%  XLF (9)    
+DAN        $20.51   Automotive Technolog [MLg]        3    0     24     -47.3%       +0.2%  XLY (8)    
 CG         $40.32   Financial Services                3    0     26     -39.0%      +12.7%  XLF (9)    
 ALLY       $36.87   Banking                           4   +1     27     -22.0%       +2.5%  XLF (9)    
 KKR        $94.77   Financial Services                3    0     27     -33.6%      +13.0%  XLF (9)    
@@ -177,6 +192,7 @@ BCS        $21.46   Banking                           4    0     28     -24.9%  
 CEG       $248.05   Nuclear Infrastructure            3   -1     28     -34.5%       +5.4%  XLE (1)    
 NWG        $15.17   Banking                           4   +1     29     -21.9%       +9.2%  XLF (9)    
 OMF        $55.51   Banking                           4   -1     29     -22.2%      +12.7%  XLF (9)    
+F          $11.98   Automotive Technolog [MLg]        3    0     30     -31.3%       +7.3%  XLY (8)    
 LAZ        $38.48   Financial Services                5    0     30     -32.5%      +11.0%  XLF (9)    
 HYMC       $17.79   Gold Mining                       3    0     32     -68.1%      +57.7%  XLB (4)    
 UTI        $20.00   Education [MLg]                   4   -1     33     -60.9%      +16.5%  XLY (8)    
@@ -197,6 +213,7 @@ SKHY      $132.32   Semiconductors                    3   -1     53     -33.4%  
 BWA        $51.22   Autonomous Mobility [MLg]         3    0     61     -33.5%      +22.2%  XLY (8)    
 GFS        $38.59   Foundry                           3   -1     65     -57.1%      +10.5%  XLK (11)   
 SSMR       $13.87   Silver Mining                     4   -1     66     -26.8%      +42.4%  XLB (4)    
+GTX        $21.73   Automotive Technolog [MLg]        3    0     73     -40.0%      +32.0%  XLY (8)    
 CIEN      $278.01   Optical Networking                3   -1     80     -55.7%      +43.8%  XLK (11)   
 HUT        $59.13   AI Infrastructure [MLg]           3   -1     86     -55.5%      +66.8%  XLF (9)    
 LITE      $577.87   Optical Networking                3   -1     89     -49.0%      +90.8%  XLK (11)   
@@ -209,20 +226,23 @@ MU        $727.08   Memory                            3   -1     98     -40.1%  
 SNDK      $102.46   Memory                            3   -1     99     -64.9%     +321.6%  XLK (11)   
 
 TRADINGVIEW WATCHLIST : BULLISH
-###leading_ETF,XBI,IGF,IHF,CLOU,IGV,CIBR,IHI,XRT,FDN,
-###XBI | Biotech,XBI,IBB,KOD,KYMR,ABSI,ROIV,IMVT,ABCL,IRON,PTGX,GRAL,DNTH,AVBP,ABVX,
+###leading_ETF,XBI,IGF,IHF,IYK,PEJ,CLOU,IGV,CIBR,IHI,XRT,FDN,
+###XBI | Biotech,XBI,IBB,KOD,KYMR,ABSI,IMVT,ROIV,ABCL,IRON,PTGX,GRAL,DNTH,AVBP,ABVX,
 ###IGF | Infrastructure,IGF,PAVE,NUE,
 ###IHF | Healthcare,IHF,XLV,SGRY,PGNY,RVTY,BTSG,LFST,SHC,EHC,GMRS,WGS,RDNT,OMDA,
+###IYK | Consumer Staples,IYK,ELF,CHA,
+###PEJ | Restaurants,PEJ,SG,CBRL,FWRG,EAT,
 ###CLOU | Cloud Computing,CLOU,WCLD,SNOW,
 ###IGV | Software,IGV,XSW,NSIT,HNGE,NTAP,MDB,
-###CIBR | Cybersecurity,CIBR,HACK,SAIL,ATEN,NTSK,FTNT,CRWD,
+###CIBR | Cybersecurity,CIBR,HACK,NTSK,SAIL,ATEN,FTNT,CRWD,
 ###IHI | Medical Devices,IHI,CDNA,ADPT,
 ###XRT | Retail,XRT,KSS,
 ###FDN | Internet,FDN,CALY,DIS,WMG,VSNT,SGHC,NWS,EXPE,CRSR,
 
 TRADINGVIEW WATCHLIST : BEARISH
-###lagging_ETF,BLOK,BOTZ,TAN,GDX,KRE,SMH,DRAM,SIL,QTUM,COPX,NLR,BITQ,
+###lagging_ETF,BLOK,DRIV,BOTZ,TAN,GDX,KRE,SMH,DRAM,SIL,QTUM,COPX,NLR,BITQ,
 ###BLOK | Digital Assets,BLOK,CRCL,HOOD,
+###DRIV | Automotive Technology,DRIV,RIVN,LKQ,HSAI,ADNT,DAN,F,GTX,
 ###BOTZ | Artificial Intelligence,BOTZ,AIQ,INOD,APLD,CRDO,WYFI,NBIS,AVGO,BWA,HUT,
 ###TAN | Solar Infrastructure,TAN,FSLR,ENPH,
 ###GDX | Gold Mining,GDX,GDXJ,MUX,EQX,HYMC,
@@ -236,9 +256,9 @@ TRADINGVIEW WATCHLIST : BEARISH
 ###BITQ | Digital Assets,BITQ,MSTR,COIN,GLXY,RIOT,
 ###Unassigned_Short,UTI,
 
-###New_Leading_ETF,IHF,IHI,XRT,FDN,
-###New_Lagging_ETF,SMH,QTUM,
-###Dropped_Leading_ETF,IYT,PEJ,
+###New_Leading_ETF,IHF,IYK,IHI,XRT,FDN,
+###New_Lagging_ETF,DRIV,SMH,QTUM,
+###Dropped_Leading_ETF,IYT,
 ###Dropped_Lagging_ETF,ARKF,LIT,URNM,
 
 ==============================================

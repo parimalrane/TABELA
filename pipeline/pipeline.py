@@ -825,6 +825,7 @@ def run_tabela_pipeline():
         theme_strength_settings,
         theme_class_map,
         avg_leading_score,
+        top_down_themes=set(theme_strength["Theme"]) if not theme_strength.empty else set(),
     )
 
     stocks, long_candidates, distribution_watchlist, theme_breadth, recovered = build_candidates(

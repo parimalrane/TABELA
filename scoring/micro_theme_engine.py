@@ -140,7 +140,7 @@ def _load_override_tickers():
 
 def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
                                 theme_strength_settings, theme_class_map,
-                                avg_leading_score=80.0):
+                                avg_leading_score=80.0, top_down_themes=None):
     """
     Returns (stocks, micro_info).  micro_info: {micro_theme: dict(tier, etf, etf_rs, wb, ...)}
     Always adds Micro_Tier / Micro_ETF / Micro_ETF_RS columns (empty when not promoted).
@@ -177,11 +177,16 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
         overrides = _load_override_tickers()
         tickers_clean = stocks["Ticker"].astype(str).str.replace("*", "", regex=False).str.upper()
 
+        td_set = set(top_down_themes) if top_down_themes is not None else set()
+
         for micro, idx in stocks.groupby("Mapped_Theme").groups.items():
             micro = str(micro)
             parent = THEME_TRANSLATION.get(micro, micro)
             if micro == parent:
-                continue  # theme IS the macro theme: no divergence to detect
+                # Skip if Top-Down already scored this macro theme; allow evaluation when
+                # Top-Down missed it (e.g. Restaurants/PEJ) and it has a mapped ETF in THEME_ETF_MAPPING.
+                if parent in td_set or micro not in THEME_ETF_MAPPING:
+                    continue
 
             parent_cls = theme_class_map.get(parent)
             if parent_cls is None:
