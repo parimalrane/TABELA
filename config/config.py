@@ -114,7 +114,7 @@ ZACKS_TO_SPDR = {
 # ==========================
 
 LONG_ENTRY = {
-    "MIN_RS": 50.0,                    # Must be in top half of market (excludes weak laggards)
+    "MIN_RS": 0.0,                     # RS unconstrained for Zacks 1-2 (evaluated on chart; mirrors Short Z4-5)
     "BREAKOUT_MIN_RS": 90.0,           # Minimum RS for Breakout classification (top 10%)
     "THEMES": ["Leading", "Unclassified Leader"],
     "BLOCKED_SECTOR_STATUSES": ["LAGGING"], # Never swim upstream against lagging sectors
@@ -126,7 +126,7 @@ LONG_ENTRY = {
     "ALT_MIN_DOLLAR_VOL": 50_000_000,  # >= $50M/day dollar volume for 500k-999k share stocks
     "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
     "MIN_PCT_OFF_LOW": 0.0,            # 52W distance unconstrained (evaluated on chart)
-    "MIN_52W_RANGE": 50.0,             # Must hold upper half of 52W range (blocks broken Stage 4 stocks)
+    "MIN_52W_RANGE": 0.0,              # 52W range unconstrained for Zacks 1-2 (evaluated on chart; Z3 uses PULLBACK_CONFIG 50%)
     "BREAKOUT_MIN_52W_RANGE": 85.0,    # Minimum 52W range for breakout classification (near highs)
     # Zacks 3 Exception:
     "ZACKS_3_EXCEPTION_ENABLED": True,
