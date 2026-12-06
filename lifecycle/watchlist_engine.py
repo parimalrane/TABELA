@@ -48,14 +48,18 @@ def build_long_watchlist(stocks, registry=None):
         else pd.Series(True, index=stocks_clean.index)
     )
 
-    # Beta Filter: Exclude slow movers when Beta is present and populated (missing/NA Beta for new IPOs passes)
+    # Beta Filter: Exclude slow movers when Beta is present and populated (missing/NA Beta for new IPOs passes;
+    # elite momentum leaders with RS >= BETA_BYPASS_MIN_RS bypass Beta so uncorrelated leaders like REGN/REPL pass)
     min_beta = LONG_ENTRY.get("MIN_BETA")
+    beta_bypass_rs = LONG_ENTRY.get("BETA_BYPASS_MIN_RS")
     if min_beta is not None and "Beta" in stocks_clean.columns:
         beta_numeric = pd.to_numeric(
             stocks_clean["Beta"].astype(str).str.replace(r'[%$,]', '', regex=True),
             errors="coerce"
         )
         beta_ok = beta_numeric.isna() | (beta_numeric >= float(min_beta))
+        if beta_bypass_rs is not None:
+            beta_ok = beta_ok | (stocks_clean["RS_Rating"] >= float(beta_bypass_rs))
     else:
         beta_ok = pd.Series(True, index=stocks_clean.index)
 

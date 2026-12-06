@@ -1076,15 +1076,28 @@ def print_daily_scan(
         if cls == "Lagging": return 40.0
         return 20.0
 
+    def _get_theme_side_group(mapped_theme):
+        if mapped_theme in micro_tier_by_theme:
+            return 0 if micro_tier_by_theme[mapped_theme][0] == "Micro Leader" else 1
+        p_theme = THEME_TRANSLATION.get(str(mapped_theme), str(mapped_theme))
+        cls_m = theme_class_map.get(mapped_theme)
+        cls_p = theme_class_map.get(p_theme)
+        if cls_m == "Leading" or (cls_m is None and cls_p == "Leading"):
+            return 0
+        if cls_m == "Lagging" or (cls_m is None and cls_p == "Lagging"):
+            return 1
+        return 0 if _get_theme_macro_rank(mapped_theme) <= 20.0 else 1
+
+    breadth_display_df["_side_group"] = breadth_display_df["Mapped_Theme"].apply(_get_theme_side_group)
     breadth_display_df["_macro_rank"] = breadth_display_df["Mapped_Theme"].apply(_get_theme_macro_rank)
     breadth_display_df["_score_num"] = pd.to_numeric(breadth_display_df["Weighted_Breadth_Score"], errors="coerce").fillna(0.0)
     breadth_display_df["_tot_stocks"] = pd.to_numeric(breadth_display_df["Total_Stocks"], errors="coerce").fillna(0)
     
-    # Sort: Macro Rank ascending (1 -> 42), then Weighted Breadth Score descending
+    # Sort: All Bullish (0) strictly before all Bearish (1), then Macro Rank ascending (1 -> 42), then Weighted Breadth Score descending
     breadth_display_df = breadth_display_df.sort_values(
-        ["_macro_rank", "_score_num", "_tot_stocks"],
-        ascending=[True, False, False]
-    ).drop(columns=["_macro_rank", "_score_num", "_tot_stocks"])
+        ["_side_group", "_macro_rank", "_score_num", "_tot_stocks"],
+        ascending=[True, True, False, False]
+    ).drop(columns=["_side_group", "_macro_rank", "_score_num", "_tot_stocks"])
 
     print(f"{'Macro Theme':<16} {'Micro Theme':<24} {'Rank / Tier':<18} {'ETFs':<18} {'Stocks'}")
     print("-" * 115)
@@ -1430,7 +1443,7 @@ def print_daily_scan(
     # 1. LONG UNIVERSE
     long_out = sep_line
     long_out += '1. LONG UNIVERSE (Screened Institutional Leaders)\n'
-    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 52W>=50% ZΔ>=0) | RS >= 50 | Price >= $10 | Vol >= 1M (or 500k+$50M$) | Beta >= 0.8\n'
+    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 52W>=50% ZΔ>=0) | RS >= 50 | Price >= $10 | Vol >= 1M (or 500k+$50M$) | Beta >= 0.8 (or RS>=85)\n'
     long_out += 'Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader\n'
     long_out += sep_line
 

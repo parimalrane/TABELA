@@ -125,6 +125,7 @@ LONG_ENTRY = {
     "ALT_MIN_VOLUME": 500_000,         # High-priced institutional exception (requires ALT_MIN_DOLLAR_VOL)
     "ALT_MIN_DOLLAR_VOL": 50_000_000,  # >= $50M/day dollar volume for 500k-999k share stocks
     "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
+    "BETA_BYPASS_MIN_RS": 85.0,        # Uncorrelated momentum leaders (RS >= 85, e.g. REGN/REPL) bypass MIN_BETA
     "MIN_PCT_OFF_LOW": 0.0,            # 52W distance unconstrained (evaluated on chart)
     "MIN_52W_RANGE": 0.0,              # 52W range unconstrained for Zacks 1-2 (evaluated on chart; Z3 uses PULLBACK_CONFIG 50%)
     "BREAKOUT_MIN_52W_RANGE": 85.0,    # Minimum 52W range for breakout classification (near highs)

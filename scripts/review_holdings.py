@@ -362,7 +362,9 @@ def evaluate_portfolio():
                     alt_dv = LONG_ENTRY.get("ALT_MIN_DOLLAR_VOL", 50_000_000)
                     if pd.notna(vol) and not (vol >= min_v or (vol >= alt_v and dvol >= alt_dv)):
                         issues.append(f"Volume {vol/1e6:.2f}M (below 1M / $50M)")
-                    if pd.notna(beta) and beta < LONG_ENTRY.get("MIN_BETA", 0.8):
+                    beta_bypass = LONG_ENTRY.get("BETA_BYPASS_MIN_RS")
+                    beta_bypassed = (beta_bypass is not None and pd.notna(rs_val) and rs_val >= float(beta_bypass))
+                    if pd.notna(beta) and beta < LONG_ENTRY.get("MIN_BETA", 0.8) and not beta_bypassed:
                         issues.append(f"Beta {beta:.2f} (below 0.8)")
                     if pd.notna(p1w_stk) and p1w_stk <= -12.0:
                         issues.append(f"sharp 1W drop ({p1w_stk:.1f}%)")
