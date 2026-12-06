@@ -114,7 +114,7 @@ ZACKS_TO_SPDR = {
 # ==========================
 
 LONG_ENTRY = {
-    "MIN_RS": 0.0,                     # RS unconstrained for Zacks 1-2 (evaluated on chart; mirrors Short Z4-5)
+    "MIN_RS": 50.0,                    # Must be in top half of market (excludes weak laggards)
     "BREAKOUT_MIN_RS": 90.0,           # Minimum RS for Breakout classification (top 10%)
     "THEMES": ["Leading", "Unclassified Leader"],
     "BLOCKED_SECTOR_STATUSES": ["LAGGING"], # Never swim upstream against lagging sectors
