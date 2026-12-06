@@ -258,6 +258,8 @@ def evaluate_portfolio():
                 "Kind": "ETF",
                 "Theme": "Index / ETF",
                 "Sector": "ETF",
+                "Sec_Status": "-",
+                "Beta_Num": float("nan"),
                 "ZD_Num": float("nan"),
                 "Severity": severity,
                 "Assessment": assessment,
@@ -446,6 +448,8 @@ def evaluate_portfolio():
                 "Kind": "Stock",
                 "Theme": m_theme,
                 "Sector": spdr,
+                "Sec_Status": sec_status,
+                "Beta_Num": beta,
                 "ZD_Num": zd_val,
                 "Severity": severity,
                 "Assessment": assessment,
@@ -456,6 +460,8 @@ def evaluate_portfolio():
             "Kind": "Unknown",
             "Theme": "Unknown",
             "Sector": "N/A",
+            "Sec_Status": "N/A",
+            "Beta_Num": float("nan"),
             "ZD_Num": float("nan"),
             "Severity": 1,
             "Assessment": "NOT FOUND — Ticker absent from latest Zacks stock/ETF feed",
@@ -508,6 +514,53 @@ def evaluate_portfolio():
     _check_concentration(long_rows, "LONG")
     _check_concentration(short_rows, "SHORT")
 
+    # 1. Book Mix summary line (Long/Short % + Long Sector distribution)
+    total_pos = len(long_rows) + len(short_rows)
+    if total_pos > 0:
+        l_pct = len(long_rows) / total_pos * 100.0
+        s_pct = len(short_rows) / total_pos * 100.0
+        l_stocks = [r for r in long_rows if r["Kind"] == "Stock"]
+        l_sec_map = {}
+        for r in l_stocks:
+            l_sec_map[r["Sector"]] = l_sec_map.get(r["Sector"], 0) + 1
+        sec_mix = ", ".join(
+            f"{sec} {cnt / len(l_stocks) * 100:.0f}%"
+            for sec, cnt in sorted(l_sec_map.items(), key=lambda kv: (-kv[1], kv[0]))
+        ) if l_stocks else "none"
+        book_mix_line = f"{l_pct:.0f}% Long / {s_pct:.0f}% Short  |  Long Sectors: {sec_mix}"
+    else:
+        book_mix_line = "Empty book"
+
+    # 2. Upstream Sector Exposure (>= 40% of Longs in LAGGING/DETERIORATING, or Shorts in LEADING/IMPROVING)
+    l_stocks = [r for r in long_rows if r["Kind"] == "Stock"]
+    if len(l_stocks) >= 3:
+        upstream_l = [r["Ticker"] for r in l_stocks if r["Sec_Status"] in ("LAGGING", "DETERIORATING")]
+        if len(upstream_l) / len(l_stocks) >= 0.40:
+            alerts.append(
+                f"UPSTREAM SECTORS (LONG): {len(upstream_l)}/{len(l_stocks)} ({len(upstream_l)/len(l_stocks)*100:.0f}%) "
+                f"in LAGGING/DETERIORATING sectors — {', '.join(upstream_l)}"
+            )
+    s_stocks = [r for r in short_rows if r["Kind"] == "Stock"]
+    if len(s_stocks) >= 2:
+        upstream_s = [r["Ticker"] for r in s_stocks if r["Sec_Status"] in ("LEADING", "IMPROVING")]
+        if len(upstream_s) / len(s_stocks) >= 0.40:
+            alerts.append(
+                f"UPSTREAM SECTORS (SHORT): {len(upstream_s)}/{len(s_stocks)} ({len(upstream_s)/len(s_stocks)*100:.0f}%) "
+                f"in LEADING/IMPROVING sectors — {', '.join(upstream_s)}"
+            )
+
+    # 3. High-Beta Short Asymmetry (any Short Beta >= 2.0 or Avg Short Beta > 1.5x Avg Long Beta)
+    l_betas = [r["Beta_Num"] for r in l_stocks if pd.notna(r["Beta_Num"])]
+    s_betas = [r["Beta_Num"] for r in s_stocks if pd.notna(r["Beta_Num"])]
+    high_beta_shorts = [f"{r['Ticker']} ({r['Beta_Num']:.2f})" for r in s_stocks if pd.notna(r["Beta_Num"]) and r["Beta_Num"] >= 2.0]
+    if high_beta_shorts:
+        alerts.append(f"HIGH-BETA SHORT: Squeeze volatility risk on {', '.join(high_beta_shorts)} (Beta >= 2.0)")
+    elif l_betas and s_betas:
+        avg_lb = sum(l_betas) / len(l_betas)
+        avg_sb = sum(s_betas) / len(s_betas)
+        if avg_lb > 0 and avg_sb > avg_lb * 1.5:
+            alerts.append(f"BETA ASYMMETRY: Avg Short Beta ({avg_sb:.2f}) > 1.5x Avg Long Beta ({avg_lb:.2f})")
+
     for r in long_rows:
         if r["Severity"] <= 1:
             alerts.append(f"HIGH RISK (LONG): {r['Ticker']} — {r['Assessment']}")
@@ -548,11 +601,12 @@ def evaluate_portfolio():
     _render_section("2. SHORT HOLDINGS", short_rows)
 
     lines_out.append("\n[3. PORTFOLIO RISK ALERTS]")
+    lines_out.append(f"  Book Mix: {book_mix_line}")
     if alerts:
         for a in alerts:
             lines_out.append(f"  ! {a}")
     else:
-        lines_out.append("  All clear — no concentration, revision-drift, or opposite-side alerts.")
+        lines_out.append("  All clear — no concentration, upstream-sector, beta, or drift alerts.")
 
     lines_out.append("\n" + "=" * 104)
     lines_out.append(f"Saved Markdown copy -> {OUTPUT_MD}")
@@ -572,6 +626,7 @@ def evaluate_portfolio():
     md_text = (
         f"# TABELA Portfolio Early-Alert Review (`{report['report_date']}`)\n"
         f"**Alignment:** Long `{long_aligned}/{len(long_rows)}` | Short `{short_aligned}/{len(short_rows)}`\n"
+        f"**Book Mix:** {book_mix_line}\n"
         f"**Tape Read:** {report['tape_read']}\n\n"
         f"## 1. Long Holdings\n{_md_tbl(long_rows)}\n"
         f"## 2. Short Holdings\n{_md_tbl(short_rows)}\n"

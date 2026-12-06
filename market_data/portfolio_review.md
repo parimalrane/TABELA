@@ -1,5 +1,6 @@
 # TABELA Portfolio Early-Alert Review (`2026-12-04`)
 **Alignment:** Long `5/9` | Short `2/2`
+**Book Mix:** 82% Long / 18% Short  |  Long Sectors: XLV 56%, XLK 22%, XLY 22%
 **Tape Read:** Split / Rotation Tape — lagging pockets breaking down while median stocks hold up; selective longs + targeted shorts.
 
 ## 1. Long Holdings
@@ -24,4 +25,6 @@
 ## 3. Portfolio Risk Alerts
 - CONCENTRATION (LONG): Sector XLV holds 5/9 (56%) — REPL, REGN, ROIV, CDNA, ABCL
 - CONCENTRATION (LONG): Theme Biotech holds 4/9 (44%) — REPL, REGN, ROIV, ABCL
+- UPSTREAM SECTORS (LONG): 4/9 (44%) in LAGGING/DETERIORATING sectors — SGHC, PANW, NTSK, EAT
+- HIGH-BETA SHORT: Squeeze volatility risk on NBIS (4.77) (Beta >= 2.0)
 - REVISION DRIFT (LONG): PANW has negative 1M Zacks revision (-1)
