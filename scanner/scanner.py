@@ -1,15 +1,18 @@
 import concurrent.futures
+import glob
 import importlib
-import io
-import os
-import pkgutil
-import sys
-import pandas as pd
-import requests
-import yfinance as yf
+import json
 import logging
+import os
+import pickle
+import pkgutil
+import re
+import sys
+import time
+import pandas as pd
+import yfinance as yf
 
-logging.getLogger('yfinance').setLevel(logging.CRITICAL)
+logging.getLogger("yfinance").setLevel(logging.CRITICAL)
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
@@ -18,15 +21,35 @@ if ROOT_DIR not in sys.path:
 import strategies
 from registry import SCREENER_REGISTRY
 from config import screener_config as config
-import threading
 
 DATA_DIR = os.path.join(ROOT_DIR, "market_data", "screener_cache")
 INPUT_FILES_DIR = os.path.join(ROOT_DIR, "market_data", "input_files")
 OUTPUT_DIR = os.path.join(ROOT_DIR, "market_data", "screener_output")
 IGNORE_FILE = os.path.join(DATA_DIR, "ignored_tickers.txt")
+CACHE_FILE = os.path.join(DATA_DIR, "market_cache.pkl")
+META_FILE = os.path.join(DATA_DIR, "cache_meta.json")
 os.makedirs(DATA_DIR, exist_ok=True)
 
-ignore_lock = threading.Lock()
+CATALYST_HISTORY_BARS = 35  # Catalyst only needs 22 daily bars
+
+# Dynamically import all strategy modules
+for _, module_name, _ in pkgutil.iter_modules(strategies.__path__):
+    importlib.import_module(f"strategies.{module_name}")
+
+
+def _to_float(val):
+    if pd.isna(val):
+        return None
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val).strip().replace(",", "").replace("$", "").replace("%", "")
+    if not s or s.lower() in ("nan", "na", "n/a", "-"):
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
 
 def get_ignored_tickers() -> set:
     if os.path.exists(IGNORE_FILE):
@@ -34,202 +57,394 @@ def get_ignored_tickers() -> set:
             return set(line.strip() for line in f if line.strip())
     return set()
 
-def add_to_ignore_list(ticker: str):
-    with ignore_lock:
-        # Extra check to prevent duplicate writes during threading
-        current = get_ignored_tickers()
-        if ticker not in current:
-            with open(IGNORE_FILE, "a") as f:
-                f.write(f"{ticker}\n")
 
-# Dynamically import all strategy modules
-for _, module_name, _ in pkgutil.iter_modules(strategies.__path__):
-    importlib.import_module(f"strategies.{module_name}")
+def save_ignored_tickers(new_ignored: set):
+    if not new_ignored:
+        return
+    current = get_ignored_tickers()
+    to_add = sorted(new_ignored - current)
+    if to_add:
+        with open(IGNORE_FILE, "a") as f:
+            for t in to_add:
+                f.write(f"{t}\n")
+
+
+def _load_meta() -> dict:
+    if os.path.exists(META_FILE):
+        try:
+            with open(META_FILE, "r") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
+def _save_meta(meta: dict):
+    with open(META_FILE, "w") as f:
+        json.dump(meta, f, indent=2)
+
+
+def _load_cache() -> dict:
+    if os.path.exists(CACHE_FILE):
+        try:
+            with open(CACHE_FILE, "rb") as f:
+                data = pickle.load(f)
+                if isinstance(data, dict):
+                    return data
+        except Exception:
+            pass
+    return {}
+
+
+def _save_cache(cache: dict):
+    clean = {}
+    for k, df in cache.items():
+        if df is not None and not df.empty:
+            df_clean = df.copy(deep=False)
+            df_clean.attrs = {}
+            clean[k] = df_clean
+    tmp_file = CACHE_FILE + ".tmp"
+    with open(tmp_file, "wb") as f:
+        pickle.dump(clean, f, protocol=pickle.HIGHEST_PROTOCOL)
+    os.replace(tmp_file, CACHE_FILE)
+
+
+def _extract_ticker_df(bulk_df: pd.DataFrame, ticker: str, single_ticker: bool = False) -> pd.DataFrame:
+    if bulk_df is None or bulk_df.empty:
+        return pd.DataFrame()
+    try:
+        if isinstance(bulk_df.columns, pd.MultiIndex):
+            lvl0 = bulk_df.columns.get_level_values(0)
+            lvl1 = bulk_df.columns.get_level_values(1)
+            if ticker in lvl1:
+                df = bulk_df.xs(ticker, axis=1, level=1)
+            elif ticker in lvl0:
+                df = bulk_df.xs(ticker, axis=1, level=0)
+            else:
+                return pd.DataFrame()
+        elif single_ticker:
+            df = bulk_df
+        else:
+            return pd.DataFrame()
+
+        cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in df.columns]
+        if "Close" not in cols:
+            return pd.DataFrame()
+        df = df[cols].dropna(subset=["Close"]).copy()
+        if df.empty:
+            return pd.DataFrame()
+        if df.index.tzinfo is not None:
+            df.index = df.index.tz_localize(None)
+        df.index.name = "Date"
+        return df
+    except Exception:
+        return pd.DataFrame()
+
 
 # ---------------------------------------------------------
 # 1. UNIVERSE SELECTION
+#    - TS Daily/Hourly: pre-filtered by Zacks, Price, Volume
+#    - Catalyst: full CSV universe (applies its own rules only)
 # ---------------------------------------------------------
-def get_all_tickers() -> dict:
+def get_all_tickers() -> tuple[dict, set]:
     try:
-        import glob, re
         all_files = glob.glob(os.path.join(INPUT_FILES_DIR, "**", "*_stocks.csv"), recursive=True)
         valid_files = []
         for f in all_files:
-            match = re.search(r'(\d{8})_stocks\.csv', f)
+            match = re.search(r"(\d{8})_stocks\.csv", f)
             if match:
                 valid_files.append((int(match.group(1)), f))
-        
+
         if valid_files:
             valid_files.sort(key=lambda x: x[0])
             target_file = valid_files[-1][1]
         else:
             target_file = os.path.join(DATA_DIR, "stocks_universe.csv")
-        
+
         df = pd.read_csv(target_file)
-        
+        total_raw = len(df)
+
         ticker_col = "Ticker" if "Ticker" in df.columns else df.columns[0]
         zacks_col = "Zacks Rank" if "Zacks Rank" in df.columns else None
-        
+        price_col = next((c for c in ["Last Close", "Price", "Close"] if c in df.columns), None)
+        vol_col = next((c for c in ["Avg Volume", "Volume"] if c in df.columns), None)
+
+        allowed_zacks = set(getattr(config, "ALLOWED_ZACKS_RANKS", [1, 2, 3]))
+        min_price = float(getattr(config, "MIN_PRICE", 10.0))
+        min_vol = float(getattr(config, "MIN_AVG_VOLUME_20D", 1_000_000))
+        catalyst_enabled = getattr(config, "STRATEGIES", {}).get("Bullish_Catalyst", True)
+
         ignored = get_ignored_tickers()
-        ticker_data = {}
-        
+        all_tickers = {}
+        ts_eligible = set()
+
         for _, row in df.iterrows():
-            t = str(row[ticker_col]).strip().replace('.', '-')
+            t = str(row[ticker_col]).strip().replace(".", "-")
             if t in ignored or t.lower() == "nan" or not t:
                 continue
-                
-            rank = None
-            if zacks_col and pd.notna(row[zacks_col]):
-                try:
-                    rank = int(float(row[zacks_col]))
-                except ValueError:
-                    pass
-                    
-            ticker_data[t] = rank
 
-        return ticker_data
-        
+            rank = None
+            if zacks_col:
+                z_val = _to_float(row[zacks_col])
+                if z_val is not None:
+                    rank = int(z_val)
+
+            zacks_ok = (not zacks_col) or (rank in allowed_zacks)
+
+            price_ok = True
+            if price_col:
+                p_val = _to_float(row[price_col])
+                price_ok = p_val is not None and p_val > min_price
+
+            vol_ok = True
+            if vol_col:
+                v_val = _to_float(row[vol_col])
+                vol_ok = v_val is not None and v_val > min_vol
+
+            if zacks_ok and price_ok and vol_ok:
+                ts_eligible.add(t)
+                all_tickers[t] = rank
+            elif catalyst_enabled:
+                # Catalyst has no global Zacks/Price/AvgVol filter
+                all_tickers[t] = rank
+
+        print(
+            f"Universe: {os.path.basename(target_file)} | "
+            f"TS Eligible: {len(ts_eligible)} / {total_raw} "
+            f"(Zacks {sorted(allowed_zacks)}, Price > ${min_price:g}, Vol > {int(min_vol):,}) | "
+            f"Catalyst Pool: {len(all_tickers)}"
+        )
+        return all_tickers, ts_eligible
+
     except Exception as e:
         print(f"Error reading universe: {e}")
-        return {"AAPL": None, "MSFT": None}
+        return {}, set()
+
 
 # ---------------------------------------------------------
-# 3. STOCK EVALUATION (Strategy Only)
+# 2. BULK-ONLY LOCAL CACHE SYNC (Zero Per-Ticker API Calls)
+#    - TS tickers keep 5y history (~1,350 bars)
+#    - Catalyst-only tickers keep 35 bars (~2mo initial pull)
 # ---------------------------------------------------------
-def evaluate_stock(ticker: str, zacks_rank: int, bulk_update: pd.DataFrame = None, latest_market_date: str = None) -> list[dict]:
-    results = []
-    try:
-        hist_file = os.path.join(DATA_DIR, f"cache_{ticker}.csv")
-        df_daily = pd.DataFrame()
+def sync_market_cache(tickers: list[str], ts_eligible: set, latest_market_date: str | None) -> dict:
+    cache = _load_cache()
+    meta = _load_meta()
+    max_bars = int(getattr(config, "MAX_HISTORY_BARS", 1350))
+    cache_dirty = False
 
-        # 1. Try to load local history
-        if os.path.exists(hist_file):
-            try:
-                df_daily = pd.read_csv(hist_file, index_col="Date", parse_dates=True)
-            except Exception:
-                pass
-        
-        # 2. Extract recent bulk data for this ticker (fast update)
-        new_data = pd.DataFrame()
-        if bulk_update is not None and not bulk_update.empty:
-            try:
-                if isinstance(bulk_update.columns, pd.MultiIndex):
-                    # Safely extract regardless of whether yfinance groups by (Price, Ticker) or (Ticker, Price)
-                    if ticker in bulk_update.columns.get_level_values(1):
-                        new_data = bulk_update.xs(ticker, axis=1, level=1)
-                    elif ticker in bulk_update.columns.get_level_values(0):
-                        new_data = bulk_update.xs(ticker, axis=1, level=0)
-                else:
-                    new_data = bulk_update
-                # Ensure rows without valid prices are dropped
-                new_data = new_data.dropna(subset=["Close"])
-            except Exception:
-                pass
-        
-        # 3. Combine or download full history if missing
-        if df_daily.empty:
-            # First time run (or corrupted CSV): pull full 10y history for EMA stability
-            df_daily = yf.download(ticker, period="10y", interval="1d", progress=False, auto_adjust=True)
-            if df_daily.empty:
-                # Automatically blacklist delisted/dead tickers so we never query them again
-                add_to_ignore_list(ticker)
-                return results
-                
-            if isinstance(df_daily.columns, pd.MultiIndex):
-                df_daily.columns = df_daily.columns.get_level_values(0)
-            df_daily = df_daily.dropna(subset=["Close"])
-            df_daily.index.name = "Date"
-            df_daily.to_csv(hist_file)
-        elif not new_data.empty:
-            # We have local history and new delta data to compress and merge
-            df_daily = pd.concat([df_daily, new_data])
-            df_daily = df_daily[~df_daily.index.duplicated(keep="last")].sort_index()
-            df_daily = df_daily.dropna(subset=["Close"])
-            df_daily = df_daily.tail(2500)  # Retain ~10 years exactly
-            df_daily.to_csv(hist_file)
-        else:
-            df_daily = df_daily.dropna(subset=["Close"])
-        
-        # 4. If latest market session date is known, verify stock is not stale
-        if latest_market_date and not df_daily.empty:
-            curr_date = df_daily.index[-1].strftime("%Y%m%d")
-            if curr_date != latest_market_date:
+    # One-time migration from legacy per-ticker CSVs
+    migrated = 0
+    for t in tickers:
+        if t not in cache:
+            legacy_csv = os.path.join(DATA_DIR, f"cache_{t}.csv")
+            if os.path.exists(legacy_csv):
                 try:
-                    delta = yf.download(ticker, period="5d", interval="1d", progress=False, auto_adjust=True)
-                    if not delta.empty:
-                        if isinstance(delta.columns, pd.MultiIndex):
-                            delta.columns = delta.columns.get_level_values(0)
-                        delta = delta.dropna(subset=["Close"])
-                        if not delta.empty:
-                            df_daily = pd.concat([df_daily, delta])
-                            df_daily = df_daily[~df_daily.index.duplicated(keep="last")].sort_index()
-                            df_daily = df_daily.tail(2500)
-                            df_daily.to_csv(hist_file)
+                    df_csv = pd.read_csv(legacy_csv, index_col="Date", parse_dates=True)
+                    if not df_csv.empty and "Close" in df_csv.columns:
+                        if df_csv.index.tzinfo is not None:
+                            df_csv.index = df_csv.index.tz_localize(None)
+                        cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in df_csv.columns]
+                        keep = max_bars if t in ts_eligible else CATALYST_HISTORY_BARS
+                        cache[t] = df_csv[cols].dropna(subset=["Close"]).tail(keep)
+                        migrated += 1
+                        cache_dirty = True
                 except Exception:
                     pass
+    if migrated:
+        print(f"Migrated {migrated} cached stocks into consolidated binary cache.")
 
-            # Exclude stock if it is missing the latest session (halted, delisted, or unupdated)
-            if df_daily.empty or df_daily.index[-1].strftime("%Y%m%d") != latest_market_date:
-                return results
-        
-        is_catalyst_enabled = getattr(config, "STRATEGIES", {}).get("Bullish_Catalyst", True)
-        
-        # Check if stock has enough history
-        min_bars = 25 if is_catalyst_enabled else 250
-        if df_daily.empty or len(df_daily) < min_bars:
+    # Track tickers that already had a 5y history pull so young IPOs (<250 bars) aren't re-fetched every run
+    full_history_checked = set(meta.get("full_history_checked", []))
+
+    # Partition missing tickers: TS needs 5y, Catalyst-only needs 2mo
+    missing_ts = [
+        t for t in tickers
+        if t in ts_eligible and (
+            t not in cache
+            or cache[t].empty
+            or (len(cache[t]) < 250 and t not in full_history_checked)
+        )
+    ]
+    missing_cat = [
+        t for t in tickers
+        if t not in ts_eligible and (t not in cache or cache[t].empty)
+    ]
+
+    stale_tickers = []
+    if latest_market_date and meta.get("last_synced_date") != latest_market_date:
+        skip_set = set(missing_ts) | set(missing_cat)
+        for t in tickers:
+            if t not in skip_set and t in cache and not cache[t].empty:
+                last_dt = cache[t].index[-1].strftime("%Y%m%d")
+                if last_dt < latest_market_date:
+                    stale_tickers.append(t)
+
+    new_ignored = set()
+
+    # 1. Bulk 5y download for missing/short TS tickers
+    if missing_ts:
+        print(f"Fetching 5y history in bulk for {len(missing_ts)} TS-eligible stocks...")
+        chunk_size = 200
+        for i in range(0, len(missing_ts), chunk_size):
+            chunk = missing_ts[i : i + chunk_size]
+            try:
+                bulk_df = yf.download(
+                    chunk, period="5y", interval="1d", progress=False, auto_adjust=True, threads=True
+                )
+                for t in chunk:
+                    df_t = _extract_ticker_df(bulk_df, t, single_ticker=(len(chunk) == 1))
+                    if not df_t.empty:
+                        cache[t] = df_t.tail(max_bars)
+                        full_history_checked.add(t)
+                        cache_dirty = True
+                    elif t not in cache:
+                        new_ignored.add(t)
+            except Exception:
+                pass
+
+    # 2. Bulk 2mo download for missing Catalyst-only tickers (tiny payload)
+    if missing_cat:
+        print(f"Fetching 2mo history in bulk for {len(missing_cat)} Catalyst-only stocks...")
+        chunk_size = 500
+        for i in range(0, len(missing_cat), chunk_size):
+            chunk = missing_cat[i : i + chunk_size]
+            try:
+                bulk_df = yf.download(
+                    chunk, period="2mo", interval="1d", progress=False, auto_adjust=True, threads=True
+                )
+                for t in chunk:
+                    df_t = _extract_ticker_df(bulk_df, t, single_ticker=(len(chunk) == 1))
+                    if not df_t.empty:
+                        cache[t] = df_t.tail(CATALYST_HISTORY_BARS)
+                        cache_dirty = True
+                    else:
+                        new_ignored.add(t)
+            except Exception:
+                pass
+
+    save_ignored_tickers(new_ignored)
+
+    # 3. Bulk 5d delta ONLY for stale cached tickers (once per trading day)
+    if stale_tickers:
+        print(f"Fetching 5d delta in bulk for {len(stale_tickers)} cached stocks...")
+        chunk_size = 500
+        for i in range(0, len(stale_tickers), chunk_size):
+            chunk = stale_tickers[i : i + chunk_size]
+            try:
+                bulk_df = yf.download(
+                    chunk, period="5d", interval="1d", progress=False, auto_adjust=True, threads=True
+                )
+                for t in chunk:
+                    delta = _extract_ticker_df(bulk_df, t, single_ticker=(len(chunk) == 1))
+                    if not delta.empty:
+                        merged = pd.concat([cache[t], delta])
+                        merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+                        keep = max_bars if t in ts_eligible else CATALYST_HISTORY_BARS
+                        cache[t] = merged.dropna(subset=["Close"]).tail(keep)
+                        cache_dirty = True
+            except Exception:
+                pass
+
+    if not missing_ts and not missing_cat and not stale_tickers:
+        print("Local cache is up-to-date. Zero stock API calls needed.")
+
+    meta_dirty = False
+    if latest_market_date and meta.get("last_synced_date") != latest_market_date:
+        meta["last_synced_date"] = latest_market_date
+        meta_dirty = True
+    if len(full_history_checked) != len(meta.get("full_history_checked", [])):
+        meta["full_history_checked"] = sorted(full_history_checked)
+        meta_dirty = True
+    if meta_dirty:
+        _save_meta(meta)
+
+    if cache_dirty:
+        _save_cache(cache)
+
+    return cache
+
+
+# ---------------------------------------------------------
+# 3. STOCK EVALUATION (Filter First, Resample Second)
+# ---------------------------------------------------------
+def evaluate_stock(
+    ticker: str,
+    zacks_rank: int | None,
+    is_ts_eligible: bool,
+    df_daily: pd.DataFrame | None,
+    latest_market_date: str | None = None,
+) -> list[dict]:
+    results = []
+    try:
+        if df_daily is None or df_daily.empty or len(df_daily) < 22:
             return results
 
+        market_date = df_daily.index[-1].strftime("%Y%m%d")
+        if latest_market_date and market_date != latest_market_date:
+            return results
+
+        df_daily = df_daily.copy(deep=False)
+        df_daily.attrs = {}
+
+        enabled_strategies = getattr(config, "STRATEGIES", {})
+
+        # 1. Bullish_Catalyst: runs on ALL stocks using ONLY its own internal rules
+        if enabled_strategies.get("Bullish_Catalyst", True) and "Bullish_Catalyst" in SCREENER_REGISTRY:
+            try:
+                res = SCREENER_REGISTRY["Bullish_Catalyst"](df_daily, None, None)
+                is_hit = res[0] if isinstance(res, tuple) else res
+                if is_hit:
+                    results.append({
+                        "marketdate": market_date,
+                        "screener_name": "Bullish_Catalyst",
+                        "stock": ticker,
+                    })
+            except Exception:
+                pass
+
+        # 2. TS Daily & TS Hourly: apply global Zacks, Price, Volume, ADR filters BEFORE resampling
+        if not is_ts_eligible or len(df_daily) < 35:
+            return results
+
+        allowed_zacks = set(getattr(config, "ALLOWED_ZACKS_RANKS", [1, 2, 3]))
+        if zacks_rank is not None and zacks_rank not in allowed_zacks:
+            return results
+
+        close_price = float(df_daily["Close"].iloc[-1])
+        if close_price <= getattr(config, "MIN_PRICE", 10.0):
+            return results
+
+        avg_vol_20 = df_daily["Volume"].tail(20).mean()
+        if pd.isna(avg_vol_20) or avg_vol_20 <= getattr(config, "MIN_AVG_VOLUME_20D", 1_000_000):
+            return results
+
+        recent_adr = ((df_daily["High"] - df_daily["Low"]) / df_daily["Close"] * 100).tail(20).mean()
+        if pd.isna(recent_adr) or recent_adr < getattr(config, "MIN_ADR_PERCENT", 3.0):
+            return results
+
+        # 3. Resample Weekly & Monthly ONLY for stocks passing all TS filters
+        #    (Each strategy enforces its own minimum weekly/monthly history so IPOs aren't blocked)
         resample_rules = {"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}
         df_weekly = df_daily.resample("W-FRI").agg(resample_rules).dropna()
         df_monthly = df_daily.resample("ME").agg(resample_rules).dropna()
-
-        has_long_history = len(df_monthly) >= 30 and len(df_weekly) >= 35
-
-        # Global Volatility Check (Drop boring stocks early, unless evaluating Catalyst)
-        recent_adr = ((df_daily["High"] - df_daily["Low"]) / df_daily["Close"] * 100).tail(20).mean()
-        adr_passed = recent_adr >= getattr(config, "MIN_ADR_PERCENT", 0)
-
-        # Calculate dates correctly because stock.history uses timezone-aware datetime index
-        market_date = df_daily.index[-1].strftime("%Y%m%d")
-        close_price = round(float(df_daily["Close"].iloc[-1]), 2)
+        df_weekly.attrs = {}
+        df_monthly.attrs = {}
 
         for screen_name, screen_func in SCREENER_REGISTRY.items():
-            # Check the config file to see if the user manually disabled this strategy
-            if not getattr(config, "STRATEGIES", {}).get(screen_name, True):
+            if screen_name == "Bullish_Catalyst":
+                continue
+            if not enabled_strategies.get(screen_name, True):
                 continue
 
-            # Catalyst strategy exemptions: exempt from historical ADR check and long-history requirement
-            if screen_name == "Bullish_Catalyst":
-                pass
-            else:
-                if not adr_passed or not has_long_history:
-                    continue
-                
-            # Zacks Rank Filter Logic (Catalyst is exempt from Zacks rank 4/5 restriction)
-            name_lower = screen_name.lower()
-            if zacks_rank is not None and screen_name != "Bullish_Catalyst":
-                if "bullish" in name_lower and zacks_rank in [4, 5]:
-                    continue
-                if "bearish" in name_lower and zacks_rank in [1, 2]:
-                    continue
-                
             try:
                 res = screen_func(df_daily, df_weekly, df_monthly)
-                is_hit = False
-                tags = ""
-                
-                if isinstance(res, tuple):
-                    is_hit = res[0]
-                else:
-                    is_hit = res
-                    
+                is_hit = res[0] if isinstance(res, tuple) else res
                 if is_hit:
-                    row = {
+                    results.append({
                         "marketdate": market_date,
                         "screener_name": screen_name,
-                        "stock": ticker
-                    }
-                    results.append(row)
+                        "stock": ticker,
+                    })
             except Exception:
                 continue
 
@@ -238,17 +453,21 @@ def evaluate_stock(ticker: str, zacks_rank: int, bulk_update: pd.DataFrame = Non
 
     return results
 
+
 # ---------------------------------------------------------
 # 4. RUNNER & PERSISTENCE
 # ---------------------------------------------------------
 def run_scan():
-    tickers_dict = get_all_tickers()
+    t0 = time.perf_counter()
+
+    tickers_dict, ts_eligible = get_all_tickers()
     tickers = list(tickers_dict.keys())
-    total = len(tickers)
-    
-    # Determine latest market trading session date via SPY
+    if not tickers:
+        print("\nNo eligible tickers found.")
+        return
+
+    # Determine latest market trading session date via SPY (1 lightweight call)
     latest_market_date = None
-    needs_update = True
     try:
         spy = yf.download("SPY", period="5d", progress=False)
         if not spy.empty:
@@ -256,46 +475,22 @@ def run_scan():
             if remote_last.tzinfo is not None:
                 remote_last = remote_last.tz_localize(None)
             latest_market_date = remote_last.strftime("%Y%m%d")
-            
-            # Check if local cache is already up-to-date
-            if total > 0:
-                hist_file = os.path.join(DATA_DIR, f"cache_{tickers[0]}.csv")
-                if os.path.exists(hist_file):
-                    df_test = pd.read_csv(hist_file, index_col="Date", parse_dates=True)
-                    if not df_test.empty:
-                        local_last = df_test.index[-1]
-                        if local_last.tzinfo is not None:
-                            local_last = local_last.tz_localize(None)
-                        if local_last >= remote_last:
-                            print("Local database is fully up-to-date. Instantly processing from cache...")
-                            needs_update = False
         else:
-            print("Yahoo Finance API rate limit detected. Bypassing massive bulk download to protect cache...")
-            needs_update = False
+            print("Yahoo Finance rate limit detected on SPY check. Running offline from local cache...")
     except Exception as e:
-        print(f"Market date check failed: {e}")
+        print(f"Market date check failed ({e}). Running offline from local cache...")
 
-    if needs_update:
-        print("Fetching latest delta updates from Yahoo Finance...")
-        # Chunk into groups of 500 to avoid payload loss or request truncation
-        chunk_size = 500
-        dfs = []
-        for i in range(0, len(tickers), chunk_size):
-            chunk = tickers[i:i + chunk_size]
-            try:
-                c_df = yf.download(chunk, period="5d", interval="1d", progress=False, auto_adjust=True)
-                if not c_df.empty:
-                    dfs.append(c_df)
-            except Exception:
-                pass
-        bulk_update = pd.concat(dfs, axis=1) if dfs else None
-    else:
-        bulk_update = None
+    cache = sync_market_cache(tickers, ts_eligible, latest_market_date)
 
     all_matches = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-        future_to_ticker = {executor.submit(evaluate_stock, t, tickers_dict[t], bulk_update, latest_market_date): t for t in tickers}
-        for future in concurrent.futures.as_completed(future_to_ticker):
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+        futures = [
+            executor.submit(
+                evaluate_stock, t, tickers_dict[t], t in ts_eligible, cache.get(t), latest_market_date
+            )
+            for t in tickers
+        ]
+        for future in concurrent.futures.as_completed(futures):
             res = future.result()
             if res:
                 all_matches.extend(res)
@@ -305,7 +500,7 @@ def run_scan():
 
     names_map = {
         "Bullish_TS_Daily": "Bullish_daily",
-        "Bearish_TS_Daily": "Bearish_daily",
+        "Bullish_TS_Hourly": "Bullish_hourly",
         "Bullish_Catalyst": "Bullish_catalyst",
     }
 
@@ -317,20 +512,21 @@ def run_scan():
         df_new["screener_name"] = df_new["screener_name"].replace(names_map)
 
         def get_strategy_rank(val):
-            if pd.isna(val): return 99
+            if pd.isna(val):
+                return 99
             s = str(val).upper()
-            if "DAILY" in s: return 1
-            if "CATALYST" in s: return 2
+            if "DAILY" in s:
+                return 1
+            if "HOURLY" in s:
+                return 2
+            if "CATALYST" in s:
+                return 3
             return 99
-            
-        df_new["is_bull"] = df_new["screener_name"].str.startswith("Bullish")
-        df_new["strategy_rank"] = df_new["screener_name"].apply(get_strategy_rank)
-        
-        # Sort hierarchy: Bullish first -> Strategy -> Screener Name -> Ticker
-        df_new = df_new.sort_values(by=["is_bull", "strategy_rank", "screener_name", "stock"], ascending=[False, True, True, True])
-        df_new = df_new.drop(columns=["is_bull", "strategy_rank"])
 
-        # Overwrite output CSV with only today's results (no historical accumulation)
+        df_new["strategy_rank"] = df_new["screener_name"].apply(get_strategy_rank)
+        df_new = df_new.sort_values(by=["strategy_rank", "screener_name", "stock"], ascending=[True, True, True])
+        df_new = df_new.drop(columns=["strategy_rank"])
+
         df_new.to_csv(csv_file, index=False)
 
         # -----------------------------------------------------
@@ -339,18 +535,21 @@ def run_scan():
         print("\n" + "=" * 80)
         print("                      TRADINGVIEW WATCHLIST EXPORT                       ")
         print("=" * 80)
-        
+
         for strategy in df_new["screener_name"].unique():
-            tickers = df_new[df_new["screener_name"] == strategy]["stock"].unique().tolist()
-            if tickers:
-                ticker_string = ",".join(tickers)
+            matched_tickers = df_new[df_new["screener_name"] == strategy]["stock"].unique().tolist()
+            if matched_tickers:
+                ticker_string = ",".join(matched_tickers)
                 print(f"###{strategy},{ticker_string},")
-                
-        print("=" * 80 + "\n")
-        
+
+        print("=" * 80)
     else:
         print("\nNo matches found today across any registered screeners.")
         pd.DataFrame(columns=["marketdate", "screener_name", "stock"]).to_csv(csv_file, index=False)
+
+    elapsed = time.perf_counter() - t0
+    print(f"Scan completed in {elapsed:.2f}s.\n")
+
 
 if __name__ == "__main__":
     run_scan()

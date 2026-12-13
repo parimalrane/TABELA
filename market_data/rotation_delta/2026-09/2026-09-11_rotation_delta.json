@@ -5,15 +5,17 @@
     "exits": [],
     "entered_leading": [
         "Cloud Computing",
-        "Healthcare"
+        "Healthcare",
+        "Pharma"
     ],
     "exited_leading": [
+        "Copper Mining",
+        "Gold Mining",
         "Silver Mining"
     ],
     "entered_lagging": [
         "Nuclear Power",
-        "Semiconductors",
-        "Uranium Mining"
+        "Rare Earth/Lithium"
     ],
     "exited_lagging": [],
     "persistent_same_bucket": [
@@ -128,17 +130,6 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Copper Mining",
-            "bucket": "Leading",
-            "previous_rank": 7,
-            "latest_rank": 16,
-            "rank_change": 9,
-            "previous_score": 11.28,
-            "latest_score": 1.13,
-            "score_change": -10.15,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Crude Oil",
             "bucket": "Leading",
             "previous_rank": 3,
@@ -194,19 +185,8 @@
             "direction": "Stable"
         },
         {
-            "theme": "Gold Mining",
-            "bucket": "Leading",
-            "previous_rank": 4,
-            "latest_rank": 4,
-            "rank_change": 0,
-            "previous_score": 15.17,
-            "latest_score": 11.38,
-            "score_change": -3.79,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Infrastructure",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 37,
             "latest_rank": 37,
             "rank_change": 0,
@@ -239,7 +219,7 @@
         },
         {
             "theme": "Leisure and Entertainment",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 34,
             "latest_rank": 30,
             "rank_change": -4,
@@ -282,19 +262,8 @@
             "direction": "Stable"
         },
         {
-            "theme": "Pharma",
-            "bucket": "Neutral",
-            "previous_rank": 19,
-            "latest_rank": 18,
-            "rank_change": -1,
-            "previous_score": 3.01,
-            "latest_score": 0.96,
-            "score_change": -2.05,
-            "direction": "Stable"
-        },
-        {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 31,
             "rank_change": -4,
@@ -302,17 +271,6 @@
             "latest_score": -2.97,
             "score_change": 0.29,
             "direction": "Strengthening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 42,
-            "rank_change": 3,
-            "previous_score": -5.23,
-            "latest_score": -12.08,
-            "score_change": -6.85,
-            "direction": "Weakening"
         },
         {
             "theme": "Refining & Marketing",
@@ -346,6 +304,17 @@
             "latest_score": -4.79,
             "score_change": -0.58,
             "direction": "Stable"
+        },
+        {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 31,
+            "latest_rank": 32,
+            "rank_change": 1,
+            "previous_score": 0.07,
+            "latest_score": -3.67,
+            "score_change": -3.74,
+            "direction": "Weakening"
         },
         {
             "theme": "Services",
@@ -412,6 +381,17 @@
             "latest_score": -5.85,
             "score_change": 0.15,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Uranium Mining",
+            "bucket": "Neutral",
+            "previous_rank": 12,
+            "latest_rank": 39,
+            "rank_change": 27,
+            "previous_score": 4.41,
+            "latest_score": -6.5,
+            "score_change": -10.91,
+            "direction": "Weakening"
         }
     ],
     "persistent_leaders": [
@@ -449,17 +429,6 @@
             "direction": "Strengthening"
         },
         {
-            "theme": "Copper Mining",
-            "bucket": "Leading",
-            "previous_rank": 7,
-            "latest_rank": 16,
-            "rank_change": 9,
-            "previous_score": 11.28,
-            "latest_score": 1.13,
-            "score_change": -10.15,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Crude Oil",
             "bucket": "Leading",
             "previous_rank": 3,
@@ -480,17 +449,6 @@
             "latest_score": 11.27,
             "score_change": -2.51,
             "direction": "Stable"
-        },
-        {
-            "theme": "Gold Mining",
-            "bucket": "Leading",
-            "previous_rank": 4,
-            "latest_rank": 4,
-            "rank_change": 0,
-            "previous_score": 15.17,
-            "latest_score": 11.38,
-            "score_change": -3.79,
-            "direction": "Weakening"
         },
         {
             "theme": "Refining & Marketing",
@@ -526,50 +484,6 @@
             "latest_score": -9.62,
             "score_change": -1.22,
             "direction": "Stable"
-        },
-        {
-            "theme": "Infrastructure",
-            "bucket": "Lagging",
-            "previous_rank": 37,
-            "latest_rank": 37,
-            "rank_change": 0,
-            "previous_score": -3.73,
-            "latest_score": -4.87,
-            "score_change": -1.14,
-            "direction": "Weakening"
-        },
-        {
-            "theme": "Leisure and Entertainment",
-            "bucket": "Lagging",
-            "previous_rank": 34,
-            "latest_rank": 30,
-            "rank_change": -4,
-            "previous_score": -2.22,
-            "latest_score": -2.24,
-            "score_change": -0.02,
-            "direction": "Stable"
-        },
-        {
-            "theme": "REITs",
-            "bucket": "Lagging",
-            "previous_rank": 35,
-            "latest_rank": 31,
-            "rank_change": -4,
-            "previous_score": -3.26,
-            "latest_score": -2.97,
-            "score_change": 0.29,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 42,
-            "rank_change": 3,
-            "previous_score": -5.23,
-            "latest_score": -12.08,
-            "score_change": -6.85,
-            "direction": "Weakening"
         }
     ],
     "rank_changes": [
@@ -651,17 +565,6 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Copper Mining",
-            "bucket": "Leading",
-            "previous_rank": 7,
-            "latest_rank": 16,
-            "rank_change": 9,
-            "previous_score": 11.28,
-            "latest_score": 1.13,
-            "score_change": -10.15,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Engineering and Construction",
             "bucket": "Lagging",
             "previous_rank": 42,
@@ -729,7 +632,7 @@
         },
         {
             "theme": "Leisure and Entertainment",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 34,
             "latest_rank": 30,
             "rank_change": -4,
@@ -772,19 +675,8 @@
             "direction": "Stable"
         },
         {
-            "theme": "Pharma",
-            "bucket": "Neutral",
-            "previous_rank": 19,
-            "latest_rank": 18,
-            "rank_change": -1,
-            "previous_score": 3.01,
-            "latest_score": 0.96,
-            "score_change": -2.05,
-            "direction": "Stable"
-        },
-        {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 31,
             "rank_change": -4,
@@ -792,17 +684,6 @@
             "latest_score": -2.97,
             "score_change": 0.29,
             "direction": "Strengthening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 42,
-            "rank_change": 3,
-            "previous_score": -5.23,
-            "latest_score": -12.08,
-            "score_change": -6.85,
-            "direction": "Weakening"
         },
         {
             "theme": "Regional Banks",
@@ -825,6 +706,17 @@
             "latest_score": -4.79,
             "score_change": -0.58,
             "direction": "Stable"
+        },
+        {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 31,
+            "latest_rank": 32,
+            "rank_change": 1,
+            "previous_score": 0.07,
+            "latest_score": -3.67,
+            "score_change": -3.74,
+            "direction": "Weakening"
         },
         {
             "theme": "Services",
@@ -891,6 +783,17 @@
             "latest_score": -5.85,
             "score_change": 0.15,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Uranium Mining",
+            "bucket": "Neutral",
+            "previous_rank": 12,
+            "latest_rank": 39,
+            "rank_change": 27,
+            "previous_score": 4.41,
+            "latest_score": -6.5,
+            "score_change": -10.91,
+            "direction": "Weakening"
         }
     ],
     "score_changes": [
@@ -1005,17 +908,6 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Copper Mining",
-            "bucket": "Leading",
-            "previous_rank": 7,
-            "latest_rank": 16,
-            "rank_change": 9,
-            "previous_score": 11.28,
-            "latest_score": 1.13,
-            "score_change": -10.15,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Crude Oil",
             "bucket": "Leading",
             "previous_rank": 3,
@@ -1071,19 +963,8 @@
             "direction": "Stable"
         },
         {
-            "theme": "Gold Mining",
-            "bucket": "Leading",
-            "previous_rank": 4,
-            "latest_rank": 4,
-            "rank_change": 0,
-            "previous_score": 15.17,
-            "latest_score": 11.38,
-            "score_change": -3.79,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Infrastructure",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 37,
             "latest_rank": 37,
             "rank_change": 0,
@@ -1116,7 +997,7 @@
         },
         {
             "theme": "Leisure and Entertainment",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 34,
             "latest_rank": 30,
             "rank_change": -4,
@@ -1159,19 +1040,8 @@
             "direction": "Stable"
         },
         {
-            "theme": "Pharma",
-            "bucket": "Neutral",
-            "previous_rank": 19,
-            "latest_rank": 18,
-            "rank_change": -1,
-            "previous_score": 3.01,
-            "latest_score": 0.96,
-            "score_change": -2.05,
-            "direction": "Stable"
-        },
-        {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 31,
             "rank_change": -4,
@@ -1179,17 +1049,6 @@
             "latest_score": -2.97,
             "score_change": 0.29,
             "direction": "Strengthening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 42,
-            "rank_change": 3,
-            "previous_score": -5.23,
-            "latest_score": -12.08,
-            "score_change": -6.85,
-            "direction": "Weakening"
         },
         {
             "theme": "Refining & Marketing",
@@ -1223,6 +1082,17 @@
             "latest_score": -4.79,
             "score_change": -0.58,
             "direction": "Stable"
+        },
+        {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 31,
+            "latest_rank": 32,
+            "rank_change": 1,
+            "previous_score": 0.07,
+            "latest_score": -3.67,
+            "score_change": -3.74,
+            "direction": "Weakening"
         },
         {
             "theme": "Services",
@@ -1289,6 +1159,17 @@
             "latest_score": -5.85,
             "score_change": 0.15,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Uranium Mining",
+            "bucket": "Neutral",
+            "previous_rank": 12,
+            "latest_rank": 39,
+            "rank_change": 27,
+            "previous_score": 4.41,
+            "latest_score": -6.5,
+            "score_change": -10.91,
+            "direction": "Weakening"
         }
     ],
     "strengthening_themes": [
@@ -1327,7 +1208,7 @@
         },
         {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 31,
             "rank_change": -4,
@@ -1394,17 +1275,6 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Copper Mining",
-            "bucket": "Leading",
-            "previous_rank": 7,
-            "latest_rank": 16,
-            "rank_change": 9,
-            "previous_score": 11.28,
-            "latest_score": 1.13,
-            "score_change": -10.15,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Equipment and services",
             "bucket": "Neutral",
             "previous_rank": 15,
@@ -1416,36 +1286,14 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Gold Mining",
-            "bucket": "Leading",
-            "previous_rank": 4,
-            "latest_rank": 4,
-            "rank_change": 0,
-            "previous_score": 15.17,
-            "latest_score": 11.38,
-            "score_change": -3.79,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Infrastructure",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 37,
             "latest_rank": 37,
             "rank_change": 0,
             "previous_score": -3.73,
             "latest_score": -4.87,
             "score_change": -1.14,
-            "direction": "Weakening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 42,
-            "rank_change": 3,
-            "previous_score": -5.23,
-            "latest_score": -12.08,
-            "score_change": -6.85,
             "direction": "Weakening"
         },
         {
@@ -1460,6 +1308,17 @@
             "direction": "Weakening"
         },
         {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 31,
+            "latest_rank": 32,
+            "rank_change": 1,
+            "previous_score": 0.07,
+            "latest_score": -3.67,
+            "score_change": -3.74,
+            "direction": "Weakening"
+        },
+        {
             "theme": "Silver",
             "bucket": "Neutral",
             "previous_rank": 17,
@@ -1468,6 +1327,17 @@
             "previous_score": 3.12,
             "latest_score": -3.69,
             "score_change": -6.81,
+            "direction": "Weakening"
+        },
+        {
+            "theme": "Uranium Mining",
+            "bucket": "Neutral",
+            "previous_rank": 12,
+            "latest_rank": 39,
+            "rank_change": 27,
+            "previous_score": 4.41,
+            "latest_score": -6.5,
+            "score_change": -10.91,
             "direction": "Weakening"
         }
     ]

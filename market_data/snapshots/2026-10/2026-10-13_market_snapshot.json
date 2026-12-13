@@ -2,9 +2,9 @@
     "date": "2026-10-13",
     "metadata": {
         "total_stock_count": 2411,
-        "classified_stock_count": 2357,
-        "unclassified_stock_count": 54,
-        "total_themes_detected": 117
+        "classified_stock_count": 2358,
+        "unclassified_stock_count": 53,
+        "total_themes_detected": 121
     },
     "leading_themes": [
         {
@@ -95,6 +95,11 @@
             "score": -1.6
         },
         {
+            "theme": "Telecom",
+            "rank": 18,
+            "score": -2.25
+        },
+        {
             "theme": "Gold",
             "rank": 19,
             "score": -2.58
@@ -135,9 +140,19 @@
             "score": -4.36
         },
         {
+            "theme": "Agribusiness",
+            "rank": 28,
+            "score": -4.38
+        },
+        {
             "theme": "MLP",
             "rank": 29,
             "score": -4.5
+        },
+        {
+            "theme": "Infrastructure",
+            "rank": 30,
+            "score": -4.68
         },
         {
             "theme": "Equipment and services",
@@ -150,38 +165,6 @@
             "score": -5.31
         },
         {
-            "theme": "Transportation/Shipping",
-            "rank": 36,
-            "score": -8.0
-        }
-    ],
-    "lagging_themes": [
-        {
-            "theme": "Telecom",
-            "rank": 18,
-            "score": -2.25
-        },
-        {
-            "theme": "Silver Mining",
-            "rank": 24,
-            "score": -4.2
-        },
-        {
-            "theme": "Agribusiness",
-            "rank": 28,
-            "score": -4.38
-        },
-        {
-            "theme": "Infrastructure",
-            "rank": 30,
-            "score": -4.68
-        },
-        {
-            "theme": "REITs",
-            "rank": 33,
-            "score": -5.89
-        },
-        {
             "theme": "Brokers/ Capital markets",
             "rank": 34,
             "score": -6.93
@@ -192,14 +175,36 @@
             "score": -7.02
         },
         {
-            "theme": "Nuclear Power",
-            "rank": 37,
-            "score": -8.18
+            "theme": "Transportation/Shipping",
+            "rank": 36,
+            "score": -8.0
         },
         {
             "theme": "Regional Banks",
             "rank": 38,
             "score": -8.35
+        },
+        {
+            "theme": "Banking",
+            "rank": 41,
+            "score": -9.91
+        }
+    ],
+    "lagging_themes": [
+        {
+            "theme": "Silver Mining",
+            "rank": 24,
+            "score": -4.2
+        },
+        {
+            "theme": "REITs",
+            "rank": 33,
+            "score": -5.89
+        },
+        {
+            "theme": "Nuclear Power",
+            "rank": 37,
+            "score": -8.18
         },
         {
             "theme": "Aerospace & Defense",
@@ -210,69 +215,99 @@
             "theme": "Engineering and Construction",
             "rank": 40,
             "score": -9.06
-        },
-        {
-            "theme": "Banking",
-            "rank": 41,
-            "score": -9.91
         }
     ],
     "theme_breadth": [
         {
-            "Mapped_Theme": "Infrastructure",
-            "Total_Stocks": 209,
-            "Strong_Stocks": 135.0,
-            "Breadth_Percent": 64.59,
-            "Weighted_Breadth_Score": 224.49
-        },
-        {
-            "Mapped_Theme": "Banking",
-            "Total_Stocks": 207,
-            "Strong_Stocks": 140.0,
-            "Breadth_Percent": 67.63,
-            "Weighted_Breadth_Score": 223.83
-        },
-        {
             "Mapped_Theme": "REITs",
             "Total_Stocks": 136,
-            "Strong_Stocks": 97.0,
-            "Breadth_Percent": 71.32,
-            "Weighted_Breadth_Score": 222.51
+            "Strong_Stocks": 136.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 292.56
+        },
+        {
+            "Mapped_Theme": "Automotive Technology",
+            "Total_Stocks": 50,
+            "Strong_Stocks": 50.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 262.8
+        },
+        {
+            "Mapped_Theme": "Software",
+            "Total_Stocks": 221,
+            "Strong_Stocks": 136.0,
+            "Breadth_Percent": 61.54,
+            "Weighted_Breadth_Score": 262.54
         },
         {
             "Mapped_Theme": "Building Materials",
             "Total_Stocks": 47,
-            "Strong_Stocks": 34.0,
-            "Breadth_Percent": 72.34,
-            "Weighted_Breadth_Score": 200.89
+            "Strong_Stocks": 47.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 248.5
         },
         {
             "Mapped_Theme": "Aerospace & Defense",
             "Total_Stocks": 40,
-            "Strong_Stocks": 32.0,
-            "Breadth_Percent": 80.0,
-            "Weighted_Breadth_Score": 200.07
+            "Strong_Stocks": 40.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 228.76
         },
         {
-            "Mapped_Theme": "Financial Services",
-            "Total_Stocks": 71,
-            "Strong_Stocks": 46.0,
-            "Breadth_Percent": 64.79,
-            "Weighted_Breadth_Score": 195.65
+            "Mapped_Theme": "Cybersecurity",
+            "Total_Stocks": 15,
+            "Strong_Stocks": 14.0,
+            "Breadth_Percent": 93.33,
+            "Weighted_Breadth_Score": 223.83
+        },
+        {
+            "Mapped_Theme": "Utilities",
+            "Total_Stocks": 56,
+            "Strong_Stocks": 56.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 223.31
+        },
+        {
+            "Mapped_Theme": "Telecom Infrastructure",
+            "Total_Stocks": 15,
+            "Strong_Stocks": 15.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 213.3
+        },
+        {
+            "Mapped_Theme": "Exploration",
+            "Total_Stocks": 98,
+            "Strong_Stocks": 63.0,
+            "Breadth_Percent": 64.29,
+            "Weighted_Breadth_Score": 209.89
+        },
+        {
+            "Mapped_Theme": "Media Distribution",
+            "Total_Stocks": 34,
+            "Strong_Stocks": 34.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 199.83
         },
         {
             "Mapped_Theme": "Refining & Marketing",
             "Total_Stocks": 8,
-            "Strong_Stocks": 7.0,
-            "Breadth_Percent": 87.5,
-            "Weighted_Breadth_Score": 177.98
+            "Strong_Stocks": 8.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 196.93
         },
         {
-            "Mapped_Theme": "Footwear/Apparel",
-            "Total_Stocks": 45,
-            "Strong_Stocks": 29.0,
-            "Breadth_Percent": 64.44,
-            "Weighted_Breadth_Score": 170.66
+            "Mapped_Theme": "Data Infrastructure",
+            "Total_Stocks": 6,
+            "Strong_Stocks": 6.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 175.13
+        },
+        {
+            "Mapped_Theme": "Discount Retail",
+            "Total_Stocks": 10,
+            "Strong_Stocks": 10.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 173.37
         },
         {
             "Mapped_Theme": "Cloud Infrastructure",
@@ -282,39 +317,74 @@
             "Weighted_Breadth_Score": 161.98
         },
         {
-            "Mapped_Theme": "Digital Assets Infrastructure",
-            "Total_Stocks": 9,
-            "Strong_Stocks": 8.0,
-            "Breadth_Percent": 88.89,
-            "Weighted_Breadth_Score": 155.04
+            "Mapped_Theme": "Healthcare Services",
+            "Total_Stocks": 12,
+            "Strong_Stocks": 10.0,
+            "Breadth_Percent": 83.33,
+            "Weighted_Breadth_Score": 161.8
         },
         {
-            "Mapped_Theme": "Automotive Technology",
+            "Mapped_Theme": "Copper Mining",
+            "Total_Stocks": 11,
+            "Strong_Stocks": 8.0,
+            "Breadth_Percent": 72.73,
+            "Weighted_Breadth_Score": 155.88
+        },
+        {
+            "Mapped_Theme": "Solar Infrastructure",
+            "Total_Stocks": 5,
+            "Strong_Stocks": 5.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 153.73
+        },
+        {
+            "Mapped_Theme": "Semiconductor Equipment",
             "Total_Stocks": 31,
-            "Strong_Stocks": 19.0,
-            "Breadth_Percent": 61.29,
-            "Weighted_Breadth_Score": 154.5
+            "Strong_Stocks": 18.0,
+            "Breadth_Percent": 58.06,
+            "Weighted_Breadth_Score": 152.7
         },
         {
-            "Mapped_Theme": "Media Distribution",
-            "Total_Stocks": 34,
-            "Strong_Stocks": 22.0,
-            "Breadth_Percent": 64.71,
-            "Weighted_Breadth_Score": 152.89
+            "Mapped_Theme": "Diagnostics",
+            "Total_Stocks": 8,
+            "Strong_Stocks": 7.0,
+            "Breadth_Percent": 87.5,
+            "Weighted_Breadth_Score": 147.21
         },
         {
-            "Mapped_Theme": "Cybersecurity",
-            "Total_Stocks": 13,
-            "Strong_Stocks": 8.0,
-            "Breadth_Percent": 61.54,
-            "Weighted_Breadth_Score": 151.85
+            "Mapped_Theme": "Leisure and Entertainment",
+            "Total_Stocks": 58,
+            "Strong_Stocks": 27.0,
+            "Breadth_Percent": 46.55,
+            "Weighted_Breadth_Score": 144.4
         },
         {
-            "Mapped_Theme": "Software",
-            "Total_Stocks": 225,
-            "Strong_Stocks": 61.0,
-            "Breadth_Percent": 27.11,
-            "Weighted_Breadth_Score": 134.54
+            "Mapped_Theme": "Steel Production",
+            "Total_Stocks": 7,
+            "Strong_Stocks": 6.0,
+            "Breadth_Percent": 85.71,
+            "Weighted_Breadth_Score": 141.99
+        },
+        {
+            "Mapped_Theme": "Life Sciences Tools",
+            "Total_Stocks": 4,
+            "Strong_Stocks": 4.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 137.61
+        },
+        {
+            "Mapped_Theme": "AI Servers",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 3.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 134.93
+        },
+        {
+            "Mapped_Theme": "Electrical Infrastructure",
+            "Total_Stocks": 4,
+            "Strong_Stocks": 4.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 130.36
         },
         {
             "Mapped_Theme": "Semiconductor Testing",
@@ -324,11 +394,39 @@
             "Weighted_Breadth_Score": 129.85
         },
         {
+            "Mapped_Theme": "Developer Infrastructure",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 3.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 129.39
+        },
+        {
             "Mapped_Theme": "Nuclear Infrastructure",
             "Total_Stocks": 3,
             "Strong_Stocks": 3.0,
             "Breadth_Percent": 100.0,
             "Weighted_Breadth_Score": 128.93
+        },
+        {
+            "Mapped_Theme": "IT Services",
+            "Total_Stocks": 4,
+            "Strong_Stocks": 4.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 124.33
+        },
+        {
+            "Mapped_Theme": "Energy",
+            "Total_Stocks": 14,
+            "Strong_Stocks": 9.0,
+            "Breadth_Percent": 64.29,
+            "Weighted_Breadth_Score": 124.19
+        },
+        {
+            "Mapped_Theme": "Integrated Energy",
+            "Total_Stocks": 7,
+            "Strong_Stocks": 5.0,
+            "Breadth_Percent": 71.43,
+            "Weighted_Breadth_Score": 122.1
         },
         {
             "Mapped_Theme": "Homebuilders",
@@ -338,11 +436,25 @@
             "Weighted_Breadth_Score": 121.91
         },
         {
-            "Mapped_Theme": "Telecom",
-            "Total_Stocks": 26,
-            "Strong_Stocks": 14.0,
-            "Breadth_Percent": 53.85,
-            "Weighted_Breadth_Score": 121.07
+            "Mapped_Theme": "E Commerce Infrastructure",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 3.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 120.15
+        },
+        {
+            "Mapped_Theme": "Silver Mining",
+            "Total_Stocks": 7,
+            "Strong_Stocks": 7.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 118.23
+        },
+        {
+            "Mapped_Theme": "Electronics Manufacturing",
+            "Total_Stocks": 5,
+            "Strong_Stocks": 4.0,
+            "Breadth_Percent": 80.0,
+            "Weighted_Breadth_Score": 116.46
         },
         {
             "Mapped_Theme": "Communications Cloud",
@@ -352,46 +464,25 @@
             "Weighted_Breadth_Score": 115.48
         },
         {
-            "Mapped_Theme": "Data Infrastructure",
-            "Total_Stocks": 4,
-            "Strong_Stocks": 3.0,
-            "Breadth_Percent": 75.0,
-            "Weighted_Breadth_Score": 114.27
-        },
-        {
-            "Mapped_Theme": "Life Sciences Tools",
-            "Total_Stocks": 4,
-            "Strong_Stocks": 3.0,
-            "Breadth_Percent": 75.0,
-            "Weighted_Breadth_Score": 112.26
-        },
-        {
-            "Mapped_Theme": "Education",
-            "Total_Stocks": 13,
-            "Strong_Stocks": 6.0,
-            "Breadth_Percent": 46.15,
-            "Weighted_Breadth_Score": 107.38
-        },
-        {
-            "Mapped_Theme": "AI Servers",
-            "Total_Stocks": 2,
-            "Strong_Stocks": 2.0,
+            "Mapped_Theme": "Space Infrastructure",
+            "Total_Stocks": 7,
+            "Strong_Stocks": 7.0,
             "Breadth_Percent": 100.0,
-            "Weighted_Breadth_Score": 106.02
+            "Weighted_Breadth_Score": 113.48
         },
         {
-            "Mapped_Theme": "Electrical Infrastructure",
-            "Total_Stocks": 4,
+            "Mapped_Theme": "Social Media Platform",
+            "Total_Stocks": 3,
             "Strong_Stocks": 3.0,
-            "Breadth_Percent": 75.0,
-            "Weighted_Breadth_Score": 105.02
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 106.74
         },
         {
-            "Mapped_Theme": "Copper Mining",
-            "Total_Stocks": 11,
-            "Strong_Stocks": 5.0,
-            "Breadth_Percent": 45.45,
-            "Weighted_Breadth_Score": 102.1
+            "Mapped_Theme": "Business Software",
+            "Total_Stocks": 6,
+            "Strong_Stocks": 6.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 104.43
         },
         {
             "Mapped_Theme": "AI Connectivity",
@@ -401,53 +492,18 @@
             "Weighted_Breadth_Score": 99.97
         },
         {
-            "Mapped_Theme": "Silver Mining",
-            "Total_Stocks": 6,
-            "Strong_Stocks": 5.0,
-            "Breadth_Percent": 83.33,
-            "Weighted_Breadth_Score": 99.89
-        },
-        {
-            "Mapped_Theme": "Space Infrastructure",
-            "Total_Stocks": 6,
+            "Mapped_Theme": "Digital Advertising",
+            "Total_Stocks": 8,
             "Strong_Stocks": 4.0,
-            "Breadth_Percent": 66.67,
-            "Weighted_Breadth_Score": 97.95
-        },
-        {
-            "Mapped_Theme": "Agribusiness",
-            "Total_Stocks": 11,
-            "Strong_Stocks": 6.0,
-            "Breadth_Percent": 54.55,
-            "Weighted_Breadth_Score": 95.11
-        },
-        {
-            "Mapped_Theme": "Developer Infrastructure",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 66.67,
-            "Weighted_Breadth_Score": 90.58
-        },
-        {
-            "Mapped_Theme": "E Commerce Infrastructure",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 66.67,
-            "Weighted_Breadth_Score": 89.65
-        },
-        {
-            "Mapped_Theme": "Solar Infrastructure",
-            "Total_Stocks": 5,
-            "Strong_Stocks": 3.0,
-            "Breadth_Percent": 60.0,
-            "Weighted_Breadth_Score": 83.14
-        },
-        {
-            "Mapped_Theme": "IT Services",
-            "Total_Stocks": 4,
-            "Strong_Stocks": 2.0,
             "Breadth_Percent": 50.0,
-            "Weighted_Breadth_Score": 76.05
+            "Weighted_Breadth_Score": 92.56
+        },
+        {
+            "Mapped_Theme": "Defense Drone Systems",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 1.0,
+            "Breadth_Percent": 100.0,
+            "Weighted_Breadth_Score": 64.46
         },
         {
             "Mapped_Theme": "Defense Systems",
@@ -464,88 +520,11 @@
             "Weighted_Breadth_Score": 63.77
         },
         {
-            "Mapped_Theme": "Digital Health",
-            "Total_Stocks": 1,
+            "Mapped_Theme": "Professional Services",
+            "Total_Stocks": 2,
             "Strong_Stocks": 1.0,
-            "Breadth_Percent": 100.0,
-            "Weighted_Breadth_Score": 63.08
-        },
-        {
-            "Mapped_Theme": "Business Services",
-            "Total_Stocks": 5,
-            "Strong_Stocks": 3.0,
-            "Breadth_Percent": 60.0,
-            "Weighted_Breadth_Score": 63.07
-        },
-        {
-            "Mapped_Theme": "Integrated Energy",
-            "Total_Stocks": 7,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 28.57,
-            "Weighted_Breadth_Score": 51.69
-        },
-        {
-            "Mapped_Theme": "Digital Advertising",
-            "Total_Stocks": 8,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 25.0,
-            "Weighted_Breadth_Score": 50.81
-        },
-        {
-            "Mapped_Theme": "Healthcare Services",
-            "Total_Stocks": 14,
-            "Strong_Stocks": 3.0,
-            "Breadth_Percent": 21.43,
-            "Weighted_Breadth_Score": 50.68
-        },
-        {
-            "Mapped_Theme": "Delivery Platform",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 100.0,
-            "Weighted_Breadth_Score": 45.75
-        },
-        {
-            "Mapped_Theme": "Leisure and Entertainment",
-            "Total_Stocks": 59,
-            "Strong_Stocks": 7.0,
-            "Breadth_Percent": 11.86,
-            "Weighted_Breadth_Score": 44.54
-        },
-        {
-            "Mapped_Theme": "Social Media Platform",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 33.33,
-            "Weighted_Breadth_Score": 44.36
-        },
-        {
-            "Mapped_Theme": "Discount Retail",
-            "Total_Stocks": 10,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 20.0,
-            "Weighted_Breadth_Score": 43.88
-        },
-        {
-            "Mapped_Theme": "Transportation Platform",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 100.0,
-            "Weighted_Breadth_Score": 43.67
-        },
-        {
-            "Mapped_Theme": "Digital Banking",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 33.33,
-            "Weighted_Breadth_Score": 42.51
-        },
-        {
-            "Mapped_Theme": "Semiconductor Equipment",
-            "Total_Stocks": 31,
-            "Strong_Stocks": 4.0,
-            "Breadth_Percent": 12.9,
-            "Weighted_Breadth_Score": 40.35
+            "Breadth_Percent": 50.0,
+            "Weighted_Breadth_Score": 43.94
         },
         {
             "Mapped_Theme": "Specialty Alloys / Aerospace Materials",
@@ -555,146 +534,6 @@
             "Weighted_Breadth_Score": 39.51
         },
         {
-            "Mapped_Theme": "Digital Payments",
-            "Total_Stocks": 4,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 25.0,
-            "Weighted_Breadth_Score": 39.43
-        },
-        {
-            "Mapped_Theme": "Exploration",
-            "Total_Stocks": 99,
-            "Strong_Stocks": 9.0,
-            "Breadth_Percent": 9.09,
-            "Weighted_Breadth_Score": 39.35
-        },
-        {
-            "Mapped_Theme": "Professional Services",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 33.33,
-            "Weighted_Breadth_Score": 39.27
-        },
-        {
-            "Mapped_Theme": "Energy",
-            "Total_Stocks": 14,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 14.29,
-            "Weighted_Breadth_Score": 35.8
-        },
-        {
-            "Mapped_Theme": "AI Power Infrastructure",
-            "Total_Stocks": 5,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 20.0,
-            "Weighted_Breadth_Score": 30.82
-        },
-        {
-            "Mapped_Theme": "Electronics Manufacturing",
-            "Total_Stocks": 5,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 20.0,
-            "Weighted_Breadth_Score": 30.82
-        },
-        {
-            "Mapped_Theme": "Business Software",
-            "Total_Stocks": 6,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 16.67,
-            "Weighted_Breadth_Score": 29.84
-        },
-        {
-            "Mapped_Theme": "Diagnostics",
-            "Total_Stocks": 9,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 11.11,
-            "Weighted_Breadth_Score": 25.33
-        },
-        {
-            "Mapped_Theme": "Healthcare",
-            "Total_Stocks": 43,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 4.65,
-            "Weighted_Breadth_Score": 17.16
-        },
-        {
-            "Mapped_Theme": "Transportation/Shipping",
-            "Total_Stocks": 60,
-            "Strong_Stocks": 2.0,
-            "Breadth_Percent": 3.33,
-            "Weighted_Breadth_Score": 13.42
-        },
-        {
-            "Mapped_Theme": "Restaurants",
-            "Total_Stocks": 28,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 3.57,
-            "Weighted_Breadth_Score": 11.9
-        },
-        {
-            "Mapped_Theme": "Semiconductors",
-            "Total_Stocks": 49,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 2.04,
-            "Weighted_Breadth_Score": 7.74
-        },
-        {
-            "Mapped_Theme": "Industrial Automation",
-            "Total_Stocks": 53,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 1.89,
-            "Weighted_Breadth_Score": 7.16
-        },
-        {
-            "Mapped_Theme": "Medical Devices",
-            "Total_Stocks": 102,
-            "Strong_Stocks": 1.0,
-            "Breadth_Percent": 0.98,
-            "Weighted_Breadth_Score": 4.31
-        },
-        {
-            "Mapped_Theme": "Energy Services",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Communication Infrastructure",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Energy Logistics & Fuel Distribution",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Consumer Momentum",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Consumer Staples",
-            "Total_Stocks": 76,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Data Storage",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
             "Mapped_Theme": "Chemicals",
             "Total_Stocks": 1,
             "Strong_Stocks": 0.0,
@@ -702,84 +541,14 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Alternative Energy",
-            "Total_Stocks": 2,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI Networking",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI Accelerators",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI ASIC",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI Infrastructure",
-            "Total_Stocks": 6,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI Compute",
-            "Total_Stocks": 5,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI Sensors",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Defense Drone Systems",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Consumer Discretionary",
-            "Total_Stocks": 10,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Connected Consumer Devices",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "AI Platform",
-            "Total_Stocks": 4,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
             "Mapped_Theme": "Asset Management",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Autonomous Driving AI",
             "Total_Stocks": 1,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
@@ -793,15 +562,22 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Autonomous Driving AI",
-            "Total_Stocks": 1,
+            "Mapped_Theme": "Agribusiness",
+            "Total_Stocks": 11,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Business Services",
+            "Total_Stocks": 5,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
         },
         {
             "Mapped_Theme": "Biotech",
-            "Total_Stocks": 111,
+            "Total_Stocks": 112,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -814,8 +590,288 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
+            "Mapped_Theme": "Banking",
+            "Total_Stocks": 207,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Sensors",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI ASIC",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Accelerators",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Footwear/Apparel",
+            "Total_Stocks": 44,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Food Safety",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Financial Services",
+            "Total_Stocks": 68,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Enterprise Cloud",
+            "Total_Stocks": 2,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Energy Logistics & Fuel Distribution",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Digital Health",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Digital Banking",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Education",
+            "Total_Stocks": 13,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Digital Assets Infrastructure",
+            "Total_Stocks": 6,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Digital Payments",
+            "Total_Stocks": 5,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Connected Consumer Devices",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Consumer Discretionary",
+            "Total_Stocks": 10,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Communication Infrastructure",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Consumer Staples",
+            "Total_Stocks": 76,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Delivery Platform",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Digital Assets",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Consumer Momentum",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Power Infrastructure",
+            "Total_Stocks": 8,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Platform",
+            "Total_Stocks": 4,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Networking",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Infrastructure",
+            "Total_Stocks": 11,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "AI Compute",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Alternative Energy",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Infrastructure",
+            "Total_Stocks": 133,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "LNG / Natural Gas Export Infrastructure",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Internet",
+            "Total_Stocks": 33,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Industrial Automation",
+            "Total_Stocks": 20,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Fuel Cell Infrastructure",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Healthcare",
+            "Total_Stocks": 43,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "GLP-1 Weight Loss",
+            "Total_Stocks": 2,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Gold Mining",
+            "Total_Stocks": 37,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Foundry",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Quantum Computing",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Pharmaceuticals",
+            "Total_Stocks": 3,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Pharma",
+            "Total_Stocks": 48,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
             "Mapped_Theme": "Optical Networking",
             "Total_Stocks": 8,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Oilfield Chemicals & Data Analytics",
+            "Total_Stocks": 1,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -835,20 +891,6 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Natural Gas",
-            "Total_Stocks": 9,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Memory",
-            "Total_Stocks": 4,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
             "Mapped_Theme": "Mobile Adtech",
             "Total_Stocks": 2,
             "Strong_Stocks": 0.0,
@@ -856,8 +898,15 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "LNG / Natural Gas Export Infrastructure",
-            "Total_Stocks": 1,
+            "Mapped_Theme": "Medical Devices",
+            "Total_Stocks": 102,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Memory",
+            "Total_Stocks": 5,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -870,64 +919,15 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Internet",
-            "Total_Stocks": 33,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "GLP-1 Weight Loss",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Foundry",
-            "Total_Stocks": 3,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Food Safety",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Enterprise Cloud",
-            "Total_Stocks": 2,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Fuel Cell Infrastructure",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Gold Mining",
-            "Total_Stocks": 48,
+            "Mapped_Theme": "Industrials",
+            "Total_Stocks": 34,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
         },
         {
             "Mapped_Theme": "Insurance",
-            "Total_Stocks": 73,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Semiconductor IP",
-            "Total_Stocks": 1,
+            "Total_Stocks": 74,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -947,22 +947,29 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Semiconductor Analytics",
+            "Mapped_Theme": "Rare Earth/Lithium",
             "Total_Stocks": 1,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Pharma",
-            "Total_Stocks": 47,
+            "Mapped_Theme": "Semiconductors",
+            "Total_Stocks": 49,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Pharmaceuticals",
-            "Total_Stocks": 3,
+            "Mapped_Theme": "Semiconductor IP",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Semiconductor Analytics",
+            "Total_Stocks": 1,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -975,22 +982,15 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
+            "Mapped_Theme": "Restaurants",
+            "Total_Stocks": 28,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
             "Mapped_Theme": "Retail",
-            "Total_Stocks": 31,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Steel Manufacturing",
-            "Total_Stocks": 1,
-            "Strong_Stocks": 0.0,
-            "Breadth_Percent": 0.0,
-            "Weighted_Breadth_Score": 0.0
-        },
-        {
-            "Mapped_Theme": "Sports Betting Data & Technology",
-            "Total_Stocks": 1,
+            "Total_Stocks": 33,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -1003,8 +1003,36 @@
             "Weighted_Breadth_Score": 0.0
         },
         {
-            "Mapped_Theme": "Telecom Infrastructure",
-            "Total_Stocks": 4,
+            "Mapped_Theme": "Sports Betting Data & Technology",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Telecom",
+            "Total_Stocks": 26,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Steel Manufacturing",
+            "Total_Stocks": 1,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Transportation/Shipping",
+            "Total_Stocks": 60,
+            "Strong_Stocks": 0.0,
+            "Breadth_Percent": 0.0,
+            "Weighted_Breadth_Score": 0.0
+        },
+        {
+            "Mapped_Theme": "Transportation Platform",
+            "Total_Stocks": 1,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0
@@ -1018,7 +1046,7 @@
         },
         {
             "Mapped_Theme": "Unknown",
-            "Total_Stocks": 54,
+            "Total_Stocks": 53,
             "Strong_Stocks": 0.0,
             "Breadth_Percent": 0.0,
             "Weighted_Breadth_Score": 0.0

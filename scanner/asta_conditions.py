@@ -9,12 +9,56 @@ if _ROOT_DIR not in sys.path:
 
 from config.screener_config import MACD_HOOK_COMPRESSION
 
+def _cached_ta(df: pd.DataFrame, key, compute_fn):
+    """Cache indicator series per DataFrame instance to avoid redundant recalculation."""
+    cache = df.attrs.setdefault("_ta_cache", {})
+    if key not in cache:
+        cache[key] = compute_fn()
+    return cache[key]
+
+def _get_macd(df: pd.DataFrame, fast: int = 12, slow: int = 26, signal: int = 9):
+    return _cached_ta(
+        df,
+        ("macd", fast, slow, signal),
+        lambda: ta.macd(df["Close"], fast=fast, slow=slow, signal=signal),
+    )
+
+def _get_rsi(df: pd.DataFrame, length: int = 14):
+    return _cached_ta(
+        df,
+        ("rsi", length),
+        lambda: ta.rsi(df["Close"], length=length),
+    )
+
+def _get_sma(df: pd.DataFrame, length: int = 20):
+    return _cached_ta(
+        df,
+        ("sma", length),
+        lambda: ta.sma(df["Close"], length=length),
+    )
+
+def _get_bbands(df: pd.DataFrame, length: int = 20, std: float = 2.0):
+    return _cached_ta(
+        df,
+        ("bbands", length, std),
+        lambda: ta.bbands(df["Close"], length=length, std=std),
+    )
+
+def _get_stoch(df: pd.DataFrame, k: int = 14, d: int = 3, smooth_k: int = 3):
+    return _cached_ta(
+        df,
+        ("stoch", k, d, smooth_k),
+        lambda: ta.stoch(df["High"], df["Low"], df["Close"], k=k, d=d, smooth_k=smooth_k),
+    )
+
 def _get_indicators(df: pd.DataFrame, length: int = 20, std: float = 2.0):
     """Helper method to extract the Bollinger Bands and 20 SMA."""
-    bb = ta.bbands(df["Close"], length=length, std=std)
-    sma = ta.sma(df["Close"], length=length)
+    if len(df) < length:
+        return None, None
+    bb = _get_bbands(df, length=length, std=std)
+    sma = _get_sma(df, length=length)
     
-    if bb is None or sma is None or len(df) < length:
+    if bb is None or sma is None:
         return None, None
         
     bbl = bb.iloc[:, 0]  # Lower band
@@ -200,7 +244,7 @@ def is_solid_candle(df: pd.DataFrame, direction: str = 'bullish') -> bool:
 def is_macd_rising(df: pd.DataFrame) -> bool:
     """Helper: MACD Line is rising"""
     if len(df) < 30: return False
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
+    macd_df = _get_macd(df)
     if macd_df is None or len(macd_df) < 2: return False
     macd_col = [c for c in macd_df.columns if c.startswith("MACD_")][0]
     return macd_df[macd_col].iloc[-1] > macd_df[macd_col].iloc[-2]
@@ -208,7 +252,7 @@ def is_macd_rising(df: pd.DataFrame) -> bool:
 def is_macd_declining(df: pd.DataFrame) -> bool:
     """Helper: MACD Line is declining"""
     if len(df) < 30: return False
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
+    macd_df = _get_macd(df)
     if macd_df is None or len(macd_df) < 2: return False
     macd_col = [c for c in macd_df.columns if c.startswith("MACD_")][0]
     return macd_df[macd_col].iloc[-1] < macd_df[macd_col].iloc[-2]
@@ -216,7 +260,7 @@ def is_macd_declining(df: pd.DataFrame) -> bool:
 def is_macd_pco(df: pd.DataFrame) -> bool:
     """Helper: MACD Positive Crossover (Line > Signal)"""
     if len(df) < 30: return False
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
+    macd_df = _get_macd(df)
     if macd_df is None or len(macd_df) < 1: return False
     macd_col = [c for c in macd_df.columns if c.startswith("MACD_")][0]
     signal_col = [c for c in macd_df.columns if c.startswith("MACDs_")][0]
@@ -225,7 +269,7 @@ def is_macd_pco(df: pd.DataFrame) -> bool:
 def is_macd_nco(df: pd.DataFrame) -> bool:
     """Helper: MACD Negative Crossover (Line < Signal)"""
     if len(df) < 30: return False
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
+    macd_df = _get_macd(df)
     if macd_df is None or len(macd_df) < 1: return False
     macd_col = [c for c in macd_df.columns if c.startswith("MACD_")][0]
     signal_col = [c for c in macd_df.columns if c.startswith("MACDs_")][0]
@@ -256,7 +300,7 @@ def is_stoch_nco(df: pd.DataFrame) -> bool:
 def is_stochastic_buy(df: pd.DataFrame, strict_crossover: bool = True) -> bool:
     """Helper: Stochastic Oversold Buy Signal"""
     if len(df) < 14: return False
-    stoch_df = ta.stoch(df["High"], df["Low"], df["Close"], k=14, d=3, smooth_k=3)
+    stoch_df = _get_stoch(df)
     if stoch_df is None or len(stoch_df) < 5: return False
     
     k_col = [c for c in stoch_df.columns if c.startswith("STOCHk")][0]
@@ -304,21 +348,21 @@ def is_stochastic_sell(df: pd.DataFrame, strict_crossover: bool = True) -> bool:
 def is_rsi_above(df: pd.DataFrame, threshold: float = 50, length: int = 14) -> bool:
     """Helper: RSI strictly > threshold"""
     if len(df) < length: return False
-    rsi_series = ta.rsi(df["Close"], length=length)
+    rsi_series = _get_rsi(df, length=length)
     if rsi_series is None or len(rsi_series) < 1: return False
     return rsi_series.iloc[-1] > threshold
 
 def is_rsi_below(df: pd.DataFrame, threshold: float = 50, length: int = 14) -> bool:
     """Helper: RSI strictly < threshold"""
     if len(df) < length: return False
-    rsi_series = ta.rsi(df["Close"], length=length)
+    rsi_series = _get_rsi(df, length=length)
     if rsi_series is None or len(rsi_series) < 1: return False
     return rsi_series.iloc[-1] < threshold
 
 def is_macd_above_zero(df: pd.DataFrame) -> bool:
     """Helper: MACD Line > 0"""
     if len(df) < 30: return False
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
+    macd_df = _get_macd(df)
     if macd_df is None or len(macd_df) < 1: return False
     macd_col = [c for c in macd_df.columns if c.startswith("MACD_")][0]
     return macd_df[macd_col].iloc[-1] > 0
@@ -326,7 +370,7 @@ def is_macd_above_zero(df: pd.DataFrame) -> bool:
 def is_macd_below_zero(df: pd.DataFrame) -> bool:
     """Helper: MACD Line < 0"""
     if len(df) < 30: return False
-    macd_df = ta.macd(df["Close"], fast=12, slow=26, signal=9)
+    macd_df = _get_macd(df)
     if macd_df is None or len(macd_df) < 1: return False
     macd_col = [c for c in macd_df.columns if c.startswith("MACD_")][0]
     return macd_df[macd_col].iloc[-1] < 0
@@ -380,14 +424,14 @@ def is_di_bearish(df: pd.DataFrame, length: int = 14) -> bool:
 def is_price_above_sma(df: pd.DataFrame, length: int = 20) -> bool:
     """Helper: Close Price > SMA"""
     if len(df) < length: return False
-    sma_s = ta.sma(df["Close"], length=length)
+    sma_s = _get_sma(df, length=length)
     if sma_s is None or len(sma_s) < 1: return False
     return df["Close"].iloc[-1] > sma_s.iloc[-1]
 
 def is_price_below_sma(df: pd.DataFrame, length: int = 20) -> bool:
     """Helper: Close Price < SMA"""
     if len(df) < length: return False
-    sma_s = ta.sma(df["Close"], length=length)
+    sma_s = _get_sma(df, length=length)
     if sma_s is None or len(sma_s) < 1: return False
     return df["Close"].iloc[-1] < sma_s.iloc[-1]
 
@@ -521,7 +565,7 @@ def is_macd_bearish_hook(df: pd.DataFrame) -> bool:
 def is_bkp(df: pd.DataFrame) -> bool:
     """Helper: Babaji Ka Prasad (Lower BB Floor/Rounding Bottom)"""
     if len(df) < 20: return False
-    bb_df = ta.bbands(df["Close"], length=20, std=2)
+    bb_df = _get_bbands(df, length=20, std=2.0)
     if bb_df is None or len(bb_df) < 2: return False
     l_col = [c for c in bb_df.columns if c.startswith("BBL")][0]
     return bb_df[l_col].iloc[-1] >= bb_df[l_col].iloc[-2]
@@ -529,7 +573,7 @@ def is_bkp(df: pd.DataFrame) -> bool:
 def is_bkt(df: pd.DataFrame) -> bool:
     """Helper: Bapu Ka Tapli (Upper BB Ceiling)"""
     if len(df) < 20: return False
-    bb_df = ta.bbands(df["Close"], length=20, std=2)
+    bb_df = _get_bbands(df, length=20, std=2.0)
     if bb_df is None or len(bb_df) < 2: return False
     u_col = [c for c in bb_df.columns if c.startswith("BBU")][0]
     return bb_df[u_col].iloc[-1] <= bb_df[u_col].iloc[-2]

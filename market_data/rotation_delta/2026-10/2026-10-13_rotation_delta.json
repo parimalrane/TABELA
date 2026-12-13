@@ -5,7 +5,6 @@
     "exits": [],
     "entered_leading": [
         "Broad",
-        "Copper Mining",
         "Exploration"
     ],
     "exited_leading": [
@@ -16,9 +15,7 @@
         "Silver Mining"
     ],
     "exited_lagging": [
-        "Insurance",
-        "Semiconductors",
-        "Transportation/Shipping"
+        "Infrastructure"
     ],
     "persistent_same_bucket": [
         {
@@ -34,7 +31,7 @@
         },
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 32,
             "latest_rank": 28,
             "rank_change": -4,
@@ -67,7 +64,7 @@
         },
         {
             "theme": "Banking",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 41,
             "rank_change": 2,
@@ -100,7 +97,7 @@
         },
         {
             "theme": "Brokers/ Capital markets",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 34,
             "latest_rank": 34,
             "rank_change": 0,
@@ -119,6 +116,17 @@
             "latest_score": 10.23,
             "score_change": -1.08,
             "direction": "Weakening"
+        },
+        {
+            "theme": "Copper Mining",
+            "bucket": "Leading",
+            "previous_rank": 13,
+            "latest_rank": 12,
+            "rank_change": -1,
+            "previous_score": 0.74,
+            "latest_score": 0.7,
+            "score_change": -0.04,
+            "direction": "Stable"
         },
         {
             "theme": "Crude Oil",
@@ -187,15 +195,15 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Infrastructure",
-            "bucket": "Lagging",
-            "previous_rank": 28,
-            "latest_rank": 30,
-            "rank_change": 2,
-            "previous_score": -4.9,
-            "latest_score": -4.68,
-            "score_change": 0.22,
-            "direction": "Stable"
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 26,
+            "latest_rank": 27,
+            "rank_change": 1,
+            "previous_score": -3.9,
+            "latest_score": -4.36,
+            "score_change": -0.46,
+            "direction": "Weakening"
         },
         {
             "theme": "Internet",
@@ -276,7 +284,7 @@
         },
         {
             "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 35,
             "rank_change": 0,
@@ -298,7 +306,7 @@
         },
         {
             "theme": "Regional Banks",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 38,
             "rank_change": 2,
@@ -317,6 +325,17 @@
             "latest_score": -2.68,
             "score_change": -0.06,
             "direction": "Weakening"
+        },
+        {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 33,
+            "latest_rank": 25,
+            "rank_change": -8,
+            "previous_score": -5.42,
+            "latest_score": -4.25,
+            "score_change": 1.17,
+            "direction": "Strengthening"
         },
         {
             "theme": "Services",
@@ -353,7 +372,7 @@
         },
         {
             "theme": "Telecom",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 23,
             "latest_rank": 18,
             "rank_change": -5,
@@ -372,6 +391,17 @@
             "latest_score": -4.3,
             "score_change": 0.87,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Transportation/Shipping",
+            "bucket": "Neutral",
+            "previous_rank": 37,
+            "latest_rank": 36,
+            "rank_change": -1,
+            "previous_score": -7.89,
+            "latest_score": -8.0,
+            "score_change": -0.11,
+            "direction": "Stable"
         }
     ],
     "persistent_leaders": [
@@ -396,6 +426,17 @@
             "latest_score": 10.23,
             "score_change": -1.08,
             "direction": "Weakening"
+        },
+        {
+            "theme": "Copper Mining",
+            "bucket": "Leading",
+            "previous_rank": 13,
+            "latest_rank": 12,
+            "rank_change": -1,
+            "previous_score": 0.74,
+            "latest_score": 0.7,
+            "score_change": -0.04,
+            "direction": "Stable"
         },
         {
             "theme": "Crude Oil",
@@ -444,39 +485,6 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Agribusiness",
-            "bucket": "Lagging",
-            "previous_rank": 32,
-            "latest_rank": 28,
-            "rank_change": -4,
-            "previous_score": -5.26,
-            "latest_score": -4.38,
-            "score_change": 0.88,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Banking",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 41,
-            "rank_change": 2,
-            "previous_score": -8.58,
-            "latest_score": -9.91,
-            "score_change": -1.33,
-            "direction": "Weakening"
-        },
-        {
-            "theme": "Brokers/ Capital markets",
-            "bucket": "Lagging",
-            "previous_rank": 34,
-            "latest_rank": 34,
-            "rank_change": 0,
-            "previous_score": -5.94,
-            "latest_score": -6.93,
-            "score_change": -0.99,
-            "direction": "Weakening"
-        },
-        {
             "theme": "Engineering and Construction",
             "bucket": "Lagging",
             "previous_rank": 40,
@@ -486,17 +494,6 @@
             "latest_score": -9.06,
             "score_change": 1.42,
             "direction": "Strengthening"
-        },
-        {
-            "theme": "Infrastructure",
-            "bucket": "Lagging",
-            "previous_rank": 28,
-            "latest_rank": 30,
-            "rank_change": 2,
-            "previous_score": -4.9,
-            "latest_score": -4.68,
-            "score_change": 0.22,
-            "direction": "Stable"
         },
         {
             "theme": "Nuclear Power",
@@ -519,39 +516,6 @@
             "latest_score": -5.89,
             "score_change": -0.79,
             "direction": "Weakening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 35,
-            "latest_rank": 35,
-            "rank_change": 0,
-            "previous_score": -6.67,
-            "latest_score": -7.02,
-            "score_change": -0.35,
-            "direction": "Weakening"
-        },
-        {
-            "theme": "Regional Banks",
-            "bucket": "Lagging",
-            "previous_rank": 36,
-            "latest_rank": 38,
-            "rank_change": 2,
-            "previous_score": -7.5,
-            "latest_score": -8.35,
-            "score_change": -0.85,
-            "direction": "Weakening"
-        },
-        {
-            "theme": "Telecom",
-            "bucket": "Lagging",
-            "previous_rank": 23,
-            "latest_rank": 18,
-            "rank_change": -5,
-            "previous_score": -2.96,
-            "latest_score": -2.25,
-            "score_change": 0.71,
-            "direction": "Strengthening"
         }
     ],
     "rank_changes": [
@@ -568,7 +532,7 @@
         },
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 32,
             "latest_rank": 28,
             "rank_change": -4,
@@ -590,7 +554,7 @@
         },
         {
             "theme": "Banking",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 41,
             "rank_change": 2,
@@ -622,6 +586,17 @@
             "direction": "Weakening"
         },
         {
+            "theme": "Copper Mining",
+            "bucket": "Leading",
+            "previous_rank": 13,
+            "latest_rank": 12,
+            "rank_change": -1,
+            "previous_score": 0.74,
+            "latest_score": 0.7,
+            "score_change": -0.04,
+            "direction": "Stable"
+        },
+        {
             "theme": "Gold",
             "bucket": "Neutral",
             "previous_rank": 24,
@@ -644,15 +619,15 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Infrastructure",
-            "bucket": "Lagging",
-            "previous_rank": 28,
-            "latest_rank": 30,
-            "rank_change": 2,
-            "previous_score": -4.9,
-            "latest_score": -4.68,
-            "score_change": 0.22,
-            "direction": "Stable"
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 26,
+            "latest_rank": 27,
+            "rank_change": 1,
+            "previous_score": -3.9,
+            "latest_score": -4.36,
+            "score_change": -0.46,
+            "direction": "Weakening"
         },
         {
             "theme": "Internet",
@@ -722,7 +697,7 @@
         },
         {
             "theme": "Regional Banks",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 38,
             "rank_change": 2,
@@ -730,6 +705,17 @@
             "latest_score": -8.35,
             "score_change": -0.85,
             "direction": "Weakening"
+        },
+        {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 33,
+            "latest_rank": 25,
+            "rank_change": -8,
+            "previous_score": -5.42,
+            "latest_score": -4.25,
+            "score_change": 1.17,
+            "direction": "Strengthening"
         },
         {
             "theme": "Services",
@@ -766,7 +752,7 @@
         },
         {
             "theme": "Telecom",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 23,
             "latest_rank": 18,
             "rank_change": -5,
@@ -785,6 +771,17 @@
             "latest_score": -4.3,
             "score_change": 0.87,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Transportation/Shipping",
+            "bucket": "Neutral",
+            "previous_rank": 37,
+            "latest_rank": 36,
+            "rank_change": -1,
+            "previous_score": -7.89,
+            "latest_score": -8.0,
+            "score_change": -0.11,
+            "direction": "Stable"
         }
     ],
     "score_changes": [
@@ -801,7 +798,7 @@
         },
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 32,
             "latest_rank": 28,
             "rank_change": -4,
@@ -834,7 +831,7 @@
         },
         {
             "theme": "Banking",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 41,
             "rank_change": 2,
@@ -867,7 +864,7 @@
         },
         {
             "theme": "Brokers/ Capital markets",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 34,
             "latest_rank": 34,
             "rank_change": 0,
@@ -886,6 +883,17 @@
             "latest_score": 10.23,
             "score_change": -1.08,
             "direction": "Weakening"
+        },
+        {
+            "theme": "Copper Mining",
+            "bucket": "Leading",
+            "previous_rank": 13,
+            "latest_rank": 12,
+            "rank_change": -1,
+            "previous_score": 0.74,
+            "latest_score": 0.7,
+            "score_change": -0.04,
+            "direction": "Stable"
         },
         {
             "theme": "Crude Oil",
@@ -954,15 +962,15 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Infrastructure",
-            "bucket": "Lagging",
-            "previous_rank": 28,
-            "latest_rank": 30,
-            "rank_change": 2,
-            "previous_score": -4.9,
-            "latest_score": -4.68,
-            "score_change": 0.22,
-            "direction": "Stable"
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 26,
+            "latest_rank": 27,
+            "rank_change": 1,
+            "previous_score": -3.9,
+            "latest_score": -4.36,
+            "score_change": -0.46,
+            "direction": "Weakening"
         },
         {
             "theme": "Internet",
@@ -1043,7 +1051,7 @@
         },
         {
             "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 35,
             "rank_change": 0,
@@ -1065,7 +1073,7 @@
         },
         {
             "theme": "Regional Banks",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 38,
             "rank_change": 2,
@@ -1084,6 +1092,17 @@
             "latest_score": -2.68,
             "score_change": -0.06,
             "direction": "Weakening"
+        },
+        {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 33,
+            "latest_rank": 25,
+            "rank_change": -8,
+            "previous_score": -5.42,
+            "latest_score": -4.25,
+            "score_change": 1.17,
+            "direction": "Strengthening"
         },
         {
             "theme": "Services",
@@ -1120,7 +1139,7 @@
         },
         {
             "theme": "Telecom",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 23,
             "latest_rank": 18,
             "rank_change": -5,
@@ -1139,12 +1158,23 @@
             "latest_score": -4.3,
             "score_change": 0.87,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Transportation/Shipping",
+            "bucket": "Neutral",
+            "previous_rank": 37,
+            "latest_rank": 36,
+            "rank_change": -1,
+            "previous_score": -7.89,
+            "latest_score": -8.0,
+            "score_change": -0.11,
+            "direction": "Stable"
         }
     ],
     "strengthening_themes": [
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 32,
             "latest_rank": 28,
             "rank_change": -4,
@@ -1242,8 +1272,19 @@
             "direction": "Strengthening"
         },
         {
+            "theme": "Semiconductors",
+            "bucket": "Neutral",
+            "previous_rank": 33,
+            "latest_rank": 25,
+            "rank_change": -8,
+            "previous_score": -5.42,
+            "latest_score": -4.25,
+            "score_change": 1.17,
+            "direction": "Strengthening"
+        },
+        {
             "theme": "Telecom",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 23,
             "latest_rank": 18,
             "rank_change": -5,
@@ -1289,7 +1330,7 @@
         },
         {
             "theme": "Banking",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 41,
             "rank_change": 2,
@@ -1322,7 +1363,7 @@
         },
         {
             "theme": "Brokers/ Capital markets",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 34,
             "latest_rank": 34,
             "rank_change": 0,
@@ -1376,6 +1417,17 @@
             "direction": "Weakening"
         },
         {
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 26,
+            "latest_rank": 27,
+            "rank_change": 1,
+            "previous_score": -3.9,
+            "latest_score": -4.36,
+            "score_change": -0.46,
+            "direction": "Weakening"
+        },
+        {
             "theme": "MLP",
             "bucket": "Neutral",
             "previous_rank": 25,
@@ -1410,7 +1462,7 @@
         },
         {
             "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 35,
             "rank_change": 0,
@@ -1421,7 +1473,7 @@
         },
         {
             "theme": "Regional Banks",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 38,
             "rank_change": 2,

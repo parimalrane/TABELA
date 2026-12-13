@@ -6,17 +6,17 @@
     "entered_leading": [
         "Aerospace & Defense"
     ],
-    "exited_leading": [],
+    "exited_leading": [
+        "Software"
+    ],
     "entered_lagging": [],
     "exited_lagging": [
-        "Insurance",
-        "Silver Mining",
-        "Transportation/Shipping"
+        "Natural Gas"
     ],
     "persistent_same_bucket": [
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 40,
             "latest_rank": 38,
             "rank_change": -2,
@@ -71,7 +71,7 @@
         },
         {
             "theme": "Brent Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 35,
             "rank_change": -1,
@@ -137,7 +137,7 @@
         },
         {
             "theme": "Crude Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 39,
             "rank_change": 0,
@@ -214,7 +214,7 @@
         },
         {
             "theme": "Infrastructure",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 36,
             "rank_change": 1,
@@ -222,6 +222,17 @@
             "latest_score": -2.57,
             "score_change": 0.47,
             "direction": "Stable"
+        },
+        {
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 22,
+            "latest_rank": 15,
+            "rank_change": -7,
+            "previous_score": 0.91,
+            "latest_score": 2.41,
+            "score_change": 1.5,
+            "direction": "Strengthening"
         },
         {
             "theme": "Internet",
@@ -269,24 +280,13 @@
         },
         {
             "theme": "Medical Devices",
-            "bucket": "Leading",
+            "bucket": "Neutral",
             "previous_rank": 4,
             "latest_rank": 3,
             "rank_change": -1,
             "previous_score": 6.99,
             "latest_score": 8.63,
             "score_change": 1.64,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Natural Gas",
-            "bucket": "Lagging",
-            "previous_rank": 37,
-            "latest_rank": 37,
-            "rank_change": 0,
-            "previous_score": -3.92,
-            "latest_score": -3.22,
-            "score_change": 0.7,
             "direction": "Strengthening"
         },
         {
@@ -313,7 +313,7 @@
         },
         {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 31,
             "latest_rank": 30,
             "rank_change": -1,
@@ -324,7 +324,7 @@
         },
         {
             "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 43,
             "latest_rank": 43,
             "rank_change": 0,
@@ -368,7 +368,7 @@
         },
         {
             "theme": "Semiconductors",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 30,
             "latest_rank": 34,
             "rank_change": 4,
@@ -400,15 +400,15 @@
             "direction": "Strengthening"
         },
         {
-            "theme": "Software",
+            "theme": "Silver Mining",
             "bucket": "Neutral",
-            "previous_rank": 2,
-            "latest_rank": 4,
-            "rank_change": 2,
-            "previous_score": 10.66,
-            "latest_score": 7.32,
-            "score_change": -3.34,
-            "direction": "Weakening"
+            "previous_rank": 26,
+            "latest_rank": 22,
+            "rank_change": -4,
+            "previous_score": -0.09,
+            "latest_score": 1.05,
+            "score_change": 1.14,
+            "direction": "Strengthening"
         },
         {
             "theme": "Telecom",
@@ -431,6 +431,17 @@
             "latest_score": 2.87,
             "score_change": 0.11,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Transportation/Shipping",
+            "bucket": "Neutral",
+            "previous_rank": 17,
+            "latest_rank": 21,
+            "rank_change": 4,
+            "previous_score": 1.82,
+            "latest_score": 1.41,
+            "score_change": -0.41,
+            "direction": "Weakening"
         }
     ],
     "persistent_leaders": [
@@ -444,17 +455,6 @@
             "latest_score": 17.71,
             "score_change": -3.53,
             "direction": "Weakening"
-        },
-        {
-            "theme": "Medical Devices",
-            "bucket": "Leading",
-            "previous_rank": 4,
-            "latest_rank": 3,
-            "rank_change": -1,
-            "previous_score": 6.99,
-            "latest_score": 8.63,
-            "score_change": 1.64,
-            "direction": "Strengthening"
         },
         {
             "theme": "Refining & Marketing",
@@ -481,61 +481,6 @@
     ],
     "persistent_laggards": [
         {
-            "theme": "Agribusiness",
-            "bucket": "Lagging",
-            "previous_rank": 40,
-            "latest_rank": 38,
-            "rank_change": -2,
-            "previous_score": -4.85,
-            "latest_score": -3.29,
-            "score_change": 1.56,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Brent Oil",
-            "bucket": "Lagging",
-            "previous_rank": 36,
-            "latest_rank": 35,
-            "rank_change": -1,
-            "previous_score": -3.92,
-            "latest_score": -2.54,
-            "score_change": 1.38,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Crude Oil",
-            "bucket": "Lagging",
-            "previous_rank": 39,
-            "latest_rank": 39,
-            "rank_change": 0,
-            "previous_score": -4.85,
-            "latest_score": -3.71,
-            "score_change": 1.14,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Infrastructure",
-            "bucket": "Lagging",
-            "previous_rank": 35,
-            "latest_rank": 36,
-            "rank_change": 1,
-            "previous_score": -3.04,
-            "latest_score": -2.57,
-            "score_change": 0.47,
-            "direction": "Stable"
-        },
-        {
-            "theme": "Natural Gas",
-            "bucket": "Lagging",
-            "previous_rank": 37,
-            "latest_rank": 37,
-            "rank_change": 0,
-            "previous_score": -3.92,
-            "latest_score": -3.22,
-            "score_change": 0.7,
-            "direction": "Strengthening"
-        },
-        {
             "theme": "Nuclear Power",
             "bucket": "Lagging",
             "previous_rank": 38,
@@ -544,39 +489,6 @@
             "previous_score": -4.25,
             "latest_score": -5.19,
             "score_change": -0.94,
-            "direction": "Weakening"
-        },
-        {
-            "theme": "REITs",
-            "bucket": "Lagging",
-            "previous_rank": 31,
-            "latest_rank": 30,
-            "rank_change": -1,
-            "previous_score": -2.33,
-            "latest_score": -1.04,
-            "score_change": 1.29,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
-            "previous_rank": 43,
-            "latest_rank": 43,
-            "rank_change": 0,
-            "previous_score": -11.44,
-            "latest_score": -9.11,
-            "score_change": 2.33,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Semiconductors",
-            "bucket": "Lagging",
-            "previous_rank": 30,
-            "latest_rank": 34,
-            "rank_change": 4,
-            "previous_score": -1.55,
-            "latest_score": -2.39,
-            "score_change": -0.84,
             "direction": "Weakening"
         },
         {
@@ -594,7 +506,7 @@
     "rank_changes": [
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 40,
             "latest_rank": 38,
             "rank_change": -2,
@@ -638,7 +550,7 @@
         },
         {
             "theme": "Brent Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 35,
             "rank_change": -1,
@@ -759,7 +671,7 @@
         },
         {
             "theme": "Infrastructure",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 36,
             "rank_change": 1,
@@ -767,6 +679,17 @@
             "latest_score": -2.57,
             "score_change": 0.47,
             "direction": "Stable"
+        },
+        {
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 22,
+            "latest_rank": 15,
+            "rank_change": -7,
+            "previous_score": 0.91,
+            "latest_score": 2.41,
+            "score_change": 1.5,
+            "direction": "Strengthening"
         },
         {
             "theme": "Internet",
@@ -814,7 +737,7 @@
         },
         {
             "theme": "Medical Devices",
-            "bucket": "Leading",
+            "bucket": "Neutral",
             "previous_rank": 4,
             "latest_rank": 3,
             "rank_change": -1,
@@ -836,7 +759,7 @@
         },
         {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 31,
             "latest_rank": 30,
             "rank_change": -1,
@@ -880,7 +803,7 @@
         },
         {
             "theme": "Semiconductors",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 30,
             "latest_rank": 34,
             "rank_change": 4,
@@ -890,15 +813,15 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Software",
+            "theme": "Silver Mining",
             "bucket": "Neutral",
-            "previous_rank": 2,
-            "latest_rank": 4,
-            "rank_change": 2,
-            "previous_score": 10.66,
-            "latest_score": 7.32,
-            "score_change": -3.34,
-            "direction": "Weakening"
+            "previous_rank": 26,
+            "latest_rank": 22,
+            "rank_change": -4,
+            "previous_score": -0.09,
+            "latest_score": 1.05,
+            "score_change": 1.14,
+            "direction": "Strengthening"
         },
         {
             "theme": "Telecom",
@@ -921,12 +844,23 @@
             "latest_score": 2.87,
             "score_change": 0.11,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Transportation/Shipping",
+            "bucket": "Neutral",
+            "previous_rank": 17,
+            "latest_rank": 21,
+            "rank_change": 4,
+            "previous_score": 1.82,
+            "latest_score": 1.41,
+            "score_change": -0.41,
+            "direction": "Weakening"
         }
     ],
     "score_changes": [
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 40,
             "latest_rank": 38,
             "rank_change": -2,
@@ -981,7 +915,7 @@
         },
         {
             "theme": "Brent Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 35,
             "rank_change": -1,
@@ -1047,7 +981,7 @@
         },
         {
             "theme": "Crude Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 39,
             "rank_change": 0,
@@ -1124,7 +1058,7 @@
         },
         {
             "theme": "Infrastructure",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 35,
             "latest_rank": 36,
             "rank_change": 1,
@@ -1132,6 +1066,17 @@
             "latest_score": -2.57,
             "score_change": 0.47,
             "direction": "Stable"
+        },
+        {
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 22,
+            "latest_rank": 15,
+            "rank_change": -7,
+            "previous_score": 0.91,
+            "latest_score": 2.41,
+            "score_change": 1.5,
+            "direction": "Strengthening"
         },
         {
             "theme": "Internet",
@@ -1179,24 +1124,13 @@
         },
         {
             "theme": "Medical Devices",
-            "bucket": "Leading",
+            "bucket": "Neutral",
             "previous_rank": 4,
             "latest_rank": 3,
             "rank_change": -1,
             "previous_score": 6.99,
             "latest_score": 8.63,
             "score_change": 1.64,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Natural Gas",
-            "bucket": "Lagging",
-            "previous_rank": 37,
-            "latest_rank": 37,
-            "rank_change": 0,
-            "previous_score": -3.92,
-            "latest_score": -3.22,
-            "score_change": 0.7,
             "direction": "Strengthening"
         },
         {
@@ -1223,7 +1157,7 @@
         },
         {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 31,
             "latest_rank": 30,
             "rank_change": -1,
@@ -1234,7 +1168,7 @@
         },
         {
             "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 43,
             "latest_rank": 43,
             "rank_change": 0,
@@ -1278,7 +1212,7 @@
         },
         {
             "theme": "Semiconductors",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 30,
             "latest_rank": 34,
             "rank_change": 4,
@@ -1310,15 +1244,15 @@
             "direction": "Strengthening"
         },
         {
-            "theme": "Software",
+            "theme": "Silver Mining",
             "bucket": "Neutral",
-            "previous_rank": 2,
-            "latest_rank": 4,
-            "rank_change": 2,
-            "previous_score": 10.66,
-            "latest_score": 7.32,
-            "score_change": -3.34,
-            "direction": "Weakening"
+            "previous_rank": 26,
+            "latest_rank": 22,
+            "rank_change": -4,
+            "previous_score": -0.09,
+            "latest_score": 1.05,
+            "score_change": 1.14,
+            "direction": "Strengthening"
         },
         {
             "theme": "Telecom",
@@ -1341,12 +1275,23 @@
             "latest_score": 2.87,
             "score_change": 0.11,
             "direction": "Strengthening"
+        },
+        {
+            "theme": "Transportation/Shipping",
+            "bucket": "Neutral",
+            "previous_rank": 17,
+            "latest_rank": 21,
+            "rank_change": 4,
+            "previous_score": 1.82,
+            "latest_score": 1.41,
+            "score_change": -0.41,
+            "direction": "Weakening"
         }
     ],
     "strengthening_themes": [
         {
             "theme": "Agribusiness",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 40,
             "latest_rank": 38,
             "rank_change": -2,
@@ -1368,7 +1313,7 @@
         },
         {
             "theme": "Brent Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 36,
             "latest_rank": 35,
             "rank_change": -1,
@@ -1390,7 +1335,7 @@
         },
         {
             "theme": "Crude Oil",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 39,
             "latest_rank": 39,
             "rank_change": 0,
@@ -1455,6 +1400,17 @@
             "direction": "Strengthening"
         },
         {
+            "theme": "Insurance",
+            "bucket": "Neutral",
+            "previous_rank": 22,
+            "latest_rank": 15,
+            "rank_change": -7,
+            "previous_score": 0.91,
+            "latest_score": 2.41,
+            "score_change": 1.5,
+            "direction": "Strengthening"
+        },
+        {
             "theme": "Leisure and Entertainment",
             "bucket": "Neutral",
             "previous_rank": 8,
@@ -1489,24 +1445,13 @@
         },
         {
             "theme": "Medical Devices",
-            "bucket": "Leading",
+            "bucket": "Neutral",
             "previous_rank": 4,
             "latest_rank": 3,
             "rank_change": -1,
             "previous_score": 6.99,
             "latest_score": 8.63,
             "score_change": 1.64,
-            "direction": "Strengthening"
-        },
-        {
-            "theme": "Natural Gas",
-            "bucket": "Lagging",
-            "previous_rank": 37,
-            "latest_rank": 37,
-            "rank_change": 0,
-            "previous_score": -3.92,
-            "latest_score": -3.22,
-            "score_change": 0.7,
             "direction": "Strengthening"
         },
         {
@@ -1522,7 +1467,7 @@
         },
         {
             "theme": "REITs",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 31,
             "latest_rank": 30,
             "rank_change": -1,
@@ -1533,7 +1478,7 @@
         },
         {
             "theme": "Rare Earth/Lithium",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 43,
             "latest_rank": 43,
             "rank_change": 0,
@@ -1573,6 +1518,17 @@
             "previous_score": -9.04,
             "latest_score": -7.68,
             "score_change": 1.36,
+            "direction": "Strengthening"
+        },
+        {
+            "theme": "Silver Mining",
+            "bucket": "Neutral",
+            "previous_rank": 26,
+            "latest_rank": 22,
+            "rank_change": -4,
+            "previous_score": -0.09,
+            "latest_score": 1.05,
+            "score_change": 1.14,
             "direction": "Strengthening"
         },
         {
@@ -1700,7 +1656,7 @@
         },
         {
             "theme": "Semiconductors",
-            "bucket": "Lagging",
+            "bucket": "Neutral",
             "previous_rank": 30,
             "latest_rank": 34,
             "rank_change": 4,
@@ -1710,14 +1666,14 @@
             "direction": "Weakening"
         },
         {
-            "theme": "Software",
+            "theme": "Transportation/Shipping",
             "bucket": "Neutral",
-            "previous_rank": 2,
-            "latest_rank": 4,
-            "rank_change": 2,
-            "previous_score": 10.66,
-            "latest_score": 7.32,
-            "score_change": -3.34,
+            "previous_rank": 17,
+            "latest_rank": 21,
+            "rank_change": 4,
+            "previous_score": 1.82,
+            "latest_score": 1.41,
+            "score_change": -0.41,
             "direction": "Weakening"
         }
     ]
