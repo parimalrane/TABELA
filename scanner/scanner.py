@@ -501,6 +501,7 @@ def run_scan():
     names_map = {
         "Bullish_TS_Daily": "Bullish_daily",
         "Bullish_TS_Hourly": "Bullish_hourly",
+        "BBC": "bbc",
         "Bullish_Catalyst": "Bullish_catalyst",
     }
 
@@ -519,8 +520,10 @@ def run_scan():
                 return 1
             if "HOURLY" in s:
                 return 2
-            if "CATALYST" in s:
+            if s == "BBC":
                 return 3
+            if "CATALYST" in s:
+                return 4
             return 99
 
         df_new["strategy_rank"] = df_new["screener_name"].apply(get_strategy_rank)
