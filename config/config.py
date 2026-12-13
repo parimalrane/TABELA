@@ -133,9 +133,6 @@ LONG_ENTRY = {
     "ZACKS_3_EXCEPTION_ENABLED": True,
     "ZACKS_3_ALLOWED_MIN_RS": 95.0,
     "ZACKS_3_MIN_RANK_CHANGE": 0,      # Block negative 1M Zacks revisions (-1..-4); 0/+1..+4/NA pass (skipped if col absent)
-    # Elite Momentum Exception (e.g. KNSA):
-    "ELITE_MIN_RS": 95.0,
-    "ELITE_ALLOWED_GROWTH": ["A", "B"],
     # Independent Leader Theme Exemption (Safety Valve against flawed/neutral themes):
     "THEME_EXEMPTION_ENABLED": False,
     "THEME_EXEMPTION_MIN_RS": 95.0,
@@ -168,36 +165,6 @@ SHORT_ENTRY = {
 PULLBACK_CONFIG = {
     "LONG_MIN_52W_RANGE": 50.0,
     "LONG_BREAKOUT_MIN_52W_RANGE": 85.0,
-    "SHORT_MAX_52W_RANGE": 30.0,
-}
-
-# ==========================
-# BACKTEST EXECUTION PARAMS (BACKTEST ONLY - DOES NOT AFFECT LIVE)
-# ==========================
-BACKTEST_PULLBACK_PARAMS = {
-    "BT_LONG_WAIT_DAYS": 42,         # 42 trading days (~8 weeks) to let bases form
-    "BT_SHORT_WAIT_DAYS": 21,        # 21 trading days (relief bounces are fast)
-    "BT_LONG_PULLBACK_PCT": 0.20,    # 20% healthy pullback entry simulation
-    "BT_SHORT_BOUNCE_PCT": 0.15,     # 15% relief rally bounce entry simulation
-    "BT_STOP_PCT": 0.07,             # 7% stop loss
-    "BT_TARGET_PCT": 0.21,           # 21% profit target (1:3 R:R)
-    "BT_MAX_HOLD_DAYS": 50,          # 50 days max hold horizon
-}
-
-
-# ==========================
-# MILD BULLISH WATCHLIST CONFIGURATION (STATELESS PULLBACKS)
-# ==========================
-MILD_CONFIG = {
-    "LONG_ALLOWED_THEMES": ["Leading"],
-    "LONG_ALLOW_MICRO_LEADER": True,
-    "LONG_MIN_RS": 50.0,
-    "LONG_MIN_52W_RANGE": 40.0,
-    "LONG_ALLOWED_ZACKS": [1, 2],
-    "LONG_ZACKS_3_MIN_RS": 95.0,
-    "LONG_ZACKS_3_ALLOWED_GROWTH": ["A", "B", "C"],
-    "LONG_MIN_PRICE": 10.0,
-    "LONG_MIN_VOLUME": 1_000_000,
 }
 
 
