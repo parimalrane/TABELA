@@ -1,0 +1,94 @@
+name: Daily Scanner Run (5 PM ET)
+
+on:
+  schedule:
+    # 5:00 PM Eastern Time (Mon-Fri): 21:00 UTC during EDT (summer), 22:00 UTC during EST (winter).
+    # The Eastern Time guard step ensures only the true 5 PM ET slot executes year-round.
+    - cron: '0 21 * * 1-5'
+    - cron: '0 22 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  run-scanner:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check Eastern Time Window (5 PM ET)
+        id: tz_check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ET_HOUR=$(TZ="America/New_York" date +%H)
+          echo "Current Eastern hour: $ET_HOUR"
+          if [ "$ET_HOUR" = "17" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.tz_check.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        if: steps.tz_check.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        if: steps.tz_check.outputs.should_run == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore Screener Local Cache
+        if: steps.tz_check.outputs.should_run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: market_data/screener_cache
+          key: screener-cache-${{ github.run_id }}
+          restore-keys: |
+            screener-cache-
+
+      - name: Run Algorithmic Scanner
+        if: steps.tz_check.outputs.should_run == 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python scanner/scanner.py > scanner_output.txt
+          cat scanner_output.txt
+
+      - name: Extract Scan Date
+        if: steps.tz_check.outputs.should_run == 'true'
+        run: |
+          SCAN_DATE=$(TZ="America/New_York" date +%Y%m%d)
+          echo "SCAN_DATE=$SCAN_DATE" >> "$GITHUB_ENV"
+
+      - name: Send Scanner Output to Email
+        if: steps.tz_check.outputs.should_run == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: TABELA Post-Market Scanner - ${{ env.SCAN_DATE }}
+          to: parimalrane@gmail.com
+          from: TABELA Auto-Scanner
+          body: file://scanner_output.txt
+          ignore_cert: true
+        continue-on-error: true
+
+      - name: Commit and push screener outputs
+        if: steps.tz_check.outputs.should_run == 'true'
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+          git add market_data/screener_output/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "TABELA Scanner: $SCAN_DATE" && git push)
