@@ -166,17 +166,39 @@ def get_all_tickers() -> tuple[dict, set]:
 
         ticker_col = "Ticker" if "Ticker" in df.columns else df.columns[0]
         zacks_col = "Zacks Rank" if "Zacks Rank" in df.columns else None
+        rev_col = "Zacks Rank Change Indicator" if "Zacks Rank Change Indicator" in df.columns else None
         price_col = next((c for c in ["Last Close", "Price", "Close"] if c in df.columns), None)
         vol_col = next((c for c in ["Avg Volume", "Volume"] if c in df.columns), None)
 
         allowed_zacks = set(getattr(config, "ALLOWED_ZACKS_RANKS", [1, 2, 3]))
+        blocked_zacks = set(getattr(config, "BLOCK_ZACKS_RANKS", [4, 5]))
+        block_neg_rev = bool(getattr(config, "BLOCK_NEGATIVE_REVISION", True))
+        block_lagging_themes = bool(getattr(config, "BLOCK_LAGGING_THEMES", True))
         min_price = float(getattr(config, "MIN_PRICE", 10.0))
         min_vol = float(getattr(config, "MIN_AVG_VOLUME_20D", 1_000_000))
         catalyst_enabled = getattr(config, "STRATEGIES", {}).get("Bullish_Catalyst", True)
 
+        # Load latest TABELA lagging ETFs & theme mappers once (if theme blocking is enabled)
+        lagging_etfs = set()
+        if block_lagging_themes:
+            try:
+                from scripts.review_holdings import parse_latest_daily_report, _extract_etf_tokens
+                from themes.company_theme_engine import COMPANY_THEME
+                from themes.industry_theme_engine import INDUSTRY_THEME
+                from themes.stock_mapper import map_stock_theme
+                from themes.theme_translation_engine import THEME_ETF_MAPPING, THEME_TRANSLATION
+
+                report = parse_latest_daily_report()
+                lagging_etfs = report.get("lagging_etfs", set())
+            except Exception:
+                lagging_etfs = set()
+
         ignored = get_ignored_tickers()
         all_tickers = {}
         ts_eligible = set()
+        blocked_z45 = 0
+        blocked_rev = 0
+        blocked_lag = 0
 
         for _, row in df.iterrows():
             t = str(row[ticker_col]).strip().replace(".", "-")
@@ -188,6 +210,36 @@ def get_all_tickers() -> tuple[dict, set]:
                 z_val = _to_float(row[zacks_col])
                 if z_val is not None:
                     rank = int(z_val)
+
+            # Hard Block 1: Zacks 4 & 5 blocked across ALL scanners (including Catalyst)
+            if rank in blocked_zacks:
+                blocked_z45 += 1
+                continue
+
+            # Hard Block 2: Negative Zacks revision blocked across ALL scanners
+            if block_neg_rev and rev_col:
+                rev_val = _to_float(row[rev_col])
+                if rev_val is not None and rev_val < 0:
+                    blocked_rev += 1
+                    continue
+
+            # Hard Block 3: Lagging Theme ETF blocked across ALL scanners
+            if block_lagging_themes and lagging_etfs:
+                t_up = t.upper()
+                ind_key = str(row.get("Industry", "")).strip().lower()
+                if t_up in COMPANY_THEME:
+                    m_theme = COMPANY_THEME[t_up]
+                elif ind_key in INDUSTRY_THEME:
+                    m_theme = INDUSTRY_THEME[ind_key]
+                else:
+                    m_theme = map_stock_theme(row.get("Industry", ""), row.get("Sector", ""))
+                etf_theme = THEME_TRANSLATION.get(m_theme, m_theme)
+                theme_etfs = _extract_etf_tokens(
+                    THEME_ETF_MAPPING.get(m_theme) or THEME_ETF_MAPPING.get(etf_theme)
+                )
+                if any(e in lagging_etfs for e in theme_etfs):
+                    blocked_lag += 1
+                    continue
 
             zacks_ok = (not zacks_col) or (rank in allowed_zacks)
 
@@ -205,14 +257,15 @@ def get_all_tickers() -> tuple[dict, set]:
                 ts_eligible.add(t)
                 all_tickers[t] = rank
             elif catalyst_enabled:
-                # Catalyst has no global Zacks/Price/AvgVol filter
+                # Catalyst has no global Price/AvgVol/Zacks-3 filter (but still obeys Zacks 4-5, Neg Rev, Lagging Theme blocks)
                 all_tickers[t] = rank
 
         print(
             f"Universe: {os.path.basename(target_file)} | "
             f"TS Eligible: {len(ts_eligible)} / {total_raw} "
             f"(Zacks {sorted(allowed_zacks)}, Price > ${min_price:g}, Vol > {int(min_vol):,}) | "
-            f"Catalyst Pool: {len(all_tickers)}"
+            f"Catalyst Pool: {len(all_tickers)} | "
+            f"Blocked: {blocked_z45} Zacks 4-5, {blocked_rev} Neg Rev, {blocked_lag} Lagging Theme"
         )
         return all_tickers, ts_eligible
 
@@ -454,6 +507,109 @@ def evaluate_stock(
     return results
 
 
+def _severity_label(sev: int) -> str:
+    if sev >= 3:
+        return "ALIGNED"
+    if sev == 2:
+        return "WATCH"
+    if sev == 1:
+        return "RISK"
+    return "FLIPPED"
+
+
+def run_theme_alignment_review(df_new: pd.DataFrame, csv_file: str):
+    """Cross-check all matched scanner stocks against TABELA themes, sectors, Zacks & RS."""
+    try:
+        from scripts.review_holdings import build_review_context
+        from config.runtime_context import context
+
+        report, inspect_position = build_review_context()
+
+        unique_tickers = df_new["stock"].unique().tolist()
+        eval_map = {}
+        for t in unique_tickers:
+            t_up = str(t).strip().upper()
+            res = inspect_position(t_up, "long")
+            if res["Kind"] == "Unknown" and "-" in t_up:
+                alt = inspect_position(t_up.replace("-", "."), "long")
+                if alt["Kind"] != "Unknown":
+                    res = alt
+                    res["Ticker"] = t_up
+            eval_map[t] = res
+
+        # Enrich screener_results.csv with theme & alignment columns
+        df_enriched = df_new.copy()
+        df_enriched["theme"] = df_enriched["stock"].map(lambda t: eval_map[t]["Theme"])
+        df_enriched["sector"] = df_enriched["stock"].map(lambda t: eval_map[t]["Sector"])
+        df_enriched["alignment"] = df_enriched["stock"].map(lambda t: _severity_label(eval_map[t]["Severity"]))
+        df_enriched["assessment"] = df_enriched["stock"].map(lambda t: eval_map[t]["Assessment"])
+        df_enriched.to_csv(csv_file, index=False)
+
+        total_unique = len(unique_tickers)
+        aligned_unique = sum(1 for r in eval_map.values() if r["Severity"] >= 3)
+
+        lines_out = []
+        lines_out.append("\n" + "=" * 104)
+        lines_out.append(
+            f"TABELA SCANNER THEME & ALIGNMENT CHECK  |  Report: {report['report_date']}  |  "
+            f"ALIGNED: {aligned_unique}/{total_unique} unique stocks"
+        )
+        lines_out.append(f"Tape Read: {report['tape_read']}")
+        if str(report["report_date"]) != str(context.market_date):
+            lines_out.append(
+                f"! STALE REPORT: Latest daily report is {report['report_date']} vs Zacks feed {context.market_date} — run main.bat first!"
+            )
+        lines_out.append("=" * 104)
+
+        md_sections = []
+        for strategy in df_new["screener_name"].unique():
+            strat_tickers = df_new[df_new["screener_name"] == strategy]["stock"].unique().tolist()
+            # Sort ALIGNED to top (Severity 4 -> 3 -> 2 -> 1 -> 0), then ticker A-Z
+            rows = sorted(
+                [eval_map[t] for t in strat_tickers],
+                key=lambda r: (-r["Severity"], r["Ticker"]),
+            )
+            strat_aligned = sum(1 for r in rows if r["Severity"] >= 3)
+
+            lines_out.append(f"\n[{strategy}] ({strat_aligned}/{len(rows)} aligned)")
+            lines_out.append(f"  {'Ticker':<8} Assessment")
+            lines_out.append("  " + "-" * 100)
+            for r in rows:
+                lines_out.append(f"  {r['Ticker']:<8} {r['Assessment']}")
+
+            md_rows = ["| Ticker | Alignment | Theme | Assessment |", "| --- | --- | --- | --- |"]
+            for r in rows:
+                md_rows.append(
+                    f"| {r['Ticker']} | {_severity_label(r['Severity'])} | {r['Theme']} | "
+                    f"{r['Assessment'].replace('|', '/')} |"
+                )
+            md_sections.append(f"## {strategy} ({strat_aligned}/{len(rows)} aligned)\n" + "\n".join(md_rows))
+
+        md_path = os.path.join(OUTPUT_DIR, "screener_theme_review.md")
+        md_text = (
+            f"# TABELA Scanner Theme & Alignment Check (`{report['report_date']}`)\n"
+            f"**Aligned:** `{aligned_unique}/{total_unique}` unique stocks\n"
+            f"**Tape Read:** {report['tape_read']}\n\n"
+            + "\n\n".join(md_sections)
+            + "\n"
+        )
+        with open(md_path, "w", encoding="utf-8") as f:
+            f.write(md_text)
+
+        lines_out.append("\n" + "=" * 104)
+        lines_out.append(f"Saved Markdown copy -> {md_path}")
+        lines_out.append("=" * 104)
+
+        terminal_text = "\n".join(lines_out)
+        try:
+            print(terminal_text)
+        except UnicodeEncodeError:
+            print(terminal_text.encode("ascii", "replace").decode("ascii"))
+
+    except Exception as e:
+        print(f"\n[Theme Alignment Check skipped: {e}]")
+
+
 # ---------------------------------------------------------
 # 4. RUNNER & PERSISTENCE
 # ---------------------------------------------------------
@@ -546,6 +702,9 @@ def run_scan():
                 print(f"###{strategy},{ticker_string},")
 
         print("=" * 80)
+
+        # Cross-check matched scanner stocks against TABELA themes, sectors, Zacks & RS
+        run_theme_alignment_review(df_new, csv_file)
     else:
         print("\nNo matches found today across any registered screeners.")
         pd.DataFrame(columns=["marketdate", "screener_name", "stock"]).to_csv(csv_file, index=False)

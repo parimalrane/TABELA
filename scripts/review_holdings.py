@@ -192,8 +192,8 @@ def _fmt_52h_phrase(pct_hi):
     return f"{clamped:.1f}% off 52W High"
 
 
-def evaluate_portfolio():
-    long_tickers, short_tickers = parse_holdings(HOLDING_FILE)
+def build_review_context():
+    """Load latest TABELA daily report + Zacks/ETF feeds and return (report, inspect_position)."""
     report = parse_latest_daily_report()
 
     raw_stocks = pd.read_csv(context.stocks_file)
@@ -468,6 +468,13 @@ def evaluate_portfolio():
             "Severity": 1,
             "Assessment": "NOT FOUND — Ticker absent from latest Zacks stock/ETF feed",
         }
+
+    return report, _inspect_position
+
+
+def evaluate_portfolio():
+    long_tickers, short_tickers = parse_holdings(HOLDING_FILE)
+    report, _inspect_position = build_review_context()
 
     long_rows = sorted([_inspect_position(t, "long") for t in long_tickers], key=lambda r: r["Severity"])
     short_rows = sorted([_inspect_position(t, "short") for t in short_tickers], key=lambda r: r["Severity"])

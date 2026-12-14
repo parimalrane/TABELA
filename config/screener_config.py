@@ -3,6 +3,9 @@
 # -----------------------------------------------------
 # Applied at CSV universe load (to minimize Yahoo Finance hits) and verified on OHLCV data.
 ALLOWED_ZACKS_RANKS = [1, 2, 3]
+BLOCK_ZACKS_RANKS = [4, 5]       # Blocked globally across ALL scanners (including Catalyst)
+BLOCK_NEGATIVE_REVISION = True   # Block any stock with negative Zacks Rank Change Indicator (< 0)
+BLOCK_LAGGING_THEMES = True      # Block any stock whose Theme ETF is LAGGING in latest TABELA report
 MIN_PRICE = 10.0
 MIN_AVG_VOLUME_20D = 1_000_000
 
