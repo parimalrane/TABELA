@@ -122,7 +122,7 @@ def parse_latest_daily_report():
         elif s == "TRADINGVIEW WATCHLIST : BEARISH":
             mode = "bearish"
             continue
-        elif s.startswith("###New_Leading_ETF") or s.startswith("======"):
+        elif s.startswith("###New_Leading_ETF") or s.startswith("###New_Bullish_ETF") or s.startswith("======"):
             mode = None
             continue
 
@@ -132,8 +132,8 @@ def parse_latest_daily_report():
                 continue
             hdr = parts[0]
             tickers = [t.upper() for t in parts[1:]]
-            if hdr.lower() == "###leading_etf":
-                leading_etfs.update(tickers)
+            if hdr.lower() in ("###leading_etf", "###long_etf", "###bullish_etf"):
+                leading_etfs.update(t for t in tickers if t != "UNASSIGNED_LONG")
             else:
                 for t in tickers:
                     if t not in leading_etfs:
@@ -144,8 +144,8 @@ def parse_latest_daily_report():
                 continue
             hdr = parts[0]
             tickers = [t.upper() for t in parts[1:]]
-            if hdr.lower() == "###lagging_etf":
-                lagging_etfs.update(tickers)
+            if hdr.lower() in ("###lagging_etf", "###short_etf", "###bearish_etf"):
+                lagging_etfs.update(t for t in tickers if t != "UNASSIGNED_SHORT")
             else:
                 for t in tickers:
                     if t not in lagging_etfs:

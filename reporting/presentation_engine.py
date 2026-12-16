@@ -1886,8 +1886,20 @@ def print_daily_scan(
             if _stks and _e not in active_lagging_etfs:
                 active_lagging_etfs.append(_e)
 
-    leading_etf_str = ','.join(active_leading_etfs)
-    lagging_etf_str = ','.join(active_lagging_etfs)
+    long_etf_header = list(active_leading_etfs)
+    for _e, _stks in leading_etf_stocks.items():
+        if _stks and _e not in long_etf_header:
+            long_etf_header.append(_e)
+    if unassigned_long_stocks:
+        long_etf_header.append('Unassigned_Long')
+    leading_etf_str = ','.join(long_etf_header)
+    bearish_etf_header = list(active_lagging_etfs)
+    for _e, _stks in lagging_etf_stocks.items():
+        if _stks and _e not in bearish_etf_header:
+            bearish_etf_header.append(_e)
+    if unassigned_short_stocks:
+        bearish_etf_header.append('Unassigned_Short')
+    lagging_etf_str = ','.join(bearish_etf_header)
 
     # =========================================================================
     # NEW & DROPPED WATCHLIST CALCULATION
@@ -1903,17 +1915,28 @@ def print_daily_scan(
             has_prev_report = True
             prev_lines = reports[-1].read_text(encoding='utf-8').splitlines()
             for line in prev_lines:
-                if line.startswith('###Leading_ETF,') or line.startswith('###leading_ETF,'):
-                    prev_leading_etfs = [x.strip() for x in line.replace('###Leading_ETF,', '').replace('###leading_ETF,', '').split(',') if x.strip()]
-                elif line.startswith('###Lagging_ETF,') or line.startswith('###lagging_ETF,'):
-                    prev_lagging_etfs = [x.strip() for x in line.replace('###Lagging_ETF,', '').replace('###lagging_ETF,', '').split(',') if x.strip()]
+                if line.startswith('###Leading_ETF,') or line.startswith('###leading_ETF,') or line.startswith('###long_ETF,') or line.startswith('###bullish_ETF,'):
+                    prev_leading_etfs = [
+                        x.strip()
+                        for x in line.replace('###Leading_ETF,', '').replace('###leading_ETF,', '').replace('###long_ETF,', '').replace('###bullish_ETF,', '').split(',')
+                        if x.strip() and x.strip() != 'Unassigned_Long'
+                    ]
+                elif line.startswith('###Lagging_ETF,') or line.startswith('###lagging_ETF,') or line.startswith('###short_ETF,') or line.startswith('###bearish_ETF,'):
+                    prev_lagging_etfs = [
+                        x.strip()
+                        for x in line.replace('###Lagging_ETF,', '').replace('###lagging_ETF,', '').replace('###short_ETF,', '').replace('###bearish_ETF,', '').split(',')
+                        if x.strip() and x.strip() != 'Unassigned_Short'
+                    ]
     except Exception:
         pass
 
-    new_leading_etfs = [e for e in active_leading_etfs if e not in prev_leading_etfs] if has_prev_report else []
-    new_lagging_etfs = [e for e in active_lagging_etfs if e not in prev_lagging_etfs] if has_prev_report else []
-    dropped_leading_etfs = [e for e in prev_leading_etfs if e not in active_leading_etfs]
-    dropped_lagging_etfs = [e for e in prev_lagging_etfs if e not in active_lagging_etfs]
+    curr_bullish_etfs = [e for e in long_etf_header if e != 'Unassigned_Long']
+    curr_bearish_etfs = [e for e in bearish_etf_header if e != 'Unassigned_Short']
+
+    new_leading_etfs = [e for e in curr_bullish_etfs if e not in prev_leading_etfs] if has_prev_report else []
+    new_lagging_etfs = [e for e in curr_bearish_etfs if e not in prev_lagging_etfs] if has_prev_report else []
+    dropped_leading_etfs = [e for e in prev_leading_etfs if e not in curr_bullish_etfs]
+    dropped_lagging_etfs = [e for e in prev_lagging_etfs if e not in curr_bearish_etfs]
 
     n_lead_etf_str = ','.join(new_leading_etfs)
     n_lag_etf_str = ','.join(new_lagging_etfs)
@@ -1953,7 +1976,7 @@ def print_daily_scan(
     lag_section_etfs = {e for e, s in lagging_etf_stocks.items() if s}
 
     print('TRADINGVIEW WATCHLIST : BULLISH')
-    print('###leading_ETF,' + leading_etf_str + ',') if leading_etf_str else print('###leading_ETF,')
+    print('###bullish_ETF,' + leading_etf_str + ',') if leading_etf_str else print('###bullish_ETF,')
     printed_lead = set()
     for etf in active_leading_etfs:
         stks = leading_etf_stocks.get(etf, [])
@@ -1969,7 +1992,7 @@ def print_daily_scan(
     print()
 
     print('TRADINGVIEW WATCHLIST : BEARISH')
-    print('###lagging_ETF,' + lagging_etf_str + ',') if lagging_etf_str else print('###lagging_ETF,')
+    print('###bearish_ETF,' + lagging_etf_str + ',') if lagging_etf_str else print('###bearish_ETF,')
     printed_lag = set()
     for etf in active_lagging_etfs:
         stks = lagging_etf_stocks.get(etf, [])
@@ -1995,10 +2018,10 @@ def print_daily_scan(
     print()
     print()
 
-    print('###New_Leading_ETF,' + n_lead_etf_str + ',') if n_lead_etf_str else print('###New_Leading_ETF,')
-    print('###New_Lagging_ETF,' + n_lag_etf_str + ',') if n_lag_etf_str else print('###New_Lagging_ETF,')
-    print('###Dropped_Leading_ETF,' + d_lead_etf_str + ',') if d_lead_etf_str else print('###Dropped_Leading_ETF,')
-    print('###Dropped_Lagging_ETF,' + d_lag_etf_str + ',') if d_lag_etf_str else print('###Dropped_Lagging_ETF,')
+    print('###New_Bullish_ETF,' + n_lead_etf_str + ',') if n_lead_etf_str else print('###New_Bullish_ETF,')
+    print('###New_Bearish_ETF,' + n_lag_etf_str + ',') if n_lag_etf_str else print('###New_Bearish_ETF,')
+    print('###Dropped_Bullish_ETF,' + d_lead_etf_str + ',') if d_lead_etf_str else print('###Dropped_Bullish_ETF,')
+    print('###Dropped_Bearish_ETF,' + d_lag_etf_str + ',') if d_lag_etf_str else print('###Dropped_Bearish_ETF,')
     print()
 
     # --- SAVE OUTPUT FILE TO market_data/dropped_list/ ---
@@ -2122,8 +2145,8 @@ def print_daily_scan(
             json.dump(json_data, f, indent=4)
 
         txt_lines = [
-            f"###Dropped_Leading_ETF,{d_lead_etf_str}," if d_lead_etf_str else "###Dropped_Leading_ETF,",
-            f"###Dropped_Lagging_ETF,{d_lag_etf_str}," if d_lag_etf_str else "###Dropped_Lagging_ETF,",
+            f"###Dropped_Bullish_ETF,{d_lead_etf_str}," if d_lead_etf_str else "###Dropped_Bullish_ETF,",
+            f"###Dropped_Bearish_ETF,{d_lag_etf_str}," if d_lag_etf_str else "###Dropped_Bearish_ETF,",
         ]
         txt_content = "\n".join(txt_lines) + "\n"
         if False: pass # write dropped_list.txt
