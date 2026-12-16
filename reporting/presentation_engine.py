@@ -865,6 +865,7 @@ def print_daily_scan(
     theme_performance,
     recovered,
     theme_source_map=None,
+    syn_micro_theme_strength=None,
 ):
     import os
     ignore_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "ignore_stocks.csv")
@@ -1630,6 +1631,33 @@ def print_daily_scan(
                     etf_abs_score_map[tkr] = abs_s
                     etf_52w_range_map[tkr] = _clean_pct_val(row.get("Price as a % of 52 Wk H-L Range"))
 
+    # Stocks-only fallback: populate synthetic ETF metrics from cap-weighted theme_strength
+    # (and granular micro-theme strength for dedicated sub-ETFs like CIBR/OIH/TAN)
+    # so ###leading_ETF / ###lagging_ETF enforce the exact same Fibonacci Triple-Gate.
+    if not etf_rel_score_map:
+        _syn_src = syn_micro_theme_strength if (syn_micro_theme_strength is not None and not syn_micro_theme_strength.empty) else theme_strength
+        if _syn_src is not None and not _syn_src.empty:
+            _syn_buckets = {}
+            for _, ts_row in _syn_src.iterrows():
+                th = str(ts_row.get("Theme", "")).strip()
+                if not th:
+                    continue
+                rel_v = pd.to_numeric(ts_row.get("ETF_RS_Raw"), errors="coerce")
+                abs_v = pd.to_numeric(ts_row.get("Theme_Abs_Score"), errors="coerce")
+                rng_v = pd.to_numeric(ts_row.get("52W_Range"), errors="coerce")
+                if pd.isna(rel_v) or pd.isna(rng_v):
+                    continue
+                if pd.isna(abs_v):
+                    abs_v = rel_v
+                p_th = THEME_TRANSLATION.get(th, th)
+                etf_raw = THEME_ETF_MAPPING.get(th) or THEME_ETF_MAPPING.get(p_th)
+                for e_tok in extract_all_theme_etfs(etf_raw):
+                    _syn_buckets.setdefault(e_tok, []).append((float(rel_v), float(abs_v), float(rng_v)))
+            for e_tok, vals in _syn_buckets.items():
+                etf_rel_score_map[e_tok] = sum(v[0] for v in vals) / len(vals)
+                etf_abs_score_map[e_tok] = sum(v[1] for v in vals) / len(vals)
+                etf_52w_range_map[e_tok] = sum(v[2] for v in vals) / len(vals)
+
     # 1. Collect all ETFs displayed in the Theme Breadth Analysis table
     all_table_etfs = []
     for _, b_row in breadth_display_df.iterrows():
@@ -1757,6 +1785,7 @@ def print_daily_scan(
     lagging_etf_stocks = {}
     lagging_etf_companions = {}
     unassigned_short_stocks = []
+    unassigned_short_conflicts = {}
     if not distribution_watchlist.empty:
         d_watch = distribution_watchlist.copy()
         sh_col = 'Short_RS_Rating' if 'Short_RS_Rating' in d_watch.columns else 'RS_Rating'
@@ -1820,6 +1849,10 @@ def print_daily_scan(
                 )
                 if cand_fb and cand_fb not in leading_etfs and cand_fb not in leading_etf_stocks:
                     target_etf = cand_fb
+                elif cand_fb and (cand_fb in leading_etfs or cand_fb in leading_etf_stocks):
+                    unassigned_short_conflicts.setdefault(cand_fb, [])
+                    if tkr not in unassigned_short_conflicts[cand_fb]:
+                        unassigned_short_conflicts[cand_fb].append(tkr)
 
             if target_etf:
                 lagging_etf_stocks.setdefault(target_etf, [])
@@ -1836,6 +1869,8 @@ def print_daily_scan(
             else:
                 if tkr not in unassigned_short_stocks:
                     unassigned_short_stocks.append(tkr)
+                    if not any(tkr in v for v in unassigned_short_conflicts.values()):
+                        unassigned_short_conflicts.setdefault("Unmapped", []).append(tkr)
 
     # Active ETF filter: Only include ETFs in ###leading_ETF / ###lagging_ETF if they cleared the ETF dual-gate
     # (when ETF.csv pricing is available). In stocks-only mode (no etf_rel_score_map), include active buckets.
@@ -1946,6 +1981,17 @@ def print_daily_scan(
             print(_format_tv_bucket(etf, stks, lagging_etf_companions, lag_section_etfs))
     if unassigned_short_stocks:
         print('###Unassigned_Short,' + ','.join(unassigned_short_stocks) + ',')
+        print()
+        print('[DIVERGENCE RADAR] ###Unassigned_Short = Stage 4 breakdowns inside currently Bullish ETFs:')
+        for _cetf, _ctkrs in sorted(unassigned_short_conflicts.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            if _cetf == "Unmapped":
+                _tag = "(unmapped theme)"
+            elif len(_ctkrs) >= 3:
+                _tag = "[!] EARLY DISTRIBUTION / ROTATION WARNING (3+ breakdowns)"
+            else:
+                _tag = "(isolated breakdown)"
+            print(f"  - {_cetf} ({len(_ctkrs)}): {', '.join(_ctkrs)}  {_tag}")
+        print("  Legend: 1-2 = isolated blowup | 3+ in one Bullish ETF = early rotation warning (tighten long stops; watch LEADING -> DETERIORATING)")
     print()
     print()
 

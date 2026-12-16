@@ -169,3 +169,13 @@ These results took multiple sessions of 2–3 hour regressions to discover. Do n
 | P1-F beats Combo C for short | 71.11% vs 70.33% WR | `optimization_results_short_v2_20261002.csv` |
 | Mild bounce ceiling 75.0 is optimal | Best Mild WR, avoids reversals | `cartesian_mild_short.csv` |
 | 50-day basing = dead money | 70%+ failure rate | `optimization_results_basing_20261003.csv` |
+
+---
+
+## Rule 11: Never Use Yahoo Finance (`yfinance`) for TABELA
+
+TABELA (`main.bat`, `pipeline/`, `scoring/`, `lifecycle/`, `reporting/`) must remain **100% offline / Zacks-CSV driven** (`YYYYMMDD_stocks.csv` and `YYYYMMDD_ETF.csv`).
+
+### You Are Forbidden From:
+- Calling or proposing `yfinance` / Yahoo Finance APIs inside TABELA's pipeline, theme engines, sector intelligence, or watchlist builders
+- Auto-fetching ETF or stock pricing from Yahoo Finance as a fallback when `ETF.csv` is absent (always use the offline `stocks.csv` synthetic fallback instead)

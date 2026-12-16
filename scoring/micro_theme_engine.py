@@ -148,9 +148,37 @@ def _load_override_tickers():
         return set()
 
 
+def _synthetic_etf_scores_from_theme_strength(theme_strength, etf_mapping):
+    """Build synthetic per-ETF relative, absolute, and 52W range maps from cap-weighted theme_strength."""
+    scores, aum, ranges, abs_scores = {}, {}, {}, {}
+    if theme_strength is None or theme_strength.empty:
+        return scores, aum, ranges, abs_scores
+    buckets = {}
+    for _, row in theme_strength.iterrows():
+        th = str(row.get("Theme", "")).strip()
+        if not th:
+            continue
+        rel_v = pd.to_numeric(row.get("ETF_RS_Raw"), errors="coerce")
+        abs_v = pd.to_numeric(row.get("Theme_Abs_Score"), errors="coerce")
+        rng_v = pd.to_numeric(row.get("52W_Range"), errors="coerce")
+        if pd.isna(rel_v) or pd.isna(rng_v):
+            continue
+        if pd.isna(abs_v):
+            abs_v = rel_v
+        for tok in _parse_etf_tokens(etf_mapping.get(th)):
+            buckets.setdefault(tok, []).append((float(rel_v), float(abs_v), float(rng_v)))
+    for tok, vals in buckets.items():
+        scores[tok] = sum(v[0] for v in vals) / len(vals)
+        abs_scores[tok] = sum(v[1] for v in vals) / len(vals)
+        ranges[tok] = sum(v[2] for v in vals) / len(vals)
+        aum[tok] = 1.0
+    return scores, aum, ranges, abs_scores
+
+
 def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
                                 theme_strength_settings, theme_class_map,
-                                avg_leading_score=80.0, top_down_themes=None):
+                                avg_leading_score=80.0, top_down_themes=None,
+                                theme_strength=None):
     """
     Returns (stocks, micro_info).  micro_info: {micro_theme: dict(tier, etf, etf_rs, wb, ...)}
     Always adds Micro_Tier / Micro_ETF / Micro_ETF_RS columns (empty when not promoted).
@@ -181,6 +209,10 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
 
         period_weights = theme_strength_settings["period_weights"]
         scores, aum, ranges, abs_scores = _etf_relative_scores(etf_master, benchmark_returns, period_weights)
+        if not scores and theme_strength is not None and not theme_strength.empty:
+            scores, aum, ranges, abs_scores = _synthetic_etf_scores_from_theme_strength(
+                theme_strength, THEME_ETF_MAPPING
+            )
 
         rs = pd.to_numeric(stocks["RS_Rating"], errors="coerce")
         srs = pd.to_numeric(stocks["Short_RS_Rating"], errors="coerce")

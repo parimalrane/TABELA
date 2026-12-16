@@ -344,11 +344,45 @@ def load_inputs(theme_strength_settings):
     return stocks, etf_df, benchmark_returns
 
 
-def build_synthetic_theme_strength(stocks, theme_strength_settings):
+def _capped_cap_weighted_avg(values: pd.Series, caps: pd.Series, max_weight: float = 0.25) -> float | None:
+    """
+    Market-cap-weighted average with single-issuer weight cap (mimics regulated ETF 25% cap).
+    Falls back to equal-weight median if market caps are unavailable or zero.
+    """
+    df_tmp = pd.DataFrame({"v": values, "c": caps}).dropna(subset=["v"])
+    if df_tmp.empty:
+        return None
+    valid_c = df_tmp["c"].where(df_tmp["c"] > 0)
+    if valid_c.notna().any() and valid_c.fillna(0).sum() > 0:
+        w = valid_c.fillna(0.0).copy()
+        w = w / w.sum()
+        # Iteratively enforce single-stock weight cap (e.g. 25%) when enough constituents exist
+        if len(w) > int(1.0 / max_weight):
+            for _ in range(5):
+                over = w > max_weight
+                if not over.any():
+                    break
+                excess = (w[over] - max_weight).sum()
+                w[over] = max_weight
+                under = ~over
+                under_sum = w[under].sum()
+                if under_sum > 0:
+                    w[under] += excess * (w[under] / under_sum)
+                else:
+                    break
+            w = w / w.sum()
+        return float((df_tmp["v"] * w).sum())
+    return float(df_tmp["v"].median())
+
+
+def build_synthetic_theme_strength(stocks, theme_strength_settings, group_col="ETF_Theme"):
     """
     Replicates theme_strength and benchmark_returns directly from stocks.csv
-    when ETF.csv is not provided. Uses universe median returns as benchmark
-    and per-theme median constituent returns + median 52W Range.
+    when ETF.csv is not provided.
+    - Groups by macro ETF_Theme by default (~35 macro themes, matching ETF.csv granularity)
+    - Filters out microcap/penny-stock noise ($500M+ Market Cap, >= $5 price; falls back per-theme if <3 qualify)
+    - Uses top-500 cap-weighted returns as SPY benchmark proxy
+    - Uses capped market-cap-weighted constituent returns & 52W Range per theme
     """
     period_weights = theme_strength_settings["period_weights"]
     period_alias_map = theme_strength_settings["period_labels"]
@@ -360,7 +394,7 @@ def build_synthetic_theme_strength(stocks, theme_strength_settings):
         "Performance 1M (%)": "% Price Change (4 Weeks)",
         "Performance 3M (%)": "% Price Change (12 Weeks)",
         "Performance 6M (%)": "% Price Change (24 Weeks)",
-        "Performance 1Y (%)": "Relative Price Change (YTD)",
+        "Performance 1Y (%)": "% Price Change (YTD)" if "% Price Change (YTD)" in stocks.columns else "Relative Price Change (YTD)",
     }
 
     def _clean_num(series):
@@ -369,16 +403,27 @@ def build_synthetic_theme_strength(stocks, theme_strength_settings):
         return pd.to_numeric(s, errors="coerce")
 
     work = stocks.copy()
-    benchmark_returns = {}
+    work["_syn_mcap"] = _clean_num(work["Market Cap (mil)"]) if "Market Cap (mil)" in work.columns else pd.Series(pd.NA, index=work.index)
+    work["_syn_px"] = _clean_num(work["Last Close"]) if "Last Close" in work.columns else pd.Series(pd.NA, index=work.index)
+
     for period in period_weights:
         scol = stock_period_col_map.get(period)
         if scol and scol in work.columns:
             work[f"_syn_{period}"] = _clean_num(work[scol])
-            non_null = work[f"_syn_{period}"].dropna()
-            benchmark_returns[period] = float(non_null.median()) if not non_null.empty else 0.0
         else:
             work[f"_syn_{period}"] = pd.NA
-            benchmark_returns[period] = 0.0
+
+    # SPY proxy: cap-weighted return of top 500 liquid stocks by Market Cap (falls back to all stocks if no mcap)
+    inst_pool = work[(work["_syn_mcap"].fillna(0) >= 500.0) & (work["_syn_px"].fillna(0) >= 5.0)]
+    if len(inst_pool) >= 50:
+        spy_proxy = inst_pool.nlargest(500, "_syn_mcap")
+    else:
+        spy_proxy = work
+
+    benchmark_returns = {}
+    for period in period_weights:
+        val = _capped_cap_weighted_avg(spy_proxy[f"_syn_{period}"], spy_proxy["_syn_mcap"], max_weight=0.10)
+        benchmark_returns[period] = float(val) if val is not None else 0.0
 
     range_col = "Price as a % of 52 Wk H-L Range"
     if range_col in work.columns:
@@ -386,37 +431,41 @@ def build_synthetic_theme_strength(stocks, theme_strength_settings):
     else:
         work["_syn_52w"] = 50.0
 
+    theme_col = group_col if group_col in work.columns else "Mapped_Theme"
     valid_mask = (
-        work["Mapped_Theme"].notna()
-        & (work["Mapped_Theme"].astype(str).str.strip() != "")
-        & (work["Mapped_Theme"].astype(str).str.strip().str.lower() != "unknown")
+        work[theme_col].notna()
+        & (work[theme_col].astype(str).str.strip() != "")
+        & (work[theme_col].astype(str).str.strip().str.lower() != "unknown")
     )
     valid = work[valid_mask]
 
     rows = []
-    for theme, grp in valid.groupby("Mapped_Theme"):
+    for theme, grp in valid.groupby(theme_col):
+        # Prefer institutional constituents ($500M+ mcap, >= $5) to match institutional ETF holdings
+        grp_inst = grp[(grp["_syn_mcap"].fillna(0) >= 500.0) & (grp["_syn_px"].fillna(0) >= 5.0)]
+        use_grp = grp_inst if len(grp_inst) >= 3 else grp
+
         wsum, wtot = 0.0, 0.0
         abs_wsum = 0.0
         rel_vals = {}
         for period, weight in period_weights.items():
             alias = period_alias_map.get(period, period)
-            non_null = grp[f"_syn_{period}"].dropna()
             bench = benchmark_returns.get(period, 0.0)
-            if non_null.empty:
+            wt_ret = _capped_cap_weighted_avg(use_grp[f"_syn_{period}"], use_grp["_syn_mcap"], max_weight=0.25)
+            if wt_ret is None:
                 rel_vals[alias] = 0.0
             else:
-                med_ret = float(non_null.median())
-                rel = med_ret - bench
+                rel = wt_ret - bench
                 rel_vals[alias] = rel
                 if weight:
                     wsum += rel * weight
-                    abs_wsum += med_ret * weight
+                    abs_wsum += wt_ret * weight
                     wtot += weight
 
         score = (wsum / wtot) if wtot > 0 else 0.0
         abs_score = (abs_wsum / wtot) if wtot > 0 else 0.0
-        non_null_rng = grp["_syn_52w"].dropna()
-        avg_rng = float(non_null_rng.median()) if not non_null_rng.empty else 50.0
+        wt_rng = _capped_cap_weighted_avg(use_grp["_syn_52w"], use_grp["_syn_mcap"], max_weight=0.25)
+        avg_rng = float(wt_rng) if wt_rng is not None else 50.0
 
         rec = {
             "Theme": str(theme).strip(),
@@ -689,7 +738,7 @@ def score_stocks(stocks):
 
 
 
-def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_strength_settings=None):
+def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_strength_settings=None, theme_strength=None):
     # Sector Gate: derive Sector (SPDR) and Sector_Status (LEADING, LAGGING, NEUTRAL)
     from config.config import ZACKS_TO_SPDR, BOTTOM_UP_THEME_CONFIG
     from scoring.sector_intelligence import (
@@ -723,9 +772,10 @@ def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_stre
     # that independently clears the strict Fibonacci Golden Ratio gate overrides a conflicting broad SPDR sector.
     stocks["Sub_ETF_Long_Override"] = False
     stocks["Sub_ETF_Short_Override"] = False
+    _has_real_etf = etf_master is not None and not etf_master.empty
+    _has_syn_theme = theme_strength is not None and not theme_strength.empty
     if (
-        etf_master is not None
-        and not etf_master.empty
+        (_has_real_etf or _has_syn_theme)
         and benchmark_returns is not None
         and theme_strength_settings is not None
         and "Mapped_Theme" in stocks.columns
@@ -737,9 +787,23 @@ def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_stre
 
             fib_lead_floor = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LEADING_FLOOR", 61.8))
             fib_lag_ceil = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LAGGING_CEILING", 38.2))
-            etf_scores, etf_aum, etf_ranges, etf_abs = _etf_relative_scores(
-                etf_master, benchmark_returns, theme_strength_settings["period_weights"]
+            etf_scores, etf_aum, etf_ranges, etf_abs = (
+                _etf_relative_scores(etf_master, benchmark_returns, theme_strength_settings["period_weights"])
+                if _has_real_etf else ({}, {}, {}, {})
             )
+            syn_theme_lookup = {}
+            if not _has_real_etf and _has_syn_theme:
+                for _, ts_row in theme_strength.iterrows():
+                    th_k = str(ts_row.get("Theme", "")).strip()
+                    r_v = pd.to_numeric(ts_row.get("ETF_RS_Raw"), errors="coerce")
+                    a_v = pd.to_numeric(ts_row.get("Theme_Abs_Score"), errors="coerce")
+                    rng_v = pd.to_numeric(ts_row.get("52W_Range"), errors="coerce")
+                    if th_k and pd.notna(r_v) and pd.notna(rng_v):
+                        syn_theme_lookup[th_k] = (
+                            float(r_v),
+                            float(a_v) if pd.notna(a_v) else float(r_v),
+                            float(rng_v),
+                        )
 
             theme_override_long = {}
             theme_override_short = {}
@@ -751,17 +815,22 @@ def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_stre
                 # Must be a dedicated sub-ETF distinct from the broad SPDR sector itself
                 if not all_tokens or spdr in all_tokens:
                     continue
-                valid_tokens = [t for t in all_tokens if t in etf_scores]
-                if not valid_tokens:
-                    continue
-                tot_aum = sum(etf_aum.get(t, 0.0) for t in valid_tokens)
-                if tot_aum > 0:
-                    sub_rs = sum(etf_scores[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
-                    sub_abs = sum(etf_abs[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
+                if _has_real_etf:
+                    valid_tokens = [t for t in all_tokens if t in etf_scores]
+                    if not valid_tokens:
+                        continue
+                    tot_aum = sum(etf_aum.get(t, 0.0) for t in valid_tokens)
+                    if tot_aum > 0:
+                        sub_rs = sum(etf_scores[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
+                        sub_abs = sum(etf_abs[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
+                    else:
+                        sub_rs = sum(etf_scores[t] for t in valid_tokens) / len(valid_tokens)
+                        sub_abs = sum(etf_abs[t] for t in valid_tokens) / len(valid_tokens)
+                    sub_rng = etf_ranges.get(valid_tokens[0], 50.0)
                 else:
-                    sub_rs = sum(etf_scores[t] for t in valid_tokens) / len(valid_tokens)
-                    sub_abs = sum(etf_abs[t] for t in valid_tokens) / len(valid_tokens)
-                sub_rng = etf_ranges.get(valid_tokens[0], 50.0)
+                    if m_th not in syn_theme_lookup:
+                        continue
+                    sub_rs, sub_abs, sub_rng = syn_theme_lookup[m_th]
 
                 if sub_rs > 0 and sub_abs > 0 and sub_rng >= fib_lead_floor:
                     theme_override_long[(m_th, spdr)] = True
@@ -940,6 +1009,7 @@ def run_tabela_pipeline():
             benchmark_returns,
             theme_strength_settings,
         )
+        syn_micro_theme_strength = None
         stocks = map_stock_themes(stocks)
     else:
         print("[INFO] ETF.csv not provided — running in Synthetic Stocks-Only mode (using stocks.csv).")
@@ -948,6 +1018,12 @@ def run_tabela_pipeline():
         theme_strength, benchmark_returns = build_synthetic_theme_strength(
             stocks,
             theme_strength_settings,
+            group_col="ETF_Theme",
+        )
+        syn_micro_theme_strength, _ = build_synthetic_theme_strength(
+            stocks,
+            theme_strength_settings,
+            group_col="Mapped_Theme",
         )
 
     theme_class_map, theme_score_map, theme_rank_map, theme_raw_score_map, avg_leading_score = build_theme_classification(theme_strength)
@@ -999,6 +1075,7 @@ def run_tabela_pipeline():
         theme_class_map,
         avg_leading_score,
         top_down_themes=set(theme_strength["Theme"]) if not theme_strength.empty else set(),
+        theme_strength=syn_micro_theme_strength if syn_micro_theme_strength is not None else theme_strength,
     )
 
     stocks, long_candidates, distribution_watchlist, theme_breadth, recovered = build_candidates(
@@ -1006,6 +1083,7 @@ def run_tabela_pipeline():
         etf_master=etf_master,
         benchmark_returns=benchmark_returns,
         theme_strength_settings=theme_strength_settings,
+        theme_strength=syn_micro_theme_strength if syn_micro_theme_strength is not None else theme_strength,
     )
 
     today = context.market_date
@@ -1027,6 +1105,7 @@ def run_tabela_pipeline():
         theme_performance,
         recovered,
         theme_source_map=theme_source_map,
+        syn_micro_theme_strength=syn_micro_theme_strength,
     )
 
     leading_themes = theme_strength[

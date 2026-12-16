@@ -258,6 +258,31 @@ class SectorIntelligence:
 
         from config.config import ZACKS_TO_SPDR
 
+        def _cap_weighted_avg(values: pd.Series, caps: pd.Series, max_weight: float = 0.25) -> float:
+            tmp = pd.DataFrame({"v": values, "c": caps}).dropna(subset=["v"])
+            if tmp.empty:
+                return 0.0
+            valid_c = tmp["c"].where(tmp["c"] > 0)
+            if valid_c.notna().any() and valid_c.fillna(0).sum() > 0:
+                w = valid_c.fillna(0.0).copy()
+                w = w / w.sum()
+                if len(w) > int(1.0 / max_weight):
+                    for _ in range(5):
+                        over = w > max_weight
+                        if not over.any():
+                            break
+                        excess = (w[over] - max_weight).sum()
+                        w[over] = max_weight
+                        under = ~over
+                        under_sum = w[under].sum()
+                        if under_sum > 0:
+                            w[under] += excess * (w[under] / under_sum)
+                        else:
+                            break
+                    w = w / w.sum()
+                return float((tmp["v"] * w).sum())
+            return float(tmp["v"].median())
+
         def _compute_sector_table(df_in: pd.DataFrame):
             work = df_in.copy()
             work["_SPDR"] = work["Sector"].map(ZACKS_TO_SPDR)
@@ -268,14 +293,19 @@ class SectorIntelligence:
             col_1w = "% Price Change (1 Week)"
             col_1m = "% Price Change (4 Weeks)"
             col_3m = "% Price Change (12 Weeks)"
-            col_ytd = "Relative Price Change (YTD)"
+            col_ytd = "% Price Change (YTD)" if "% Price Change (YTD)" in work.columns else "Relative Price Change (YTD)"
 
             work["_1w"] = cls._clean_numeric_series(work[col_1w]) if col_1w in work.columns else 0.0
             work["_1m"] = cls._clean_numeric_series(work[col_1m]) if col_1m in work.columns else 0.0
             work["_3m"] = cls._clean_numeric_series(work[col_3m]) if col_3m in work.columns else 0.0
             work["_ytd"] = cls._clean_numeric_series(work[col_ytd]) if col_ytd in work.columns else 0.0
+            work["_mcap"] = cls._clean_numeric_series(work["Market Cap (mil)"]) if "Market Cap (mil)" in work.columns else pd.Series(pd.NA, index=work.index)
+            work["_px"] = cls._clean_numeric_series(work["Last Close"]) if "Last Close" in work.columns else pd.Series(pd.NA, index=work.index)
 
-            univ_1m = float(work["_1m"].median()) if work["_1m"].notna().any() else 0.0
+            # SPY proxy: top 500 institutional stocks by Market Cap
+            inst_all = work[(work["_mcap"].fillna(0) >= 500.0) & (work["_px"].fillna(0) >= 5.0)]
+            spy_proxy = inst_all.nlargest(500, "_mcap") if len(inst_all) >= 50 else work
+            univ_1m = _cap_weighted_avg(spy_proxy["_1m"], spy_proxy["_mcap"], max_weight=0.10)
 
             w_1w = SECTOR_COMPOSITE_WEIGHTS.get("Performance 1W (%)", 0.25)
             w_1m = SECTOR_COMPOSITE_WEIGHTS.get("Performance 1M (%)", 0.25)
@@ -286,10 +316,12 @@ class SectorIntelligence:
             for spdr, grp in work.groupby("_SPDR"):
                 if spdr not in SPDR_MAP:
                     continue
-                p1w = float(grp["_1w"].median()) if grp["_1w"].notna().any() else 0.0
-                p1m = float(grp["_1m"].median()) if grp["_1m"].notna().any() else 0.0
-                p3m = float(grp["_3m"].median()) if grp["_3m"].notna().any() else 0.0
-                pytd = float(grp["_ytd"].median()) if grp["_ytd"].notna().any() else 0.0
+                grp_inst = grp[(grp["_mcap"].fillna(0) >= 500.0) & (grp["_px"].fillna(0) >= 5.0)]
+                use_grp = grp_inst if len(grp_inst) >= 3 else grp
+                p1w = _cap_weighted_avg(use_grp["_1w"], use_grp["_mcap"], max_weight=0.25)
+                p1m = _cap_weighted_avg(use_grp["_1m"], use_grp["_mcap"], max_weight=0.25)
+                p3m = _cap_weighted_avg(use_grp["_3m"], use_grp["_mcap"], max_weight=0.25)
+                pytd = _cap_weighted_avg(use_grp["_ytd"], use_grp["_mcap"], max_weight=0.25)
                 score = (p1w * w_1w) + (p1m * w_1m) + (p3m * w_3m) + (pytd * w_ytd)
                 rows.append({
                     "Ticker": spdr,
