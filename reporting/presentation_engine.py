@@ -975,7 +975,6 @@ def print_daily_scan(
 
     print("========================================")
     print("THEME BREADTH ANALYSIS")
-    print("Legend: [No Prefix]=Long / #=Short")
     print("========================================")
 
     # --- INJECT RE-ENTRY STOCKS INTO BREADTH (replacing legacy Mild) ---
@@ -1152,12 +1151,12 @@ def print_daily_scan(
         ascending=[True, True, True, False, False]
     ).drop(columns=["_side_group", "_source_prio", "_macro_rank", "_score_num", "_tot_stocks"])
 
-    print(f"{'Macro Theme':<16} {'Micro Theme':<24} {'Rank / Tier':<18} {'ETFs':<18} {'Stocks'}")
-    print("-" * 115)
-    
     tot_macro = len(theme_strength) if not theme_strength.empty else 42
     leading_cut = math.ceil(tot_macro * 0.20)
     lagging_cut = tot_macro - math.ceil(tot_macro * 0.20) + 1
+
+    leading_lines = []
+    lagging_lines = []
 
     for _, row in breadth_display_df.iterrows():
         mapped_theme = str(row['Mapped_Theme'])
@@ -1196,6 +1195,12 @@ def print_daily_scan(
         if "Neutral" in rank_tier:
             continue
 
+        is_leading = (
+            (micro_info is not None and str(micro_info[0]) == "Micro Leader")
+            or (micro_info is None and th_cls == "Leading")
+        )
+        target_lines = leading_lines if is_leading else lagging_lines
+
         macro = (parent_theme[:14] + "..") if len(parent_theme) > 16 else parent_theme.ljust(16)
         micro = (mapped_theme[:22] + "..") if len(mapped_theme) > 24 else mapped_theme.ljust(24)
         rt_col = (rank_tier[:16] + "..") if len(rank_tier) > 18 else rank_tier.ljust(18)
@@ -1206,9 +1211,11 @@ def print_daily_scan(
         prefix = f"{macro} {micro} {rt_col} {etfs_col} "
         prefix_len = len(prefix)
 
-        leaders_str = str(row['Leaders']).strip()
+        leaders_raw = str(row['Leaders']).strip()
+        clean_tokens = [t.strip().lstrip("#") for t in leaders_raw.split(",") if t.strip()]
+        leaders_str = ", ".join(clean_tokens)
         if not leaders_str:
-            print(prefix)
+            target_lines.append(prefix)
             continue
 
         wrapped = textwrap.wrap(
@@ -1220,10 +1227,32 @@ def print_daily_scan(
 
         for i, line in enumerate(wrapped):
             if i == 0:
-                print(f"{prefix}{line}")
+                target_lines.append(f"{prefix}{line}")
             else:
-                print(" " * prefix_len + line)
-                
+                target_lines.append(" " * prefix_len + line)
+
+    col_hdr = f"{'Macro Theme':<16} {'Micro Theme':<24} {'Rank / Tier':<18} {'ETFs':<18} {'Stocks'}"
+    col_rule = "-" * 115
+
+    print("LEADING / BULLISH THEMES")
+    print(col_hdr)
+    print(col_rule)
+    if leading_lines:
+        for line in leading_lines:
+            print(line)
+    else:
+        print("No active leading themes.")
+
+    print()
+    print("LAGGING / BEARISH THEMES")
+    print(col_hdr)
+    print(col_rule)
+    if lagging_lines:
+        for line in lagging_lines:
+            print(line)
+    else:
+        print("No active lagging themes.")
+
     print()
 
     print("\n\n")

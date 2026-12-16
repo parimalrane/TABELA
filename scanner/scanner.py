@@ -462,7 +462,17 @@ def evaluate_stock(
 ) -> list[dict]:
     results = []
     try:
-        if df_daily is None or df_daily.empty or len(df_daily) < 22:
+        if df_daily is None or df_daily.empty:
+            return results
+
+        if latest_market_date:
+            last_dt = df_daily.index[-1].strftime("%Y%m%d")
+            if last_dt > latest_market_date:
+                df_daily = df_daily[df_daily.index <= pd.Timestamp(latest_market_date)]
+                if df_daily.empty:
+                    return results
+
+        if len(df_daily) < 22:
             return results
 
         market_date = df_daily.index[-1].strftime("%Y%m%d")
@@ -658,12 +668,10 @@ def run_scan():
     # Determine latest market trading session date via SPY (1 lightweight call)
     latest_market_date = None
     try:
-        spy = yf.download("SPY", period="5d", progress=False)
+        spy_raw = yf.download("SPY", period="5d", progress=False)
+        spy = _extract_ticker_df(spy_raw, "SPY", single_ticker=True)
         if not spy.empty:
-            remote_last = spy.index[-1]
-            if remote_last.tzinfo is not None:
-                remote_last = remote_last.tz_localize(None)
-            latest_market_date = remote_last.strftime("%Y%m%d")
+            latest_market_date = spy.index[-1].strftime("%Y%m%d")
         else:
             print("Yahoo Finance rate limit detected on SPY check. Running offline from local cache...")
     except Exception as e:
@@ -671,14 +679,26 @@ def run_scan():
 
     cache = sync_market_cache(tickers, ts_eligible, latest_market_date)
 
+    # If SPY check failed (offline / rate-limited), infer the modal latest date from TS-eligible cache
+    if not latest_market_date:
+        from collections import Counter
+        date_counts = Counter(
+            cache[t].index[-1].strftime("%Y%m%d")
+            for t in ts_eligible
+            if t in cache and not cache[t].empty
+        )
+        if date_counts:
+            latest_market_date = date_counts.most_common(1)[0][0]
+            print(f"Offline fallback: evaluating cached session {latest_market_date}.")
+
     if latest_market_date:
         fresh_total = sum(
             1 for t in tickers
-            if t in cache and not cache[t].empty and cache[t].index[-1].strftime("%Y%m%d") == latest_market_date
+            if t in cache and not cache[t].empty and cache[t].index[-1].strftime("%Y%m%d") >= latest_market_date
         )
         fresh_ts = sum(
             1 for t in ts_eligible
-            if t in cache and not cache[t].empty and cache[t].index[-1].strftime("%Y%m%d") == latest_market_date
+            if t in cache and not cache[t].empty and cache[t].index[-1].strftime("%Y%m%d") >= latest_market_date
         )
         print(f"Coverage for {latest_market_date}: TS {fresh_ts}/{len(ts_eligible)} | Total {fresh_total}/{len(tickers)}")
 
