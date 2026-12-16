@@ -1,0 +1,74 @@
+Act as an institutional options flow analyst. Analyze the daily options scan below using my exact signal definitions (do not reinterpret them):
+- TMG = Short Covering (STRONG signal): OI down + Price up -> Call = Bullish, Put = Bearish
+- TMJ = Short Build-Up (MILD signal / support or resistance wall): OI up + Price down -> Put = Bullish, Call = Bearish
+- J+G = Combo (STRONGEST signal): Both TMG and TMJ triggered in the same direction
+- CONF = TRUE if underlying stock price confirmed the directional flow
+- (+X, ΣY) = +X additional strikes triggered, with total aggregated OI change of Y
+
+Give me a concise, bulleted daily brief:
+1. Overall Market Sentiment (Bullish vs Bearish flow & standout themes)
+2. Top 3-5 Highest-Conviction Bullish & Bearish Setups (prioritize J+G, TMG, high notional, CONF=TRUE, near-term DTE)
+3. Notable Sideways / Pinned Stocks (if any)
+4. Key Risks or Trap Setups to Avoid (e.g., CONF=FALS or far-dated OTM LEAPS)
+
+=== 2026-12-15 SCAN ===
+Watchlist: 273 | Signals: 9TMG / 25TMJ / 4J+G
+Bias: 8 bullish-only | 12 bearish-only | 5 mixed
+
+--- BULLISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+ANT     | J+G | Combo |        MIX |    Multi | Multi      |   3 | TRUE | $2,868,800 |            |         
+ANT     | TMG | Call  |   ITM 7.1% |   120.00 | 2026-12-18 |   3 | TRUE | $2,868,800 |     -2,608 |    +3.70  (+2, Σ-5,436)
+ANT     | TMJ | Put   |   OTM 3.3% |   125.00 | 2026-12-18 |   3 | TRUE | $7,627,520 |     23,836 |    -3.30  (+8, Σ41,046)
+IREN    | TMG | Call  |  OTM 68.9% |    20.00 | 2027-03-19 |  94 | TRUE |   $409,326 |     -4,013 |    +0.01  (+1, Σ-5,333)
+NUAI    | TMG | Call  |  ITM 15.6% |     4.00 | 2026-12-18 |   3 | TRUE |   $163,712 |     -1,871 |    +0.28
+WULF    | TMG | Call  |  OTM 30.3% |    12.00 | 2027-03-19 |  94 | TRUE |   $483,880 |     -4,419 |    +0.10
+BAC     | TMJ | Put   |   OTM 1.6% |    43.50 | 2026-12-18 |   3 | NEUT |    $38,378 |      1,238 |    -0.03
+CRWV    | TMJ | Put   |   OTM 3.0% |    40.00 | 2026-12-18 |   3 | TRUE |   $348,561 |      2,429 |    -1.15
+META    | TMJ | Put   |   OTM 1.9% |   645.00 | 2026-12-16 |   1 | FALS |   $344,560 |      1,180 |    -1.61
+RIOT    | TMJ | Put   |   OTM 1.7% |    16.00 | 2026-12-18 |   3 | TRUE | $1,268,289 |     25,622 |    -0.19
+
+--- BEARISH DIRECTION ---
+STOCK   | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+NVDA    | J+G | Combo |        MIX |    Multi | Multi      |  31 | TRUE | $17,700,187 |            |         
+NVDA    | TMG | Put   |  ITM 80.3% |   215.00 | 2027-01-15 |  31 | TRUE | $17,700,187 |     -1,851 |    +4.47  (+3, Σ-6,091)
+NVDA    | TMJ | Call  |   ATM 0.7% |   120.00 | 2027-01-15 |  31 | TRUE | $2,236,960 |      2,624 |    -2.72  (+4, Σ11,062)
+AGNC    | TMG | Put   |   ITM 1.9% |     8.00 | 2028-01-21 | 402 | TRUE |   $354,008 |     -2,329 |    +0.12
+BMY     | TMG | Put   |  ITM 12.1% |    60.00 | 2026-12-18 |   3 | TRUE | $4,305,300 |     -6,780 |    +1.20
+BA      | TMJ | Call  |   OTM 4.9% |   157.50 | 2026-12-18 |   3 | TRUE |    $37,147 |      1,143 |    -0.33
+CMG     | TMJ | Call  |   OTM 1.1% |    37.50 | 2026-12-18 |   3 | TRUE |   $125,600 |      2,512 |    -0.47
+GOOGL   | TMJ | Call  |   OTM 4.7% |   275.00 | 2026-12-16 |   1 | TRUE |    $15,548 |      1,352 |    -0.94
+MARA    | TMJ | Call  |   OTM 4.4% |     4.50 | 2026-12-18 |   3 | TRUE |    $78,084 |      5,784 |    -0.07
+MSFT    | TMJ | Call  |   OTM 3.0% |   435.00 | 2026-12-18 |   3 | TRUE |   $813,250 |      3,253 |    -2.78  (+1, Σ4,425)
+NFLX    | TMJ | Call  |   OTM 2.4% |    60.00 | 2026-12-31 |  16 | TRUE |   $413,159 |      3,443 |    -0.50  (+3, Σ8,748)
+NOW     | TMJ | Call  |   ITM 2.9% |    75.00 | 2027-01-15 |  31 | TRUE |   $738,360 |      1,172 |    -0.65
+SOFI    | TMJ | Call  |   OTM 3.8% |    12.50 | 2026-12-18 |   3 | TRUE |    $16,887 |      1,351 |    -0.21
+WMT     | TMJ | Call  |   OTM 2.2% |   123.00 | 2026-12-18 |   3 | TRUE |    $66,120 |      1,520 |    -0.94
+
+--- SIDEWAYS ---
+STOCK   | DIR     | SIG | TYPE  |      MONEY |   STRIKE | EXP        | DTE | CONF |   NOTIONAL |     OI CHG |  PRICE Δ
+SPCX    | BULLISH | J+G | Combo |        MIX |    Multi | Multi      |   3 | TRUE | $1,384,087 |            |         
+SPCX    | BULLISH | TMG | Call  |   ITM 6.2% |   140.00 | 2026-12-18 |   3 | TRUE | $1,384,087 |     -1,367 |    +1.55  (+1, Σ-3,211)
+SPCX    | bearish | TMJ | Call  |   OTM 3.9% |   155.00 | 2026-12-16 |   1 | FALS |    $76,380 |      4,020 |    -0.06
+SPCX    | BULLISH | TMJ | Put   |   OTM 4.9% |   142.00 | 2026-12-18 |   3 | TRUE | $1,017,217 |     10,433 |    -0.86  (+2, Σ17,182)
+        |         |     |       |          |            |     |       |      |            | net_signal: | +16,373
+AAPL    | bearish | J+G | Combo |        MIX |    Multi | Multi      |   3 | TRUE | $1,812,880 |            |         
+AAPL    | bearish | TMG | Put   |   ITM 3.8% |   340.00 | 2026-12-18 |   3 | TRUE | $1,812,880 |     -1,462 |    +3.60
+AAPL    | bearish | TMJ | Call  |   OTM 4.5% |   342.50 | 2026-12-18 |   3 | TRUE |    $40,550 |      1,622 |    -0.77
+AAPL    | BULLISH | TMJ | Put   |   OTM 2.3% |   320.00 | 2026-12-16 |   1 | FALS |   $233,567 |      6,488 |    -0.02
+        |         |     |       |          |            |     |       |      |            | net_signal: | +3,404
+TSLA    | bearish | TMJ | Call  |   OTM 1.0% |   370.00 | 2026-12-16 |   1 | FALS |   $377,076 |      1,407 |    -0.67  (+3, Σ9,199)
+TSLA    | BULLISH | TMJ | Put   |   ATM 0.4% |   367.50 | 2026-12-18 |   3 | TRUE | $3,317,325 |      4,021 |    -3.28  (+5, Σ11,064)
+        |         |     |       |          |            |     |       |      |            | net_signal: | +1,865
+HIMS    | bearish | TMJ | Call  |   ATM 0.3% |    12.00 | 2026-12-18 |   3 | NEUT |    $64,858 |      1,491 |    -0.05  (+1, Σ4,114)
+HIMS    | BULLISH | TMJ | Put   |   OTM 4.5% |    11.50 | 2026-12-18 |   3 | NEUT |    $92,967 |      4,893 |    -0.05
+        |         |     |       |          |            |     |       |      |            | net_signal: | +779
+AMZN    | bearish | TMJ | Call  |   OTM 1.6% |   255.00 | 2026-12-16 |   1 | TRUE |   $123,648 |      1,472 |    -1.85  (+2, Σ4,732)
+AMZN    | BULLISH | TMJ | Put   |   OTM 1.3% |   247.50 | 2026-12-16 |   1 | FALS |   $142,762 |      1,269 |    -0.25  (+1, Σ2,382)
+        |         |     |       |          |            |     |       |      |            | net_signal: | -2,350
+
+--- TRADINGVIEW WATCHLIST ---
+###BU_Options,ANT,IREN,NUAI,WULF,BAC,CRWV,META,RIOT,
+###BE_Options,NVDA,AGNC,BMY,BA,CMG,GOOGL,MARA,MSFT,NFLX,NOW,SOFI,WMT,
+###SIDEWAYS_Options,SPCX,AAPL,TSLA,HIMS,AMZN,
+

@@ -151,12 +151,13 @@ def build_theme_classification(theme_strength):
         theme_raw_score_map[theme] = round(row["ETF_RS_Raw"], 2)
 
         rng_52w = float(row.get("52W_Range", 50.0))
+        abs_mom = float(row.get("Theme_Abs_Score", 0.0)) if "Theme_Abs_Score" in row.index and pd.notna(row.get("Theme_Abs_Score")) else None
 
         if total_themes == 1:
             theme_class = "Leading"
-        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= fib_lead_floor:
+        elif rank_position <= leading_count and row["ETF_RS_Raw"] > 0 and rng_52w >= fib_lead_floor and (abs_mom is None or abs_mom > 0):
             theme_class = "Leading"
-        elif rank_position >= lagging_start and rng_52w <= fib_lag_ceil:
+        elif rank_position >= lagging_start and row["ETF_RS_Raw"] < 0 and rng_52w <= fib_lag_ceil and (abs_mom is None or abs_mom < 0):
             theme_class = "Lagging"
         else:
             theme_class = "Neutral"
@@ -292,7 +293,7 @@ def extract_benchmark_returns(raw_etf_df, theme_strength_settings):
 
 
 def load_inputs(theme_strength_settings):
-    stocks = pd.read_csv(STOCK_FILE)
+    stocks = pd.read_csv(context.stocks_file)
     stocks = stocks[
         stocks["Zacks Rank"].astype(str).str.startswith(("1", "2", "3", "4", "5"))
     ].copy()
@@ -307,7 +308,10 @@ def load_inputs(theme_strength_settings):
         computed_range = ((px - lo) / (hi - lo) * 100).clip(0, 100)
         stocks[range_col] = pd.to_numeric(stocks[range_col], errors='coerce').fillna(computed_range.where(valid_hl))
 
-    raw_etf_df = pd.read_csv(ETF_FILE)
+    if context.etf_file is None or not os.path.exists(context.etf_file):
+        return stocks, pd.DataFrame(), {}
+
+    raw_etf_df = pd.read_csv(context.etf_file)
     benchmark_returns = extract_benchmark_returns(raw_etf_df, theme_strength_settings)
 
     etf_df = raw_etf_df.copy()
@@ -340,6 +344,143 @@ def load_inputs(theme_strength_settings):
     return stocks, etf_df, benchmark_returns
 
 
+def build_synthetic_theme_strength(stocks, theme_strength_settings):
+    """
+    Replicates theme_strength and benchmark_returns directly from stocks.csv
+    when ETF.csv is not provided. Uses universe median returns as benchmark
+    and per-theme median constituent returns + median 52W Range.
+    """
+    period_weights = theme_strength_settings["period_weights"]
+    period_alias_map = theme_strength_settings["period_labels"]
+    enable_normalization = theme_strength_settings["enable_normalization"]
+
+    stock_period_col_map = {
+        "Performance 1D (%)": "% Price Change (1 Day)",
+        "Performance 1W (%)": "% Price Change (1 Week)",
+        "Performance 1M (%)": "% Price Change (4 Weeks)",
+        "Performance 3M (%)": "% Price Change (12 Weeks)",
+        "Performance 6M (%)": "% Price Change (24 Weeks)",
+        "Performance 1Y (%)": "Relative Price Change (YTD)",
+    }
+
+    def _clean_num(series):
+        s = series.astype(str).str.replace(r'[%$,]', '', regex=True).str.strip()
+        s = s.str.replace(r'^\((.*)\)$', r'-\1', regex=True)
+        return pd.to_numeric(s, errors="coerce")
+
+    work = stocks.copy()
+    benchmark_returns = {}
+    for period in period_weights:
+        scol = stock_period_col_map.get(period)
+        if scol and scol in work.columns:
+            work[f"_syn_{period}"] = _clean_num(work[scol])
+            non_null = work[f"_syn_{period}"].dropna()
+            benchmark_returns[period] = float(non_null.median()) if not non_null.empty else 0.0
+        else:
+            work[f"_syn_{period}"] = pd.NA
+            benchmark_returns[period] = 0.0
+
+    range_col = "Price as a % of 52 Wk H-L Range"
+    if range_col in work.columns:
+        work["_syn_52w"] = _clean_num(work[range_col])
+    else:
+        work["_syn_52w"] = 50.0
+
+    valid_mask = (
+        work["Mapped_Theme"].notna()
+        & (work["Mapped_Theme"].astype(str).str.strip() != "")
+        & (work["Mapped_Theme"].astype(str).str.strip().str.lower() != "unknown")
+    )
+    valid = work[valid_mask]
+
+    rows = []
+    for theme, grp in valid.groupby("Mapped_Theme"):
+        wsum, wtot = 0.0, 0.0
+        abs_wsum = 0.0
+        rel_vals = {}
+        for period, weight in period_weights.items():
+            alias = period_alias_map.get(period, period)
+            non_null = grp[f"_syn_{period}"].dropna()
+            bench = benchmark_returns.get(period, 0.0)
+            if non_null.empty:
+                rel_vals[alias] = 0.0
+            else:
+                med_ret = float(non_null.median())
+                rel = med_ret - bench
+                rel_vals[alias] = rel
+                if weight:
+                    wsum += rel * weight
+                    abs_wsum += med_ret * weight
+                    wtot += weight
+
+        score = (wsum / wtot) if wtot > 0 else 0.0
+        abs_score = (abs_wsum / wtot) if wtot > 0 else 0.0
+        non_null_rng = grp["_syn_52w"].dropna()
+        avg_rng = float(non_null_rng.median()) if not non_null_rng.empty else 50.0
+
+        rec = {
+            "Theme": str(theme).strip(),
+            "Theme_Relative_Score": score,
+            "Theme_Abs_Score": round(abs_score, 4),
+            "52W_Range": avg_rng,
+        }
+        for period, weight in period_weights.items():
+            alias = period_alias_map.get(period, period)
+            r = rel_vals.get(alias, 0.0)
+            rec[f"Rel_{alias}"] = r
+            rec[f"WgtContr_{alias}"] = (r * (weight / wtot)) if wtot > 0 else 0.0
+        rows.append(rec)
+
+    if not rows:
+        empty_cols = [
+            "Theme", "ETF_RS_Raw", "Theme_Strength_Normalized", "52W_Range",
+            "Rel_1D", "Rel_1W", "Rel_1M", "Rel_3M",
+            "WgtContr_1D", "WgtContr_1W", "WgtContr_1M", "WgtContr_3M", "Theme_Rank",
+        ]
+        return pd.DataFrame(columns=empty_cols), benchmark_returns
+
+    theme_strength = pd.DataFrame(rows)
+    min_score = theme_strength["Theme_Relative_Score"].min()
+    max_score = theme_strength["Theme_Relative_Score"].max()
+    theme_strength["ETF_RS_Raw"] = theme_strength["Theme_Relative_Score"].round(4)
+
+    if not enable_normalization:
+        theme_strength["Theme_Strength_Normalized"] = pd.NA
+    elif pd.isna(min_score) or pd.isna(max_score):
+        theme_strength["Theme_Strength_Normalized"] = 0.0
+    elif max_score == min_score:
+        theme_strength["Theme_Strength_Normalized"] = 100.0
+    else:
+        theme_strength["Theme_Strength_Normalized"] = (
+            (theme_strength["Theme_Relative_Score"] - min_score)
+            / (max_score - min_score)
+            * 100.0
+        ).round(2)
+
+    for col in ["Rel_1D", "Rel_1W", "Rel_1M", "Rel_3M", "WgtContr_1D", "WgtContr_1W", "WgtContr_1M", "WgtContr_3M"]:
+        if col not in theme_strength.columns:
+            theme_strength[col] = 0.0
+
+    theme_strength = theme_strength[[
+        "Theme",
+        "ETF_RS_Raw",
+        "Theme_Abs_Score",
+        "Theme_Strength_Normalized",
+        "52W_Range",
+        "Rel_1D",
+        "Rel_1W",
+        "Rel_1M",
+        "Rel_3M",
+        "WgtContr_1D",
+        "WgtContr_1W",
+        "WgtContr_1M",
+        "WgtContr_3M",
+    ]]
+    theme_strength = theme_strength.sort_values("ETF_RS_Raw", ascending=False).reset_index(drop=True)
+    theme_strength["Theme_Rank"] = range(1, len(theme_strength) + 1)
+    return theme_strength, benchmark_returns
+
+
 def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings):
     benchmark_ticker = theme_strength_settings["benchmark_ticker"]
     period_weights = theme_strength_settings["period_weights"]
@@ -356,6 +497,7 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
 
     def compute_relative_components(row):
         weighted_sum = 0.0
+        abs_weighted_sum = 0.0
         total_weight = 0.0
         result = {}
 
@@ -375,6 +517,7 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
             relative_return = etf_return - benchmark_return
             result[f"Rel_{period_alias}"] = relative_return
             weighted_sum += relative_return * weight
+            abs_weighted_sum += etf_return * weight
             total_weight += weight
 
         if total_weight == 0:
@@ -382,6 +525,7 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
                 period_alias = period_alias_map.get(period, period)
                 result[f"WgtContr_{period_alias}"] = 0.0
             result["Relative_ETF_Score"] = 0.0
+            result["Abs_ETF_Score"] = 0.0
             return pd.Series(result)
 
         for period, weight in period_weights.items():
@@ -393,13 +537,14 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
                 result[f"WgtContr_{period_alias}"] = relative_value * (weight / total_weight)
 
         result["Relative_ETF_Score"] = weighted_sum / total_weight
+        result["Abs_ETF_Score"] = abs_weighted_sum / total_weight
         return pd.Series(result)
 
     relative_components = etf_master.apply(compute_relative_components, axis=1)
     etf_master = pd.concat([etf_master, relative_components], axis=1)
 
     # Use the exact same period alias map logic that the calculator used above to guarantee column alignment
-    diagnostics_columns = ["Relative_ETF_Score"] + [
+    diagnostics_columns = ["Relative_ETF_Score", "Abs_ETF_Score"] + [
         f"Rel_{period_alias_map.get(k, k)}" for k in period_weights.keys()
     ] + [
         f"WgtContr_{period_alias_map.get(k, k)}" for k in period_weights.keys()
@@ -437,11 +582,12 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
 
         ret_dict = {
             "Theme_Relative_Score": aggregate_values.get("Relative_ETF_Score", 0.0),
+            "Theme_Abs_Score": aggregate_values.get("Abs_ETF_Score", 0.0),
             "Total_AUM_Mil": total_aum,
             "52W_Range": avg_rng,
         }
         for col in diagnostics_columns:
-            if col != "Relative_ETF_Score":
+            if col not in ("Relative_ETF_Score", "Abs_ETF_Score"):
                 ret_dict[col] = aggregate_values.get(col, 0.0)
                 
         return pd.Series(ret_dict)
@@ -472,10 +618,12 @@ def build_theme_strength(etf_master, benchmark_returns, theme_strength_settings)
     theme_strength["Theme_Strength_Normalized"] = theme_strength[
         "Theme_Strength_Normalized"
     ].round(2)
+    theme_strength["Theme_Abs_Score"] = theme_strength["Theme_Abs_Score"].round(4)
 
     theme_strength = theme_strength[[
         "Theme",
         "ETF_RS_Raw",
+        "Theme_Abs_Score",
         "Theme_Strength_Normalized",
         "52W_Range",
         "Rel_1D",
@@ -544,14 +692,23 @@ def score_stocks(stocks):
 def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_strength_settings=None):
     # Sector Gate: derive Sector (SPDR) and Sector_Status (LEADING, LAGGING, NEUTRAL)
     from config.config import ZACKS_TO_SPDR, BOTTOM_UP_THEME_CONFIG
-    from scoring.sector_intelligence import SectorIntelligence, get_historical_etf_path
+    from scoring.sector_intelligence import (
+        SectorIntelligence,
+        get_historical_etf_path,
+        get_historical_stocks_path,
+    )
     
     sector_status_map = {}
     try:
-        curr_etf = str(context.etf_file)
-        hist_etf = get_historical_etf_path(curr_etf, days_back=7)
-        si = SectorIntelligence(curr_etf, hist_etf)
-        report_data = si.generate_intelligence_report()
+        report_data = None
+        if context.etf_file is not None and os.path.exists(context.etf_file):
+            curr_etf = str(context.etf_file)
+            hist_etf = get_historical_etf_path(curr_etf, days_back=7)
+            si = SectorIntelligence(curr_etf, hist_etf)
+            report_data = si.generate_intelligence_report()
+        if not report_data or "sectors" not in report_data:
+            hist_stocks = get_historical_stocks_path(str(context.stocks_file), days_back=7)
+            report_data = SectorIntelligence.generate_synthetic_report(stocks, hist_stocks)
         if report_data and "sectors" in report_data:
             sector_status_map = {s["Ticker"]: s["Status"] for s in report_data["sectors"]}
     except Exception:
@@ -580,7 +737,7 @@ def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_stre
 
             fib_lead_floor = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LEADING_FLOOR", 61.8))
             fib_lag_ceil = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LAGGING_CEILING", 38.2))
-            etf_scores, etf_aum, etf_ranges = _etf_relative_scores(
+            etf_scores, etf_aum, etf_ranges, etf_abs = _etf_relative_scores(
                 etf_master, benchmark_returns, theme_strength_settings["period_weights"]
             )
 
@@ -600,13 +757,15 @@ def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_stre
                 tot_aum = sum(etf_aum.get(t, 0.0) for t in valid_tokens)
                 if tot_aum > 0:
                     sub_rs = sum(etf_scores[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
+                    sub_abs = sum(etf_abs[t] * etf_aum.get(t, 0.0) for t in valid_tokens) / tot_aum
                 else:
                     sub_rs = sum(etf_scores[t] for t in valid_tokens) / len(valid_tokens)
-                sub_rng = sum(etf_ranges.get(t, 50.0) for t in valid_tokens) / len(valid_tokens)
+                    sub_abs = sum(etf_abs[t] for t in valid_tokens) / len(valid_tokens)
+                sub_rng = etf_ranges.get(valid_tokens[0], 50.0)
 
-                if sub_rs > 0 and sub_rng >= fib_lead_floor:
+                if sub_rs > 0 and sub_abs > 0 and sub_rng >= fib_lead_floor:
                     theme_override_long[(m_th, spdr)] = True
-                elif sub_rs < 0 and sub_rng <= fib_lag_ceil:
+                elif sub_rs < 0 and sub_abs < 0 and sub_rng <= fib_lag_ceil:
                     theme_override_short[(m_th, spdr)] = True
 
             if theme_override_long:
@@ -769,21 +928,31 @@ def run_tabela_pipeline():
     theme_strength_settings = get_theme_strength_settings()
 
     stocks, etf_df, benchmark_returns = load_inputs(theme_strength_settings)
+    has_etf_data = not etf_df.empty
 
-    etf_df = calculate_etf_rs(etf_df)
-    etf_df = assign_theme_score(etf_df)
-    etf_master = etf_df.copy()
+    if has_etf_data:
+        etf_df = calculate_etf_rs(etf_df)
+        etf_df = assign_theme_score(etf_df)
+        etf_master = etf_df.copy()
 
-    theme_strength = build_theme_strength(
-        etf_master,
-        benchmark_returns,
-        theme_strength_settings,
-    )
+        theme_strength = build_theme_strength(
+            etf_master,
+            benchmark_returns,
+            theme_strength_settings,
+        )
+        stocks = map_stock_themes(stocks)
+    else:
+        print("[INFO] ETF.csv not provided — running in Synthetic Stocks-Only mode (using stocks.csv).")
+        etf_master = pd.DataFrame()
+        stocks = map_stock_themes(stocks)
+        theme_strength, benchmark_returns = build_synthetic_theme_strength(
+            stocks,
+            theme_strength_settings,
+        )
+
     theme_class_map, theme_score_map, theme_rank_map, theme_raw_score_map, avg_leading_score = build_theme_classification(theme_strength)
-    
-    stocks = map_stock_themes(stocks)
-
-
+    td_class_map = dict(theme_class_map)
+    theme_source_map = {}
 
     stocks = calculate_rs_raw(stocks)
     stocks = calculate_rs_rating(stocks)
@@ -794,15 +963,19 @@ def run_tabela_pipeline():
         bu_class_map, bu_score_map, bu_rank_map, bu_stats = calculate_bottom_up_theme_classification(
             stocks,
             top_down_theme_strength=theme_strength,
-            etf_master=etf_master
+            etf_master=etf_master,
+            td_class_map=td_class_map,
         )
         theme_class_map.update(bu_class_map)
         theme_score_map.update(bu_score_map)
         theme_rank_map.update(bu_rank_map)
+        if not bu_stats.empty and "Source" in bu_stats.columns:
+            theme_source_map = dict(zip(bu_stats["Mapped_Theme"], bu_stats["Source"]))
         bu_leading = [score for theme, score in bu_score_map.items() if bu_class_map.get(theme) == "Leading"]
         if bu_leading:
             avg_leading_score = sum(bu_leading) / len(bu_leading)
 
+    stocks["Theme_Source"] = stocks["Mapped_Theme"].astype(str).str.strip().map(theme_source_map).fillna("")
     stocks["Theme_Rank"] = stocks["Mapped_Theme"].map(theme_rank_map).fillna(stocks["ETF_Theme"].map(theme_rank_map))
     stocks = resolve_unclassified_leaders(stocks, theme_class_map)
 
@@ -853,6 +1026,7 @@ def run_tabela_pipeline():
         stocks,
         theme_performance,
         recovered,
+        theme_source_map=theme_source_map,
     )
 
     leading_themes = theme_strength[

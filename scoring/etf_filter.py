@@ -148,7 +148,7 @@ def filter_valid_etfs(etf_df):
 
 def filter_institutional_etfs(df):
     df = df[
-        df["Market Value (mil)"] >= 200
+        df["Market Value (mil)"] >= 500
     ].copy()
     
     return df

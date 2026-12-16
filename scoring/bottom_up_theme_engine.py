@@ -12,7 +12,7 @@ from config.config import BOTTOM_UP_THEME_CONFIG
 from themes.theme_translation_engine import THEME_TRANSLATION
 
 
-def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=None, config=None, etf_master=None):
+def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=None, config=None, etf_master=None, td_class_map=None):
     """
     Ranks themes using dual-engine composite scoring:
       - Top-Down ETF momentum (WEIGHT_TOP_DOWN_ETF, default 50%)
@@ -156,31 +156,70 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
     lagging_start_idx = total_themes - n_lagging
 
     rng_map = {}
+    abs_map = {}
     if top_down_theme_strength is not None and not top_down_theme_strength.empty:
         if "52W_Range" in top_down_theme_strength.columns:
             rng_map = dict(zip(
                 top_down_theme_strength["Theme"].astype(str).str.strip(),
                 pd.to_numeric(top_down_theme_strength["52W_Range"], errors="coerce").fillna(50.0)
             ))
+        if "Theme_Abs_Score" in top_down_theme_strength.columns:
+            abs_map = dict(zip(
+                top_down_theme_strength["Theme"].astype(str).str.strip(),
+                pd.to_numeric(top_down_theme_strength["Theme_Abs_Score"], errors="coerce")
+            ))
 
     from themes.theme_translation_engine import THEME_ETF_MAPPING
+    from config.config import THEME_STRENGTH_CONFIG
     import re
 
+    period_weights = THEME_STRENGTH_CONFIG.get("PERIOD_WEIGHTS", {})
     etf_range_lookup = {}
-    if etf_master is not None and not etf_master.empty and "Price as a % of 52 Wk H-L Range" in etf_master.columns:
+    etf_abs_lookup = {}
+    if etf_master is not None and not etf_master.empty:
         for _, erow in etf_master.iterrows():
             tkr = str(erow.get("Ticker", "")).strip().upper()
-            if tkr:
+            if not tkr:
+                continue
+            if "Price as a % of 52 Wk H-L Range" in etf_master.columns:
                 r_val = pd.to_numeric(
                     str(erow.get("Price as a % of 52 Wk H-L Range", "")).replace("%", "").replace("$", "").replace(",", "").strip(),
                     errors="coerce"
                 )
                 if pd.notna(r_val):
                     etf_range_lookup[tkr] = float(r_val)
+            wsum, wtot = 0.0, 0.0
+            for p, w in period_weights.items():
+                if not w or p not in etf_master.columns:
+                    continue
+                s_val = str(erow.get(p, "")).replace("%", "").replace("$", "").replace(",", "").strip()
+                if s_val.startswith("(") and s_val.endswith(")"):
+                    s_val = "-" + s_val[1:-1]
+                v = pd.to_numeric(s_val, errors="coerce")
+                if pd.notna(v):
+                    wsum += float(v) * float(w)
+                    wtot += float(w)
+            if wtot > 0:
+                etf_abs_lookup[tkr] = wsum / wtot
+
+    # Precompute median constituent stock 52W Range per theme (fallback when ETF.csv is absent)
+    stock_rng_map = {}
+    range_src_col = None
+    if "Price as a % of 52 Wk H-L Range" in valid_stocks.columns:
+        range_src_col = "Price as a % of 52 Wk H-L Range"
+    elif "52W Range" in valid_stocks.columns:
+        range_src_col = "52W Range"
+    if range_src_col is not None:
+        _rng_vals = pd.to_numeric(
+            valid_stocks[range_src_col].astype(str).str.replace(r"[%$,]", "", regex=True),
+            errors="coerce"
+        )
+        _tmp_rng = pd.DataFrame({"Mapped_Theme": valid_stocks["Mapped_Theme"].astype(str).str.strip(), "_rng": _rng_vals}).dropna(subset=["_rng"])
+        stock_rng_map = _tmp_rng.groupby("Mapped_Theme")["_rng"].median().dropna().to_dict()
 
     def _resolve_52w_range(theme_name):
         th_str = str(theme_name).strip()
-        # 1. Direct ETF lookup from THEME_ETF_MAPPING
+        # 1. Direct primary pure-play ETF lookup from THEME_ETF_MAPPING
         if etf_range_lookup:
             raw_etfs = THEME_ETF_MAPPING.get(th_str)
             if raw_etfs:
@@ -188,13 +227,13 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
                 tokens = [t.strip().upper() for t in cleaned.split(",") if t.strip()]
                 valid_ranges = [etf_range_lookup[t] for t in tokens if t in etf_range_lookup]
                 if valid_ranges:
-                    return sum(valid_ranges) / len(valid_ranges)
+                    return valid_ranges[0]
 
         # 2. Direct lookup in macro rng_map
         if th_str in rng_map:
             return rng_map[th_str]
 
-        # 3. Parent translation lookup in THEME_ETF_MAPPING or rng_map
+        # 3. Parent translation primary ETF lookup in THEME_ETF_MAPPING or rng_map
         parent_th = str(THEME_TRANSLATION.get(th_str, th_str)).strip()
         if etf_range_lookup:
             raw_parent_etfs = THEME_ETF_MAPPING.get(parent_th)
@@ -203,26 +242,93 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
                 tokens = [t.strip().upper() for t in cleaned.split(",") if t.strip()]
                 valid_ranges = [etf_range_lookup[t] for t in tokens if t in etf_range_lookup]
                 if valid_ranges:
-                    return sum(valid_ranges) / len(valid_ranges)
+                    return valid_ranges[0]
 
         if parent_th in rng_map:
             return rng_map[parent_th]
 
+        # 4. Constituent stocks median 52W Range fallback (e.g. stocks-only mode)
+        if th_str in stock_rng_map:
+            return float(stock_rng_map[th_str])
+
         return 50.0
 
+    def _resolve_abs_mom(theme_name):
+        th_str = str(theme_name).strip()
+        if etf_abs_lookup:
+            raw_etfs = THEME_ETF_MAPPING.get(th_str)
+            if raw_etfs:
+                cleaned = re.sub(r"\[.*?\]", "", str(raw_etfs)).strip()
+                tokens = [t.strip().upper() for t in cleaned.split(",") if t.strip()]
+                valid = [etf_abs_lookup[t] for t in tokens if t in etf_abs_lookup]
+                if valid:
+                    return valid[0]
+        if th_str in abs_map and pd.notna(abs_map[th_str]):
+            return float(abs_map[th_str])
+        parent_th = str(THEME_TRANSLATION.get(th_str, th_str)).strip()
+        if etf_abs_lookup:
+            raw_parent_etfs = THEME_ETF_MAPPING.get(parent_th)
+            if raw_parent_etfs:
+                cleaned = re.sub(r"\[.*?\]", "", str(raw_parent_etfs)).strip()
+                tokens = [t.strip().upper() for t in cleaned.split(",") if t.strip()]
+                valid = [etf_abs_lookup[t] for t in tokens if t in etf_abs_lookup]
+                if valid:
+                    return valid[0]
+        if parent_th in abs_map and pd.notna(abs_map[parent_th]):
+            return float(abs_map[parent_th])
+        return None
+
+    # Pure Bottom-Up rank for source attribution (Both vs BU vs TD)
+    stats["BU_Rank"] = stats["BU_Normalized_Score"].rank(ascending=False, method="min")
+    td_cls_lookup = td_class_map or {}
+
     theme_classes = []
+    theme_sources = []
     for idx in range(total_themes):
         th_clean = str(stats.loc[idx, "Mapped_Theme"]).strip()
+        parent_th = str(THEME_TRANSLATION.get(th_clean, th_clean)).strip()
         th_rng = _resolve_52w_range(th_clean)
+        th_abs = _resolve_abs_mom(th_clean)
+        bu_rank = float(stats.loc[idx, "BU_Rank"])
+        bu_score = float(stats.loc[idx, "BU_Normalized_Score"])
+        td_score = float(stats.loc[idx, "TD_Score"])
 
-        if idx < n_leading and th_rng >= fib_lead_floor:
+        td_cls = td_cls_lookup.get(th_clean)
+        if td_cls is None:
+            td_cls = td_cls_lookup.get(parent_th)
+
+        abs_bull_ok = (th_abs is None) or (th_abs > 0)
+        abs_bear_ok = (th_abs is None) or (th_abs < 0)
+
+        is_bu_lead = (bu_rank <= n_leading) and (th_rng >= fib_lead_floor) and abs_bull_ok
+        is_bu_lag = (bu_rank > lagging_start_idx) and (th_rng <= fib_lag_ceil) and abs_bear_ok
+
+        if idx < n_leading and th_rng >= fib_lead_floor and abs_bull_ok:
             theme_classes.append("Leading")
-        elif idx >= lagging_start_idx and th_rng <= fib_lag_ceil:
+            if is_bu_lead and td_cls == "Leading":
+                theme_sources.append("Both")
+            elif is_bu_lead:
+                theme_sources.append("BU")
+            elif td_cls == "Leading":
+                theme_sources.append("TD")
+            else:
+                theme_sources.append("BU" if bu_score >= td_score else "TD")
+        elif idx >= lagging_start_idx and th_rng <= fib_lag_ceil and abs_bear_ok:
             theme_classes.append("Lagging")
+            if is_bu_lag and td_cls == "Lagging":
+                theme_sources.append("Both")
+            elif is_bu_lag:
+                theme_sources.append("BU")
+            elif td_cls == "Lagging":
+                theme_sources.append("TD")
+            else:
+                theme_sources.append("BU" if bu_score <= td_score else "TD")
         else:
             theme_classes.append("Neutral")
+            theme_sources.append("Neutral")
 
     stats["Class"] = theme_classes
+    stats["Source"] = theme_sources
 
     theme_class_map = dict(zip(stats["Mapped_Theme"], stats["Class"]))
     theme_score_map = dict(zip(stats["Mapped_Theme"], stats["Composite_Score"]))

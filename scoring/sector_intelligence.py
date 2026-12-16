@@ -47,6 +47,43 @@ def get_historical_etf_path(current_path: str, days_back: int = 7) -> str:
             
     return files[0] if files else None
 
+
+def get_historical_stocks_path(current_path: str, days_back: int = 7) -> str:
+    from datetime import datetime, timedelta
+    import glob
+
+    if not current_path or not os.path.exists(current_path):
+        return None
+
+    match = re.search(r'(\d{8})_stocks\.csv', str(current_path))
+    if not match:
+        return None
+
+    current_date_str = match.group(1)
+    current_date = datetime.strptime(current_date_str, "%Y%m%d")
+    target_date = current_date - timedelta(days=days_back)
+
+    base_dir = os.path.dirname(os.path.dirname(current_path))
+    month_folder = target_date.strftime("%Y-%m")
+    target_dir = os.path.join(base_dir, month_folder)
+
+    if not os.path.exists(target_dir):
+        target_date = target_date.replace(day=1) - timedelta(days=1)
+        month_folder = target_date.strftime("%Y-%m")
+        target_dir = os.path.join(base_dir, month_folder)
+        if not os.path.exists(target_dir):
+            return None
+
+    files = sorted(glob.glob(os.path.join(target_dir, "*_stocks.csv")), reverse=True)
+    target_date_str = target_date.strftime("%Y%m%d")
+
+    for f in files:
+        f_match = re.search(r'(\d{8})_stocks\.csv', f)
+        if f_match and f_match.group(1) <= target_date_str:
+            return f
+
+    return files[0] if files else None
+
 class SectorIntelligence:
     def __init__(self, current_etf_path: str, historical_etf_path: str = None):
         """
@@ -205,6 +242,128 @@ class SectorIntelligence:
         return output_data
 
     @staticmethod
+    def _clean_numeric_series(series: pd.Series) -> pd.Series:
+        s = series.astype(str).str.replace(r'[%$,]', '', regex=True).str.strip()
+        s = s.str.replace(r'^\((.*)\)$', r'-\1', regex=True)
+        return pd.to_numeric(s, errors='coerce')
+
+    @classmethod
+    def generate_synthetic_report(cls, stocks_df: pd.DataFrame, historical_stocks_path: str = None) -> Dict[str, Any]:
+        """
+        Synthetically replicates Sector Intelligence directly from stocks.csv when ETF.csv is absent.
+        Groups stocks by ZACKS_TO_SPDR and computes per-sector median 1W, 4W, 12W, YTD returns.
+        """
+        if stocks_df is None or stocks_df.empty or "Sector" not in stocks_df.columns:
+            return {}
+
+        from config.config import ZACKS_TO_SPDR
+
+        def _compute_sector_table(df_in: pd.DataFrame):
+            work = df_in.copy()
+            work["_SPDR"] = work["Sector"].map(ZACKS_TO_SPDR)
+            work = work[work["_SPDR"].notna()].copy()
+            if work.empty:
+                return pd.DataFrame(), 0.0
+
+            col_1w = "% Price Change (1 Week)"
+            col_1m = "% Price Change (4 Weeks)"
+            col_3m = "% Price Change (12 Weeks)"
+            col_ytd = "Relative Price Change (YTD)"
+
+            work["_1w"] = cls._clean_numeric_series(work[col_1w]) if col_1w in work.columns else 0.0
+            work["_1m"] = cls._clean_numeric_series(work[col_1m]) if col_1m in work.columns else 0.0
+            work["_3m"] = cls._clean_numeric_series(work[col_3m]) if col_3m in work.columns else 0.0
+            work["_ytd"] = cls._clean_numeric_series(work[col_ytd]) if col_ytd in work.columns else 0.0
+
+            univ_1m = float(work["_1m"].median()) if work["_1m"].notna().any() else 0.0
+
+            w_1w = SECTOR_COMPOSITE_WEIGHTS.get("Performance 1W (%)", 0.25)
+            w_1m = SECTOR_COMPOSITE_WEIGHTS.get("Performance 1M (%)", 0.25)
+            w_3m = SECTOR_COMPOSITE_WEIGHTS.get("Performance 3M (%)", 0.25)
+            w_ytd = SECTOR_COMPOSITE_WEIGHTS.get("Performance YTD (%)", 0.25)
+
+            rows = []
+            for spdr, grp in work.groupby("_SPDR"):
+                if spdr not in SPDR_MAP:
+                    continue
+                p1w = float(grp["_1w"].median()) if grp["_1w"].notna().any() else 0.0
+                p1m = float(grp["_1m"].median()) if grp["_1m"].notna().any() else 0.0
+                p3m = float(grp["_3m"].median()) if grp["_3m"].notna().any() else 0.0
+                pytd = float(grp["_ytd"].median()) if grp["_ytd"].notna().any() else 0.0
+                score = (p1w * w_1w) + (p1m * w_1m) + (p3m * w_3m) + (pytd * w_ytd)
+                rows.append({
+                    "Ticker": spdr,
+                    "Name": SPDR_MAP[spdr],
+                    "1W": p1w,
+                    "1M": p1m,
+                    "3M": p3m,
+                    "YTD": pytd,
+                    "Score": score,
+                    "Excess_1M": p1m - univ_1m,
+                    "Historical_Score": score,
+                })
+            return pd.DataFrame(rows), univ_1m
+
+        result_df, _ = _compute_sector_table(stocks_df)
+        if result_df.empty:
+            return {}
+
+        # Optional 7-day historical comparison from past *_stocks.csv
+        if historical_stocks_path and os.path.exists(historical_stocks_path):
+            try:
+                hist_stocks = pd.read_csv(historical_stocks_path)
+                hist_df, _ = _compute_sector_table(hist_stocks)
+                if not hist_df.empty:
+                    hist_score_map = dict(zip(hist_df["Ticker"], hist_df["Score"]))
+                    for idx, s_row in result_df.iterrows():
+                        t = s_row["Ticker"]
+                        if t in hist_score_map:
+                            result_df.at[idx, "Historical_Score"] = hist_score_map[t]
+            except Exception:
+                pass
+
+        result_df["Rank"] = result_df["Score"].rank(ascending=False, method="min")
+        result_df["Historical_Rank"] = result_df["Historical_Score"].rank(ascending=False, method="min")
+        result_df["Rank_Delta"] = result_df["Historical_Rank"] - result_df["Rank"]
+        result_df = result_df.sort_values("Rank")
+
+        top_n_leaders = SECTOR_CLASSIFICATION_CONFIG["TOP_N_LEADERS"]
+        bottom_n_laggards = SECTOR_CLASSIFICATION_CONFIG["BOTTOM_N_LAGGARDS"]
+
+        def derive_status(row):
+            rank = row["Rank"]
+            r_delta = row["Rank_Delta"]
+            if rank <= top_n_leaders:
+                return "LEADING"
+            elif rank >= len(result_df) - bottom_n_laggards + 1:
+                return "LAGGING"
+            elif r_delta >= SECTOR_CLASSIFICATION_CONFIG["IMPROVING_RANK_DELTA"]:
+                return "IMPROVING"
+            elif r_delta <= SECTOR_CLASSIFICATION_CONFIG["DETERIORATING_RANK_DELTA"]:
+                return "DETERIORATING"
+            return "NEUTRAL"
+
+        result_df["Status"] = result_df.apply(derive_status, axis=1)
+
+        breadth = {
+            "w": (int((result_df["1W"] >= 0).sum()), int((result_df["1W"] < 0).sum())),
+            "m": (int((result_df["1M"] >= 0).sum()), int((result_df["1M"] < 0).sum())),
+            "q": (int((result_df["3M"] >= 0).sum()), int((result_df["3M"] < 0).sum())),
+        }
+
+        return {
+            "sectors": result_df.to_dict("records"),
+            "long_watchlist": result_df[result_df["Rank"] <= top_n_leaders]["Name"].tolist(),
+            "short_watchlist": result_df[result_df["Rank"] >= len(result_df) - bottom_n_laggards + 1]["Name"].tolist(),
+            "rotation_watchlist": result_df[
+                (result_df["Rank_Delta"] >= SECTOR_CLASSIFICATION_CONFIG["IMPROVING_RANK_DELTA"])
+                & (result_df["Rank"] > top_n_leaders)
+            ]["Name"].tolist(),
+            "breadth": breadth,
+            "synthetic": True,
+        }
+
+    @staticmethod
     def format_terminal_output(intel_data: Dict[str, Any], legacy_macro_data: List[Dict[str, Any]] = None, breadth: Dict[str, Tuple[int, int]] = None) -> str:
         if not intel_data or "sectors" not in intel_data:
             return ""
@@ -214,11 +373,17 @@ class SectorIntelligence:
             for item in legacy_macro_data:
                 legacy_map[item['Ticker']] = item
 
+        if not breadth and "breadth" in intel_data:
+            breadth = intel_data["breadth"]
+
         lines = []
         lines.append("========================================================================")
         lines.append("              SECTOR INTELLIGENCE ENGINE & WATCHLISTS")
         lines.append("========================================================================")
-        lines.append("[1] UNIFIED MACRO & SECTOR INTELLIGENCE RANKINGS")
+        if intel_data.get("synthetic"):
+            lines.append("[1] UNIFIED MACRO & SECTOR INTELLIGENCE RANKINGS [Synthetic from stocks.csv]")
+        else:
+            lines.append("[1] UNIFIED MACRO & SECTOR INTELLIGENCE RANKINGS")
         
         if breadth and "w" in breadth:
             w_pos, w_neg = breadth["w"]

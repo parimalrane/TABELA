@@ -74,15 +74,18 @@ def _num(val):
 
 
 def _etf_relative_scores(etf_master, benchmark_returns, period_weights):
-    """Per-ETF relative score vs benchmark (same weighting as theme strength)."""
+    """Per-ETF relative & absolute weighted scores vs benchmark (same weighting as theme strength)."""
     scores = {}
     aum = {}
     ranges = {}
+    abs_scores = {}
+    if etf_master is None or etf_master.empty:
+        return scores, aum, ranges, abs_scores
     for _, row in etf_master.iterrows():
         tkr = str(row.get("Ticker", "")).strip().upper()
         if not tkr:
             continue
-        wsum, wtot = 0.0, 0.0
+        wsum, abs_wsum, wtot = 0.0, 0.0, 0.0
         for period, weight in period_weights.items():
             if not weight:
                 continue
@@ -91,29 +94,36 @@ def _etf_relative_scores(etf_master, benchmark_returns, period_weights):
             if pd.isna(ret) or bench is None or pd.isna(bench):
                 continue
             wsum += (ret - bench) * weight
+            abs_wsum += ret * weight
             wtot += weight
         if wtot > 0:
             scores[tkr] = wsum / wtot
+            abs_scores[tkr] = abs_wsum / wtot
             a = pd.to_numeric(row.get("Market Value (mil)"), errors="coerce")
             aum[tkr] = float(a) if pd.notna(a) and a > 0 else 0.0
             r = _num(row.get("Price as a % of 52 Wk H-L Range"))
             ranges[tkr] = float(r) if pd.notna(r) else 50.0
-    return scores, aum, ranges
+    return scores, aum, ranges, abs_scores
 
 
-def _micro_etf_rs(micro_theme, etf_mapping, scores, aum, ranges):
-    """AUM-weighted relative score of the micro theme's OWN ETFs (None if none)."""
+def _micro_etf_rs(micro_theme, etf_mapping, scores, aum, ranges, abs_scores=None, parent_theme=None):
+    """AUM-weighted relative score of the micro theme's OWN ETFs, falling back to parent ETF if unmapped."""
     raw = etf_mapping.get(micro_theme)
     tokens = [t for t in _parse_etf_tokens(raw) if t in scores]
+    if not tokens and parent_theme and parent_theme != micro_theme:
+        raw_parent = etf_mapping.get(parent_theme)
+        tokens = [t for t in _parse_etf_tokens(raw_parent) if t in scores]
     if not tokens:
-        return None, "", 50.0
+        return None, "", 50.0, None
     total_aum = sum(aum.get(t, 0.0) for t in tokens)
     if total_aum > 0:
         rs = sum(scores[t] * aum.get(t, 0.0) for t in tokens) / total_aum
     else:
         rs = sum(scores[t] for t in tokens) / len(tokens)
-    avg_rng = sum(ranges.get(t, 50.0) for t in tokens) / len(tokens)
-    return rs, tokens[0], avg_rng
+    # Use primary pure-play ETF's 52W Range and absolute momentum so a secondary ETF cannot mask a weak sub-ETF
+    primary_rng = ranges.get(tokens[0], 50.0)
+    primary_abs = abs_scores.get(tokens[0]) if abs_scores else None
+    return rs, tokens[0], primary_rng, primary_abs
 
 
 def _weighted_breadth(n_total, strengths):
@@ -170,7 +180,7 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
             return stocks, micro_info
 
         period_weights = theme_strength_settings["period_weights"]
-        scores, aum, ranges = _etf_relative_scores(etf_master, benchmark_returns, period_weights)
+        scores, aum, ranges, abs_scores = _etf_relative_scores(etf_master, benchmark_returns, period_weights)
 
         rs = pd.to_numeric(stocks["RS_Rating"], errors="coerce")
         srs = pd.to_numeric(stocks["Short_RS_Rating"], errors="coerce")
@@ -193,7 +203,9 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
                 continue
 
             n_total = len(idx)
-            etf_rs, etf_tkr, etf_rng = _micro_etf_rs(micro, THEME_ETF_MAPPING, scores, aum, ranges)
+            etf_rs, etf_tkr, etf_rng, etf_abs = _micro_etf_rs(
+                micro, THEME_ETF_MAPPING, scores, aum, ranges, abs_scores=abs_scores, parent_theme=parent
+            )
 
             tier = None
             wb_val, n_qual = 0.0, 0
@@ -201,8 +213,12 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
             if parent_cls != "Leading":
                 m = rs.loc[idx] >= long_rs_min
                 wb_val, n_qual = _weighted_breadth(n_total, rs.loc[idx][m].tolist())
-                # Fibonacci Structural Health Gate: Micro Leader ETF must hold >= fib_lead_floor
-                etf_ok = (etf_rs is None) or (etf_rs > MICRO_THEME_CONFIG["MIN_ETF_RS_LEADER"] and etf_rng >= fib_lead_floor)
+                # Structural + Absolute Momentum Gate: Micro Leader ETF must beat SPY, have positive abs trend, and hold >= fib_lead_floor
+                etf_ok = (etf_rs is None) or (
+                    etf_rs > MICRO_THEME_CONFIG["MIN_ETF_RS_LEADER"]
+                    and (etf_abs is None or etf_abs > 0)
+                    and etf_rng >= fib_lead_floor
+                )
                 need = min_wb if etf_rs is not None else min_wb * MICRO_THEME_CONFIG["NO_ETF_BREADTH_MULTIPLIER"]
                 if etf_ok and wb_val >= need:
                     tier = "Micro Leader"
@@ -211,8 +227,12 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
                 m = (srs.loc[idx] >= short_lo) & (srs.loc[idx] <= short_hi)
                 wb_s, n_q_s = _weighted_breadth(
                     n_total, (100.0 - srs.loc[idx][m]).tolist())
-                # Fibonacci Structural Health Gate: Micro Lagging ETF must be <= fib_lag_ceil
-                etf_ok = (etf_rs is None) or (etf_rs < MICRO_THEME_CONFIG["MAX_ETF_RS_LAGGARD"] and etf_rng <= fib_lag_ceil)
+                # Structural + Absolute Momentum Gate: Micro Lagging ETF must trail SPY, have negative abs trend, and be <= fib_lag_ceil
+                etf_ok = (etf_rs is None) or (
+                    etf_rs < MICRO_THEME_CONFIG["MAX_ETF_RS_LAGGARD"]
+                    and (etf_abs is None or etf_abs < 0)
+                    and etf_rng <= fib_lag_ceil
+                )
                 need = min_wb if etf_rs is not None else min_wb * MICRO_THEME_CONFIG["NO_ETF_BREADTH_MULTIPLIER"]
                 if etf_ok and wb_s >= need:
                     tier = "Micro Lagging"

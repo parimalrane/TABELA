@@ -20,7 +20,7 @@ def get_monthly_path(base_dir, date_str):
 @dataclass(frozen=True)
 class RuntimeContext:
     market_date: str
-    etf_file: Path
+    etf_file: Optional[Path]
     stocks_file: Path
     market_file: Path
 
@@ -29,27 +29,23 @@ def load_runtime_context() -> RuntimeContext:
 
     data_dir = Path("market_data") / "input_files"
 
-    etf_files = sorted(data_dir.rglob("*_ETF.csv"))
     stock_files = sorted(data_dir.rglob("*_stocks.csv"))
-
-    if not etf_files:
-        raise RuntimeError("No *_ETF.csv file found.")
 
     if not stock_files:
         raise RuntimeError("No *_stocks.csv file found.")
 
-    etf_file = etf_files[-1]
     stocks_file = stock_files[-1]
-
-    etf_date = re.match(r"(\d{8})_ETF\.csv$", etf_file.name).group(1)
     stock_date = re.match(r"(\d{8})_stocks\.csv$", stocks_file.name).group(1)
 
-    if etf_date != stock_date:
-        raise RuntimeError("ETF and Stocks file dates do not match.")
+    # Match ETF.csv for the same date if available; otherwise run in synthetic stocks-only mode
+    etf_file: Optional[Path] = None
+    for candidate in sorted(data_dir.rglob(f"{stock_date}_ETF.csv")):
+        etf_file = candidate
+        break
 
-    market_date = datetime.strptime(etf_date, "%Y%m%d").date()
+    market_date = datetime.strptime(stock_date, "%Y%m%d").date()
 
-    market_file = get_monthly_path(data_dir, etf_date) / f"{etf_date}_Market.csv"
+    market_file = get_monthly_path(data_dir, stock_date) / f"{stock_date}_Market.csv"
 
     return RuntimeContext(
         market_date=market_date,

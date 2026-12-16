@@ -47,6 +47,12 @@ def map_stock_theme(industry, sector):
     # HEALTHCARE
     # ==========================================
 
+    elif "retail - pharmacies" in industry:
+        return "Retail"
+
+    elif "hospital" in industry:
+        return "Healthcare"
+
     elif "medical" in industry:
         return "Medical Devices"
 
@@ -138,13 +144,13 @@ def map_stock_theme(industry, sector):
         return "Silver Mining"
 
     elif "steel" in industry:
-        return "Copper Mining"
+        return "Steel Production"
 
     elif "aluminum" in industry:
-        return "Copper Mining"
+        return "Materials/Metals"
 
     elif "mining" in industry:
-        return "Gold Mining"
+        return "Materials/Metals"
 
     # ==========================================
     # INDUSTRIALS / DEFENSE / TRANSPORT

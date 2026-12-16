@@ -281,8 +281,16 @@ def get_distribution_candidates(registry: Dict, stocks: pd.DataFrame) -> pd.Data
 
     eligible = set()
     
+    has_source_col = "Theme_Source" in stocks.columns
     for _, row in stocks.iterrows():
         ticker = str(row["Ticker"]).replace("*", "").strip().upper()
+
+        # Restrict short candidates strictly to Lag (TD+BU) and Lagging (BU) themes (exclude Lagging (TD) & Micro Lagging)
+        if has_source_col:
+            if str(row.get("Micro_Tier", "")).strip() == "Micro Lagging":
+                continue
+            if str(row.get("Theme_Source", "")).strip() not in ("Both", "BU"):
+                continue
 
         if _meets_criteria(row, SHORT_ENTRY):
             eligible.add(ticker)

@@ -589,122 +589,146 @@ def _compute_breadth_streaks(nets):
 
 
 def print_macro_weather(stocks, theme_strength_settings):
+    import os
+    import math
     from config.runtime_context import context
-    try:
+
+    etf_df = None
+    if context.etf_file is not None and os.path.exists(context.etf_file):
         try:
-            etf_df = pd.read_csv(context.etf_file, encoding='utf-16')
-        except UnicodeError:
-            etf_df = pd.read_csv(context.etf_file, encoding='utf-8')
-    except Exception as e:
-        return {}
+            try:
+                etf_df = pd.read_csv(context.etf_file, encoding='utf-16')
+            except UnicodeError:
+                etf_df = pd.read_csv(context.etf_file, encoding='utf-8')
+        except Exception:
+            etf_df = None
 
-    period_weights = theme_strength_settings.get("period_weights", {})
-    if not period_weights:
-        return {}
+    sector_rs_map = {}
+    legacy_data_list = []
+    w_pos = 0; w_neg = 0
+    m_pos = 0; m_neg = 0
+    q_pos = 0; q_neg = 0
+    idx_strs = []
+    idx_header_note = ""
 
-    etf_df["Raw_Mom"] = 0.0
-    total_w = 0.0
-    for p, w in period_weights.items():
-        if p in etf_df.columns:
-            etf_df["Raw_Mom"] += pd.to_numeric(etf_df[p], errors='coerce').fillna(0) * w
-            total_w += w
-
-    if total_w == 0:
-        return {}
-    
     spdr_map = {
         'XLK': 'Technology', 'XLY': 'Discretionary', 'XLC': 'Communications',
         'XLF': 'Financials', 'XLP': 'Staples', 'XLU': 'Utilities',
         'XLV': 'Health Care', 'XLE': 'Energy', 'XLB': 'Materials',
         'XLI': 'Industrials', 'XLRE': 'Real Estate'
     }
-    
     idx_map = {'QQQ': 'Nasdaq', 'SPY': 'S&P 500', 'DIA': 'Dow Jones', 'IWM': 'Russell 2k'}
-    focus = etf_df[etf_df['Ticker'].isin(list(spdr_map.keys()) + list(idx_map.keys()))].copy()
-    
-    sector_rs_map = {}
-    green_count = 0
-    top_spdrs = []
-    bottom_spdrs = []
-    
-    import math
-    spdrs_only = focus[focus['Ticker'].isin(spdr_map.keys())].copy()
-    
-    # Calculate Log-AUM Conviction Multiplier
-    spdrs_only["AUM"] = pd.to_numeric(spdrs_only["Market Value (mil)"], errors='coerce').fillna(0)
-    spdrs_only["Log_AUM"] = spdrs_only["AUM"].apply(lambda x: math.log10(x) if x > 10 else 1)
-    
-    # Institutional Impact Score (Momentum * Gravity)
-    spdrs_only["Impact_Mom"] = spdrs_only["Raw_Mom"] * spdrs_only["Log_AUM"]
-    
-    # Rank 1 to 11 exactly (1 = Highest Institutional Impact)
-    spdrs_only["Sector_Rank"] = spdrs_only["Impact_Mom"].rank(ascending=False, method='min')
-    spdrs_only = spdrs_only.sort_values("Impact_Mom", ascending=False)
-    
-    w_pos = 0; w_neg = 0
-    m_pos = 0; m_neg = 0
-    q_pos = 0; q_neg = 0
-    
-    sector_matrix_strs = []
-    legacy_data_list = []
-    for _, row in spdrs_only.iterrows():
-        t = row["Ticker"]
-        rank_val = int(row["Sector_Rank"])
-        sector_rs_map[t] = rank_val
-        legacy_data_list.append({"Ticker": t, "Impact_Mom": row.get("Impact_Mom", 0)})
-        
-        perf_1w = pd.to_numeric(row.get("Performance 1W (%)", 0), errors='coerce')
-        perf_1m = pd.to_numeric(row.get("Performance 1M (%)", 0), errors='coerce')
-        perf_3m = pd.to_numeric(row.get("Performance 3M (%)", 0), errors='coerce')
-        perf_ytd = pd.to_numeric(row.get("Performance YTD (%)", row.get("Performance 1Y (%)", 0)), errors='coerce')
-        
-        perf_1w = perf_1w if pd.notna(perf_1w) else 0.0
-        perf_1m = perf_1m if pd.notna(perf_1m) else 0.0
-        perf_3m = perf_3m if pd.notna(perf_3m) else 0.0
-        perf_ytd = perf_ytd if pd.notna(perf_ytd) else 0.0
-        
-        if perf_1w >= 0: w_pos += 1
-        else: w_neg += 1
-            
-        if perf_1m >= 0: m_pos += 1
-        else: m_neg += 1
-            
-        if perf_3m >= 0: q_pos += 1
-        else: q_neg += 1
-            
-        aum_val = row.get("AUM", 0)
-        impact = row.get("Impact_Mom", 0)
-        aum_b = (aum_val / 1000.0) if aum_val > 0 else 0.0
-        
 
-        name = spdr_map[t]
-        sector_matrix_strs.append(
-            f"    {rank_val:<4} {name:<15} ({t})  {perf_1w:>+8.2f}% {perf_1m:>+9.2f}% {perf_3m:>+10.2f}% {perf_ytd:>+9.2f}%   ${aum_b:>6.1f}B   {impact:>7.1f}"
-        )
-            
-    idx_strs = []
-    idx_only = focus[focus['Ticker'].isin(idx_map.keys())].copy()
-    
-    # Pre-sort to maintain QQQ, SPY, IWM, DIA order
-    for t in ['QQQ', 'SPY', 'IWM', 'DIA']:
-        row_eval = idx_only[idx_only["Ticker"] == t]
-        if not row_eval.empty:
-            r = row_eval.iloc[0]
-            p1d = pd.to_numeric(r.get("Performance 1D (%)", 0), errors='coerce')
-            p1w = pd.to_numeric(r.get("Performance 1W (%)", 0), errors='coerce')
-            p1m = pd.to_numeric(r.get("Performance 1M (%)", 0), errors='coerce')
-            p3m = pd.to_numeric(r.get("Performance 3M (%)", 0), errors='coerce')
-            pytd = pd.to_numeric(r.get("Performance YTD (%)", r.get("Performance 1Y (%)", 0)), errors='coerce')
-            
-            p1d = p1d if pd.notna(p1d) else 0.0
-            p1w = p1w if pd.notna(p1w) else 0.0
-            p1m = p1m if pd.notna(p1m) else 0.0
-            p3m = p3m if pd.notna(p3m) else 0.0
-            pytd = pytd if pd.notna(pytd) else 0.0
-            
-            name = f"{idx_map[t]} ({t})"
-            idx_strs.append(f"    {name:<17} {p1d:>+7.2f}% {p1w:>+8.2f}% {p1m:>+9.2f}% {p3m:>+10.2f}% {pytd:>+13.2f}%")
-        
+    if etf_df is not None and not etf_df.empty:
+        period_weights = theme_strength_settings.get("period_weights", {})
+        etf_df["Raw_Mom"] = 0.0
+        total_w = 0.0
+        for p, w in period_weights.items():
+            if p in etf_df.columns:
+                etf_df["Raw_Mom"] += pd.to_numeric(etf_df[p], errors='coerce').fillna(0) * w
+                total_w += w
+
+        if total_w > 0:
+            focus = etf_df[etf_df['Ticker'].isin(list(spdr_map.keys()) + list(idx_map.keys()))].copy()
+            spdrs_only = focus[focus['Ticker'].isin(spdr_map.keys())].copy()
+
+            # Calculate Log-AUM Conviction Multiplier
+            spdrs_only["AUM"] = pd.to_numeric(spdrs_only["Market Value (mil)"], errors='coerce').fillna(0)
+            spdrs_only["Log_AUM"] = spdrs_only["AUM"].apply(lambda x: math.log10(x) if x > 10 else 1)
+
+            # Institutional Impact Score (Momentum * Gravity)
+            spdrs_only["Impact_Mom"] = spdrs_only["Raw_Mom"] * spdrs_only["Log_AUM"]
+
+            # Rank 1 to 11 exactly (1 = Highest Institutional Impact)
+            spdrs_only["Sector_Rank"] = spdrs_only["Impact_Mom"].rank(ascending=False, method='min')
+            spdrs_only = spdrs_only.sort_values("Impact_Mom", ascending=False)
+
+            for _, row in spdrs_only.iterrows():
+                t = row["Ticker"]
+                rank_val = int(row["Sector_Rank"])
+                sector_rs_map[t] = rank_val
+                legacy_data_list.append({"Ticker": t, "Impact_Mom": row.get("Impact_Mom", 0)})
+
+                perf_1w = pd.to_numeric(row.get("Performance 1W (%)", 0), errors='coerce')
+                perf_1m = pd.to_numeric(row.get("Performance 1M (%)", 0), errors='coerce')
+                perf_3m = pd.to_numeric(row.get("Performance 3M (%)", 0), errors='coerce')
+
+                perf_1w = perf_1w if pd.notna(perf_1w) else 0.0
+                perf_1m = perf_1m if pd.notna(perf_1m) else 0.0
+                perf_3m = perf_3m if pd.notna(perf_3m) else 0.0
+
+                if perf_1w >= 0: w_pos += 1
+                else: w_neg += 1
+
+                if perf_1m >= 0: m_pos += 1
+                else: m_neg += 1
+
+                if perf_3m >= 0: q_pos += 1
+                else: q_neg += 1
+
+            idx_only = focus[focus['Ticker'].isin(idx_map.keys())].copy()
+            for t in ['QQQ', 'SPY', 'IWM', 'DIA']:
+                row_eval = idx_only[idx_only["Ticker"] == t]
+                if not row_eval.empty:
+                    r = row_eval.iloc[0]
+                    p1d = pd.to_numeric(r.get("Performance 1D (%)", 0), errors='coerce')
+                    p1w = pd.to_numeric(r.get("Performance 1W (%)", 0), errors='coerce')
+                    p1m = pd.to_numeric(r.get("Performance 1M (%)", 0), errors='coerce')
+                    p3m = pd.to_numeric(r.get("Performance 3M (%)", 0), errors='coerce')
+                    pytd = pd.to_numeric(r.get("Performance YTD (%)", r.get("Performance 1Y (%)", 0)), errors='coerce')
+
+                    p1d = p1d if pd.notna(p1d) else 0.0
+                    p1w = p1w if pd.notna(p1w) else 0.0
+                    p1m = p1m if pd.notna(p1m) else 0.0
+                    p3m = p3m if pd.notna(p3m) else 0.0
+                    pytd = pytd if pd.notna(pytd) else 0.0
+
+                    name = f"{idx_map[t]} ({t})"
+                    idx_strs.append(f"    {name:<17} {p1d:>+7.2f}% {p1w:>+8.2f}% {p1m:>+9.2f}% {p3m:>+10.2f}% {pytd:>+13.2f}%")
+    else:
+        # Fallback when ETF.csv is absent: try Market.csv first, else Universe Median from stocks.csv
+        if context.market_file is not None and os.path.exists(context.market_file):
+            try:
+                mdf = pd.read_csv(context.market_file)
+                mdf["ETF"] = mdf["ETF"].astype(str).str.upper().str.strip()
+                for t in ['QQQ', 'SPY', 'IWM', 'DIA']:
+                    mrow = mdf[mdf["ETF"] == t]
+                    if not mrow.empty:
+                        r = mrow.iloc[0]
+                        p1d = pd.to_numeric(r.get("1D Perf %", None), errors='coerce')
+                        p1w = pd.to_numeric(r.get("5D Perf %", None), errors='coerce')
+                        p1m = pd.to_numeric(r.get("20D Perf %", None), errors='coerce')
+                        s1d = f"{p1d:>+7.2f}%" if pd.notna(p1d) else f"{'---':>8}"
+                        s1w = f"{p1w:>+8.2f}%" if pd.notna(p1w) else f"{'---':>9}"
+                        s1m = f"{p1m:>+9.2f}%" if pd.notna(p1m) else f"{'---':>10}"
+                        name = f"{idx_map[t]} ({t})"
+                        idx_strs.append(f"    {name:<17} {s1d} {s1w} {s1m} {'---':>11} {'---':>14}")
+                if idx_strs:
+                    idx_header_note = " [from Market.csv — ETF.csv not provided]"
+            except Exception:
+                idx_strs = []
+
+        if not idx_strs and stocks is not None and not stocks.empty:
+            def _med_col(col_name):
+                if col_name not in stocks.columns:
+                    return None
+                vals = pd.to_numeric(
+                    stocks[col_name].astype(str).str.replace(r'[%$,]', '', regex=True).str.replace(r'^\((.*)\)$', r'-\1', regex=True).str.strip(),
+                    errors='coerce'
+                ).dropna()
+                return float(vals.median()) if not vals.empty else None
+
+            m1w = _med_col("% Price Change (1 Week)")
+            m1m = _med_col("% Price Change (4 Weeks)")
+            m3m = _med_col("% Price Change (12 Weeks)")
+            mytd = _med_col("Relative Price Change (YTD)")
+            s1w = f"{m1w:>+8.2f}%" if m1w is not None else f"{'---':>9}"
+            s1m = f"{m1m:>+9.2f}%" if m1m is not None else f"{'---':>10}"
+            s3m = f"{m3m:>+10.2f}%" if m3m is not None else f"{'---':>11}"
+            sytd = f"{mytd:>+13.2f}%" if mytd is not None else f"{'---':>14}"
+            idx_strs.append(f"    {'Universe Median':<17} {'---':>8} {s1w} {s1m} {s3m} {sytd}")
+            idx_header_note = " [Synthetic Proxy from stocks.csv — ETF.csv not provided]"
+
     nh = nl = net = 0
     if "Price as a % of 52 Wk H-L Range" in stocks.columns:
         valid_range = pd.to_numeric(stocks["Price as a % of 52 Wk H-L Range"], errors='coerce').dropna()
@@ -715,7 +739,7 @@ def print_macro_weather(stocks, theme_strength_settings):
     print("\n========================================================================")
     print("              MACRO WEATHER REPORT & BREADTH X-RAY")
     print("========================================================================")
-    print("[1] MARKET INDEXES (Multi-Timeframe Performance)")
+    print(f"[1] MARKET INDEXES (Multi-Timeframe Performance){idx_header_note}")
     print(f"    {'Index':<17} {'1-Day':>8} {'1-Week':>9} {'1-Month':>10} {'1-Quarter':>11} {'Year-To-Date':>14}")
     print("    " + "-"*65)
     for line in idx_strs:
@@ -840,6 +864,7 @@ def print_daily_scan(
     stocks,
     theme_performance,
     recovered,
+    theme_source_map=None,
 ):
     import os
     ignore_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "ignore_stocks.csv")
@@ -914,15 +939,24 @@ def print_daily_scan(
 
     # --- Inject Sector Intelligence Output ---
     try:
-        from scoring.sector_intelligence import SectorIntelligence, get_historical_etf_path
+        from scoring.sector_intelligence import (
+            SectorIntelligence,
+            get_historical_etf_path,
+            get_historical_stocks_path,
+        )
         from config.runtime_context import context
-        curr_etf = str(context.etf_file)
-        hist_etf = get_historical_etf_path(curr_etf, days_back=7)
-        si = SectorIntelligence(curr_etf, hist_etf)
-        report_data = si.generate_intelligence_report()
-        report_str = si.format_terminal_output(report_data, legacy_data_list, breadth)
-        if False and report_str:
-            print(report_str)
+        report_data = None
+        if context.etf_file is not None and os.path.exists(context.etf_file):
+            curr_etf = str(context.etf_file)
+            hist_etf = get_historical_etf_path(curr_etf, days_back=7)
+            si = SectorIntelligence(curr_etf, hist_etf)
+            report_data = si.generate_intelligence_report()
+            eff_breadth = breadth
+        else:
+            hist_stocks = get_historical_stocks_path(str(context.stocks_file), days_back=7)
+            report_data = SectorIntelligence.generate_synthetic_report(stocks, hist_stocks)
+            eff_breadth = report_data.get("breadth") if report_data else None
+        report_str = SectorIntelligence.format_terminal_output(report_data, legacy_data_list, eff_breadth)
         if report_data and "sectors" in report_data:
             for s_rec in report_data["sectors"]:
                 sector_rs_map[s_rec["Ticker"]] = int(s_rec["Rank"])
@@ -1067,6 +1101,9 @@ def print_daily_scan(
                 return (min(lag_ranks) - 0.5) if lag_ranks else 40.0
         p_theme = THEME_TRANSLATION.get(str(mapped_theme), str(mapped_theme))
         if not theme_strength.empty and "Theme" in theme_strength.columns:
+            m_direct = theme_strength[theme_strength["Theme"] == str(mapped_theme)]
+            if not m_direct.empty:
+                return float(m_direct.iloc[0].get("Theme_Rank", 25.0))
             m_row = theme_strength[theme_strength["Theme"] == p_theme]
             if not m_row.empty:
                 return float(m_row.iloc[0].get("Theme_Rank", 25.0))
@@ -1088,16 +1125,32 @@ def print_daily_scan(
             return 1
         return 0 if _get_theme_macro_rank(mapped_theme) <= 20.0 else 1
 
+    source_lookup = theme_source_map or {}
+
+    def _get_theme_source_priority(mapped_theme):
+        # Priority: 0 = Both (TD+BU), 1 = BU only, 2 = TD only, 3 = Micro promotion
+        if mapped_theme in micro_tier_by_theme:
+            return 3
+        src = source_lookup.get(str(mapped_theme).strip())
+        if src == "Both":
+            return 0
+        if src == "BU":
+            return 1
+        if src == "TD":
+            return 2
+        return 2
+
     breadth_display_df["_side_group"] = breadth_display_df["Mapped_Theme"].apply(_get_theme_side_group)
+    breadth_display_df["_source_prio"] = breadth_display_df["Mapped_Theme"].apply(_get_theme_source_priority)
     breadth_display_df["_macro_rank"] = breadth_display_df["Mapped_Theme"].apply(_get_theme_macro_rank)
     breadth_display_df["_score_num"] = pd.to_numeric(breadth_display_df["Weighted_Breadth_Score"], errors="coerce").fillna(0.0)
     breadth_display_df["_tot_stocks"] = pd.to_numeric(breadth_display_df["Total_Stocks"], errors="coerce").fillna(0)
     
-    # Sort: All Bullish (0) strictly before all Bearish (1), then Macro Rank ascending (1 -> 42), then Weighted Breadth Score descending
+    # Sort: All Bullish (0) before Bearish (1), then Both (0) -> BU (1) -> TD (2) -> Micro (3), then Macro Rank, then Weighted Breadth Score
     breadth_display_df = breadth_display_df.sort_values(
-        ["_side_group", "_macro_rank", "_score_num", "_tot_stocks"],
-        ascending=[True, True, False, False]
-    ).drop(columns=["_side_group", "_macro_rank", "_score_num", "_tot_stocks"])
+        ["_side_group", "_source_prio", "_macro_rank", "_score_num", "_tot_stocks"],
+        ascending=[True, True, True, False, False]
+    ).drop(columns=["_side_group", "_source_prio", "_macro_rank", "_score_num", "_tot_stocks"])
 
     print(f"{'Macro Theme':<16} {'Micro Theme':<24} {'Rank / Tier':<18} {'ETFs':<18} {'Stocks'}")
     print("-" * 115)
@@ -1111,32 +1164,33 @@ def print_daily_scan(
         parent_theme = THEME_TRANSLATION.get(mapped_theme, mapped_theme)
         
         macro_rank = None
-        if not theme_strength.empty and not theme_strength[theme_strength["Theme"] == parent_theme].empty:
-            ts_row = theme_strength[theme_strength["Theme"] == parent_theme].iloc[0]
-            macro_rank = int(ts_row["Theme_Rank"])
+        if not theme_strength.empty:
+            m_direct = theme_strength[theme_strength["Theme"] == mapped_theme]
+            if not m_direct.empty:
+                macro_rank = int(m_direct.iloc[0]["Theme_Rank"])
+            elif not theme_strength[theme_strength["Theme"] == parent_theme].empty:
+                macro_rank = int(theme_strength[theme_strength["Theme"] == parent_theme].iloc[0]["Theme_Rank"])
 
         micro_info = micro_tier_by_theme.get(mapped_theme)
+        th_cls = theme_class_map.get(mapped_theme) or theme_class_map.get(parent_theme)
+        th_src = source_lookup.get(mapped_theme.strip())
+
         if micro_info:
             rank_tier = str(micro_info[0])
-        elif macro_rank is not None:
-            if macro_rank <= leading_cut:
-                rank_tier = f"#{macro_rank} Leading"
-            elif macro_rank >= lagging_cut:
-                rank_tier = f"#{macro_rank} Lagging"
+        elif th_cls in ("Leading", "Lagging"):
+            short_cls = "Lead" if th_cls == "Leading" else "Lag"
+            if th_src == "Both":
+                rank_tier = f"#{macro_rank} {short_cls} (TD+BU)" if macro_rank is not None else f"{short_cls} (TD+BU)"
+            elif th_src == "BU":
+                rank_tier = f"{th_cls} (BU)"
+            elif th_src == "TD":
+                rank_tier = f"#{macro_rank} {th_cls} (TD)" if macro_rank is not None else f"{th_cls} (TD)"
+            elif macro_rank is not None and (macro_rank <= leading_cut or macro_rank >= lagging_cut):
+                rank_tier = f"#{macro_rank} {th_cls}"
             else:
-                if theme_class_map.get(mapped_theme) == "Leading":
-                    rank_tier = "Leading (BU)"
-                elif theme_class_map.get(mapped_theme) == "Lagging":
-                    rank_tier = "Lagging (BU)"
-                else:
-                    rank_tier = f"#{macro_rank} Neutral"
+                rank_tier = f"{th_cls} (BU)"
         else:
-            if theme_class_map.get(mapped_theme) == "Leading":
-                rank_tier = "Leading (BU)"
-            elif theme_class_map.get(mapped_theme) == "Lagging":
-                rank_tier = "Lagging (BU)"
-            else:
-                rank_tier = "Neutral"
+            rank_tier = "Neutral"
 
         # Strictly exclude Neutral themes from display (Bullish and Bearish only)
         if "Neutral" in rank_tier:
@@ -1496,17 +1550,23 @@ def print_daily_scan(
 
     # Load ETF pricing data for individual relative scoring vs SPY
     etf_pricing_df = None
-    try:
-        etf_pricing_df = pd.read_csv(context.etf_file, encoding='utf-16')
-    except Exception:
+    if context.etf_file is not None and os.path.exists(context.etf_file):
         try:
-            etf_pricing_df = pd.read_csv(context.etf_file, encoding='utf-8')
+            etf_pricing_df = pd.read_csv(context.etf_file, encoding='utf-16')
         except Exception:
-            etf_pricing_df = None
+            try:
+                etf_pricing_df = pd.read_csv(context.etf_file, encoding='utf-8')
+            except Exception:
+                etf_pricing_df = None
 
     etf_rel_score_map = {}
+    etf_abs_score_map = {}
     etf_52w_range_map = {}
     if etf_pricing_df is not None and not etf_pricing_df.empty:
+        # Enforce institutional liquidity floor ($500M+ AUM) so thin ETFs never enter ###leading_ETF / ###lagging_ETF
+        if 'Market Value (mil)' in etf_pricing_df.columns:
+            _aum_col = pd.to_numeric(etf_pricing_df['Market Value (mil)'], errors='coerce').fillna(0)
+            etf_pricing_df = etf_pricing_df[_aum_col >= 500].copy()
         etf_pricing_df['Ticker_clean'] = etf_pricing_df['Ticker'].astype(str).str.strip().str.upper()
         etf_pricing_lookup = etf_pricing_df.set_index('Ticker_clean')
 
@@ -1527,6 +1587,7 @@ def print_daily_scan(
                 if isinstance(row, pd.DataFrame):
                     row = row.iloc[0]
                 s = 0.0
+                abs_s = 0.0
                 valid = True
                 for p, w in etf_weights.items():
                     val = _clean_pct_val(row.get(p))
@@ -1534,8 +1595,10 @@ def print_daily_scan(
                         valid = False
                         break
                     s += w * (val - spy_rets[p])
+                    abs_s += w * val
                 if valid:
                     etf_rel_score_map[tkr] = s
+                    etf_abs_score_map[tkr] = abs_s
                     etf_52w_range_map[tkr] = _clean_pct_val(row.get("Price as a % of 52 Wk H-L Range"))
 
     # 1. Collect all ETFs displayed in the Theme Breadth Analysis table
@@ -1564,15 +1627,16 @@ def print_daily_scan(
     for e in all_table_etfs:
         if e in etf_rel_score_map:
             score = etf_rel_score_map[e]
+            abs_s = etf_abs_score_map.get(e, 0.0)
             rng_pos = etf_52w_range_map.get(e, 0.0)
-            # Dual-gate classification (Strict Fibonacci Golden Ratio):
-            # 1. Leading (Bullish): Outperforming SPY (score >= 0) AND upper structural range (52W Range >= fib_lead_floor)
-            # 2. Lagging (Bearish): Underperforming SPY (score < 0) AND lower structural range (52W Range <= fib_lag_ceil)
+            # Triple-gate classification (Relative + Absolute Momentum + Fibonacci 52W Range):
+            # 1. Leading (Bullish): Outperforming SPY (score >= 0) AND positive absolute trend (abs_s > 0) AND 52W Range >= fib_lead_floor
+            # 2. Lagging (Bearish): Underperforming SPY (score < 0) AND negative absolute trend (abs_s < 0) AND 52W Range <= fib_lag_ceil
             # 3. Neutral: Disqualified from both
-            if score >= 0 and pd.notna(rng_pos) and rng_pos >= fib_lead_floor:
+            if score >= 0 and abs_s > 0 and pd.notna(rng_pos) and rng_pos >= fib_lead_floor:
                 if e not in leading_etfs:
                     leading_etfs.append(e)
-            elif score < 0 and pd.notna(rng_pos) and rng_pos <= fib_lag_ceil:
+            elif score < 0 and abs_s < 0 and pd.notna(rng_pos) and rng_pos <= fib_lag_ceil:
                 if e not in lagging_etfs:
                     lagging_etfs.append(e)
 
@@ -1654,7 +1718,8 @@ def print_daily_scan(
                 theme_etf_toks = extract_all_theme_etfs(theme_etfs_raw)
                 if target_etf in theme_etf_toks:
                     for _e in theme_etf_toks:
-                        if _e not in comp:
+                        # Only append companion ETF if it also cleared the bullish ETF gate (or ETF pricing absent)
+                        if _e not in comp and (not etf_rel_score_map or _e in leading_etfs):
                             comp.append(_e)
             else:
                 if tkr not in unassigned_long_stocks:
@@ -1736,22 +1801,26 @@ def print_daily_scan(
                 theme_etf_toks = extract_all_theme_etfs(theme_etfs_raw)
                 if target_etf in theme_etf_toks:
                     for _e in theme_etf_toks:
-                        if _e not in comp:
+                        # Only append companion ETF if it also cleared the bearish ETF gate (or ETF pricing absent)
+                        if _e not in comp and (not etf_rel_score_map or _e in lagging_etfs):
                             comp.append(_e)
             else:
                 if tkr not in unassigned_short_stocks:
                     unassigned_short_stocks.append(tkr)
 
-    # Active ETF filter: Sync header 1:1 with every printed section ETF (Macro ETFs first, then Micro Leader/Lagging buckets)
+    # Active ETF filter: Only include ETFs in ###leading_ETF / ###lagging_ETF if they cleared the ETF dual-gate
+    # (when ETF.csv pricing is available). In stocks-only mode (no etf_rel_score_map), include active buckets.
     active_leading_etfs = [e for e in leading_etfs if len(leading_etf_stocks.get(e, [])) > 0]
-    for _e, _stks in leading_etf_stocks.items():
-        if _stks and _e not in active_leading_etfs:
-            active_leading_etfs.append(_e)
+    if not etf_rel_score_map:
+        for _e, _stks in leading_etf_stocks.items():
+            if _stks and _e not in active_leading_etfs:
+                active_leading_etfs.append(_e)
 
     active_lagging_etfs = [e for e in lagging_etfs if len(lagging_etf_stocks.get(e, [])) > 0]
-    for _e, _stks in lagging_etf_stocks.items():
-        if _stks and _e not in active_lagging_etfs:
-            active_lagging_etfs.append(_e)
+    if not etf_rel_score_map:
+        for _e, _stks in lagging_etf_stocks.items():
+            if _stks and _e not in active_lagging_etfs:
+                active_lagging_etfs.append(_e)
 
     leading_etf_str = ','.join(active_leading_etfs)
     lagging_etf_str = ','.join(active_lagging_etfs)
