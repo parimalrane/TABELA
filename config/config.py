@@ -134,10 +134,15 @@ LONG_ENTRY = {
     "ZACKS_3_ALLOWED_MIN_RS": 95.0,
     "ZACKS_3_MIN_RANK_CHANGE": 0,      # Block negative 1M Zacks revisions (-1..-4); 0/+1..+4/NA pass (skipped if col absent)
     # Independent Leader Theme Exemption (Safety Valve against flawed/neutral themes):
-    "THEME_EXEMPTION_ENABLED": False,
+    "THEME_EXEMPTION_ENABLED": True,
     "THEME_EXEMPTION_MIN_RS": 95.0,
     "THEME_EXEMPTION_MIN_RANGE": 85.0,
     "THEME_EXEMPTION_ALLOWED_ZACKS": [1, 2],
+    # Apex Outlier Exemption (Tier A — top-1% Zacks 1 near-ATH counter-trend breakouts):
+    "APEX_OUTLIER_ENABLED": True,
+    "APEX_OUTLIER_MIN_RS": 99.0,
+    "APEX_OUTLIER_MIN_RANGE": 95.0,
+    "APEX_OUTLIER_ALLOWED_ZACKS": [1],
 }
 
 SHORT_ENTRY = {

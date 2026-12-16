@@ -118,17 +118,30 @@ def build_long_watchlist(stocks, registry=None):
     if new_elite_mask.any():
         stocks_clean.loc[new_elite_mask, "Is_Elite_Exception"] = True
 
-    # Independent Leader Theme Exemption (Safety Valve against flawed/neutral themes):
-    # Exceptional RS (>= 95.0), Range >= 85%, Zacks 1-2
+    # Independent Leader Theme Exemption (Safety Valve against neutral themes in LEADING sectors):
+    # LEADING Sector + Non-Lagging Theme + Exceptional RS (>= 95.0), Range >= 85%, Zacks 1-2
     theme_exemption_enabled = LONG_ENTRY.get("THEME_EXEMPTION_ENABLED", True)
     theme_exempt_min_rs = LONG_ENTRY.get("THEME_EXEMPTION_MIN_RS", 95.0)
     theme_exempt_min_range = LONG_ENTRY.get("THEME_EXEMPTION_MIN_RANGE", 85.0)
     theme_exempt_zacks = LONG_ENTRY.get("THEME_EXEMPTION_ALLOWED_ZACKS", [1, 2])
 
+    leading_sector_ok = (
+        (stocks_clean["Sector_Status"] == "LEADING")
+        if "Sector_Status" in stocks_clean.columns
+        else pd.Series(False, index=stocks_clean.index)
+    )
+    non_lagging_theme_ok = (
+        (stocks_clean["Theme_Class"] != "Lagging")
+        if "Theme_Class" in stocks_clean.columns
+        else pd.Series(True, index=stocks_clean.index)
+    )
+
     theme_exempt_mask = pd.Series(False, index=stocks_clean.index)
     if theme_exemption_enabled:
         theme_exempt_mask = (
-            beta_ok
+            leading_sector_ok
+            & non_lagging_theme_ok
+            & beta_ok
             & (stocks_clean["RS_Rating"] >= theme_exempt_min_rs)
             & (range_52w >= theme_exempt_min_range)
             & (zacks_numeric.isin(theme_exempt_zacks))
@@ -136,12 +149,29 @@ def build_long_watchlist(stocks, registry=None):
             & vol_ok
         )
 
+    # Apex Outlier Exemption (Tier A — top-1% Zacks 1 near-ATH counter-trend breakouts):
+    apex_enabled = LONG_ENTRY.get("APEX_OUTLIER_ENABLED", False)
+    apex_min_rs = LONG_ENTRY.get("APEX_OUTLIER_MIN_RS", 99.0)
+    apex_min_range = LONG_ENTRY.get("APEX_OUTLIER_MIN_RANGE", 95.0)
+    apex_zacks = LONG_ENTRY.get("APEX_OUTLIER_ALLOWED_ZACKS", [1])
+
+    apex_outlier_mask = pd.Series(False, index=stocks_clean.index)
+    if apex_enabled:
+        apex_outlier_mask = (
+            beta_ok
+            & (stocks_clean["RS_Rating"] >= apex_min_rs)
+            & (range_52w >= apex_min_range)
+            & (zacks_numeric.isin(apex_zacks))
+            & (close_numeric >= LONG_ENTRY.get("MIN_PRICE", 10.0))
+            & vol_ok
+        )
+
     stocks_clean["Is_Theme_Exempt"] = False
-    new_exempt_mask = theme_exempt_mask & (~standard_entry_mask) & (~z3_exception_mask)
+    new_exempt_mask = (theme_exempt_mask | apex_outlier_mask) & (~standard_entry_mask) & (~z3_exception_mask)
     if new_exempt_mask.any():
         stocks_clean.loc[new_exempt_mask, "Is_Theme_Exempt"] = True
 
-    qualifying_mask = standard_entry_mask | z3_exception_mask | theme_exempt_mask
+    qualifying_mask = standard_entry_mask | z3_exception_mask | theme_exempt_mask | apex_outlier_mask
 
     # Tag setup type: Breakout vs Pullback
     is_breakout = (stocks_clean["RS_Rating"] >= breakout_rs) & (range_52w >= breakout_range)

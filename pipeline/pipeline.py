@@ -765,6 +765,8 @@ def build_candidates(stocks, etf_master=None, benchmark_returns=None, theme_stre
 
     if "Sector" in stocks.columns:
         stocks["Sector (SPDR)"] = stocks["Sector"].map(ZACKS_TO_SPDR).fillna("N/A")
+        if "Mapped_Theme" in stocks.columns:
+            stocks.loc[stocks["Mapped_Theme"].astype(str).str.strip() == "REITs", "Sector (SPDR)"] = "XLRE"
         stocks["Sector_Status"] = stocks["Sector (SPDR)"].map(sector_status_map).fillna("NEUTRAL")
 
     # Diverging Sub-ETF Sector Override (Option 1):
