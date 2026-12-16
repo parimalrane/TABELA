@@ -1,7 +1,7 @@
 # Thematic ETF Mapping Guide & TradingView Watchlist Protocol
 
 ## 1. Overview & TradingView Utility
-TABELA displays top-weighted, pure-play thematic ETFs directly alongside stock breadth leaders in the **THEME BREADTH ANALYSIS** terminal table and exports them deterministically into the **TRADINGVIEW WATCHLIST EXPORTS** (`###leading_ETF,...` and `###lagging_ETF,...`).
+TABELA displays top-weighted, pure-play thematic ETFs directly alongside stock breadth leaders in the **THEME BREADTH ANALYSIS** terminal table and exports them deterministically into the **TRADINGVIEW WATCHLIST EXPORTS** (`###bullish_ETF,...` and `###bearish_ETF,...`).
 
 ### Primary Purpose:
 * **Top-Down Sector Context**: Identifies the parent sector ETF (e.g. `[XLK]`, `[XLE]`, `[XLV]`, `[XLF]`, `[XLU]`, `[XLI]`, `[XLB]`, `[XLY]`, `[XLP]`, `[XLRE]`).
@@ -37,25 +37,26 @@ When rendering rows in the Theme Breadth table or assigning stocks to TradingVie
 
 ## 3. TradingView Watchlist Export Rules
 The TradingView export engine enforces strict quantitative rules:
-1. **All Active Table ETFs Included**: Every ETF displayed in the Theme Breadth Analysis table is extracted (both primary and secondary tokens).
-2. **Individual Multi-Timeframe Scoring vs SPY (Tide & Wave Framework)**: Every ETF is scored individually against `SPY` using the institutional Tide & Wave weights ($60\%\text{ 1M (Tide)} + 30\%\text{ 1W (Wave)} + 10\%\text{ 1D (Ripple/Confirmation)}$). Fast rotations are captured immediately while filtering out single-day whipsaws.
-3. **Dual-Gate Structural Health Filter (Strict Fibonacci Golden Ratio Position)**:
-   - **Leading ETF Gate (Long Header `###leading_ETF,`)**: An ETF must be outperforming `SPY` ($\text{Relative Score} \ge 0.0\%$) **AND** holding the upper Fibonacci tier of its annual range ($\text{52W Range} \ge 61.8\%$, strict Golden Ratio). This prevents defensive, counter-trend cushions near 52-week lows (e.g., `VOX`) and range-bound chop (e.g., `KRE` at $50.5\%$, `XHB` at $41.0\%$) from masquerading as market leaders.
-   - **Lagging ETF Gate (Short Header `###lagging_ETF,`)**: An ETF must be underperforming `SPY` ($\text{Relative Score} < 0.0\%$) **AND** breaking down below the lower Fibonacci Golden Ratio ($\text{52W Range} \le 38.2\%$). This prevents routine pullbacks in secular bull uptrends (e.g., `CLOU`, `SKYY`, `IGV`) from triggering premature short watches.
-   - **Neutral Golden Pocket ($38.2\% - 61.8\%$)**: ETFs with conflicting signals or trapped in middle consolidations are excluded from both watchlists ("ignore the middle mess").
-   - ETFs without pricing data in the input files (e.g., unpriced or defunct funds) are excluded.
-4. **Actionable 1:1 Header Filter (Active Stock Pruning)**:
-   - To keep TradingView watchlists completely actionable and avoid opening empty charts, an ETF is printed in `###leading_ETF,` or `###lagging_ETF,` **only if it has at least 1 qualified stock candidate** in its bucket below.
-   - Secondary ETFs (e.g., `SOXX`, `IAK`, `IBB`) and themes where zero stocks passed institutional filters are pruned from the header. Every ETF in the header has a direct, actionable stock bucket below it.
-5. **Mutual Exclusion**: An ETF can appear in `leading_ETF` OR `lagging_ETF`, never both.
-6. **Single Stock Granularity**: Each stock candidate appears **once**, under its most granular active thematic ETF (primary pure-play preferred). Secondary ETFs do not duplicate stock rows.
-7. **Mapped Primary ETF Fallback (Zero Vanished Stocks)**: If a screened Long or Short stock belongs to a theme whose ETF did not clear the strict `61.8%` / `38.2%` header gate (e.g., `FDN` or `IGV`), the ETF is kept out of `###leading_ETF,` / `###lagging_ETF,`, while the stocks are still exported under their mapped primary ETF bucket (e.g., `###FDN,...`, `###IGV,...`). Only stocks with no mapped ETF anywhere fall into `###Unassigned_Long,` / `###Unassigned_Short,`.
-8. **Daily ETF Delta Lines**: At the bottom of the TradingView export, TABELA compares today's active `###leading_ETF,` and `###lagging_ETF,` headers against the prior day's scan report and prints:
-   - `###New_Leading_ETF,` — ETFs newly added to today's active leading header
-   - `###New_Lagging_ETF,` — ETFs newly added to today's active lagging header
-   - `###Dropped_Leading_ETF,` — ETFs dropped from yesterday's leading header
-   - `###Dropped_Lagging_ETF,` — ETFs dropped from yesterday's lagging header
-9. **Diverging Sub-ETF Sector Override**: Dedicated sub-ETFs distinct from their parent SPDR (`CIBR`/`BUG` vs `XLK`, `TAN` vs `XLE`) that independently clear the strict `61.8%` / `38.2%` Fibonacci gate override conflicting broad SPDR sector blocks (`LAGGING` on Long, `LEADING` on Short).
+1. **All Active Table ETFs Included**: Every ETF displayed in the Theme Breadth Analysis table is extracted (both primary and secondary tokens), enforcing a `$500M+` institutional AUM liquidity floor when `ETF.csv` is present.
+2. **Individual Multi-Timeframe Scoring vs SPY**: Every ETF is scored individually against `SPY` using the unified intermediate weights ($40\%\text{ 1M} + 40\%\text{ 3M} + 20\%\text{ 1W}$, `0%` 1D noise). When `ETF.csv` is absent, TABELA stays 100% offline and computes synthetic cap-weighted ETF metrics from `stocks.csv`.
+3. **Triple-Gate Structural Health Filter (Relative + Absolute Momentum + Fibonacci 52W Range)**:
+   - **Leading ETF Gate**: Outperforming `SPY` ($\text{Rel} \ge 0\%$) **AND** positive absolute trend ($\text{Abs} > 0\%$) **AND** $\text{52W Range} \ge 61.8\%$.
+   - **Lagging ETF Gate**: Underperforming `SPY` ($\text{Rel} < 0\%$) **AND** negative absolute trend ($\text{Abs} < 0\%$) **AND** $\text{52W Range} \le 42.0\%$.
+   - **Neutral Pocket ($42.0\% - 61.8\%$)**: ETFs in middle consolidations do not qualify as Leading/Lagging ETFs.
+4. **Full 1:1 Header Index (`###bullish_ETF,` / `###bearish_ETF,`)**:
+   - The first line of each watchlist lists **every active section ETF** underneath (strict Leading/Lagging ETFs first, followed by Solo Leader / fallback section ETFs like `IHI`, `KBWB`, `XLI`, plus `Unassigned_Long` / `Unassigned_Short` when non-empty) so you can scan the full table of contents at the top before drilling into each labeled section (`###XBI | Biotech,...`, `###SMH | Semiconductors,...`).
+5. **Mutual Exclusion & Divergence Radar**:
+   - An ETF can appear in Bullish OR Bearish, never both.
+   - Bullish counter-trend Apex Outliers whose ETF is on the Bearish side (e.g. `LSCC` vs Bearish `SMH`) route to `###Unassigned_Long,`.
+   - Bearish Stage 4 breakdowns inside a currently Bullish ETF route to `###Unassigned_Short,` and automatically trigger a `[DIVERGENCE RADAR]` summary (`1–2` = isolated blowup; `3+` in one Bullish ETF = early distribution/rotation warning).
+6. **Daily ETF Delta Lines**: At the bottom of the TradingView export, TABELA compares today's `###bullish_ETF,` and `###bearish_ETF,` headers against the prior day's scan report and prints:
+   - `###New_Bullish_ETF,` / `###New_Bearish_ETF,`
+   - `###Dropped_Bullish_ETF,` / `###Dropped_Bearish_ETF,`
+7. **Key Mapping Corrections (Dec 15–16, 2026)**:
+   - `Diagnostics` $\rightarrow$ `Biotech` (`XBI, IBB`) instead of `Medical Devices` (`IHI`), as 7/8 constituents (`CDNA`, `ADPT`, `GH`, `NEO`, `NTRA`, `VCYT`, `ILMN`) are molecular/genomic biotech.
+   - `REITs` routed to `XLRE` instead of Zacks' `"Finance"` (`XLF`).
+   - `Steel Production`, `Materials/Metals`, `Chemicals` $\rightarrow$ `Materials/Metals` (`XME, PICK`); `Solar Infrastructure` / `Alternative Energy` $\rightarrow$ `Solar Infrastructure` (`TAN`); `Leisure and Entertainment` $\rightarrow$ `Leisure and Entertainment` (`XLY`).
+   - Updated pure-play ETFs: `CIBR, HACK` (Cybersecurity), `SKYY` (Cloud), `IBIT, ARKF` (Digital Assets), `KBWB` (Banking), `IAI` (Brokers/Capital Markets), `XME, PICK` (Materials/Metals), `XLY` (Leisure/Restaurants/Auto Tech).
 
 ---
 

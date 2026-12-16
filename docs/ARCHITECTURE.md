@@ -204,10 +204,10 @@ Produces:
   - Long Universe (Screened Stage 2 Institutional Leaders)
   - Short Universe (Screened Stage 4 Breakdown Candidates)
 * TradingView Watchlist Exports:
-  - `TRADINGVIEW WATCHLIST : BULLISH`: Filtered by Dual-Gate Structural Health (`RS >= 0%` vs SPY AND `52W Range >= 50%`) with Actionable 1:1 Pruning ($\ge 1$ stock required), generating `###leading_ETF,...` header with granular ETF stock buckets (`###XBI,...`, `###XRT,...`). Disqualifies low-range defensive assets (e.g. `VOX`) and empty secondary ETFs.
-  - `TRADINGVIEW WATCHLIST : BEARISH`: Filtered by Dual-Gate Structural Health (`RS < 0%` vs SPY AND `52W Range <= 50%`) with Actionable 1:1 Pruning ($\ge 1$ stock required), generating `###lagging_ETF,...` header with granular ETF stock buckets (`###SMH,...`, `###COPX,...`). Disqualifies high-range pullbacks in bull markets (e.g. `CLOU`, `SKYY`, `IGV`) and empty secondary ETFs.
-  - Neutral Zone: Assets with conflicting signals are cleanly dropped from both watchlists.
-  - Dropped Watchlists: `###Dropped_Leading_ETF,...` and `###Dropped_Lagging_ETF,...`.
+  - `TRADINGVIEW WATCHLIST : BULLISH`: Full index header `###bullish_ETF,...` listing all active bullish section ETFs (plus `Unassigned_Long` when present), followed by granular labeled buckets (`###XBI | Biotech,...`, `###CIBR | Cybersecurity,...`, `###IHI | Medical Devices,...`, `###Unassigned_Long,...`).
+  - `TRADINGVIEW WATCHLIST : BEARISH`: Full index header `###bearish_ETF,...` listing all active bearish section ETFs (plus `Unassigned_Short` when present), followed by granular labeled buckets (`###SMH | Semiconductors,...`, `###COPX | Copper Mining,...`, etc.).
+  - Divergence Radar (`[DIVERGENCE RADAR]`): Whenever `###Unassigned_Short` is non-empty (Stage 4 breakdowns inside currently Bullish ETFs), prints a grouped breakdown flagging `1–2` as isolated blowups and `3+` in one Bullish ETF as an early distribution/rotation warning.
+  - Daily ETF Rotation Deltas: `###New_Bullish_ETF,`, `###New_Bearish_ETF,`, `###Dropped_Bullish_ETF,`, and `###Dropped_Bearish_ETF,`.
 * File Captures & Ledgers:
   - Daily report captures in `market_data/daily_reports/YYYY-MM/YYYY-MM-DD.txt`
   - Dropped candidate audit ledger in `market_data/dropped_list/dropped_history.csv`
@@ -372,45 +372,41 @@ TABELA employs an institutional multi-timeframe alignment engine to separate rea
                                   FINAL TRADINGVIEW WATCHLIST
 ```
 
-### 1. Multi-Timeframe Alignment (The Three Gears)
-- **1-Month Tide (60% Weight)**: The heavy institutional anchor. Ensures capital has been steadily flowing into the theme over the trailing 20–22 trading days.
-- **1-Week Wave (30% Weight)**: Intermediate directional momentum. Confirms that institutions are continuing to accumulate this week.
-- **1-Day Ripple / Early Radar (10% Weight)**: Immediate-term confirmation. Does not drive the score, but acts as an early warning radar against bull traps and rotation reversals.
+### 1. Multi-Timeframe Alignment (Intermediate Trend + Weekly Pulse)
+- **3-Month Anchor (40% Weight)** + **1-Month Tide (40% Weight)** + **1-Week Wave (20% Weight)** (`0%` 1D noise). Ensures steady institutional capital flow without single-day whipsaw.
 
 ### 2. Dual-Engine Double Confirmation (The Intersection)
 Rather than an arbitrary formula blend where a strong macro score can mask hollow stock participation, the system enforces double confirmation:
-- **Top-Down Door**: Theme must sit in the Top 20% of Macro ETF strength.
-- **Bottom-Up Door**: Constituent stocks must sit in the Top 20% of breadth ($\text{RS} \ge 75$ within $15\%$ of 52-week highs, smoothed via Bayesian shrinkage $C=10$).
-- **The Intersection**: Naturally isolates ~5 to 7 pure institutional leadership themes without arbitrary list sizing.
+- **Top-Down Door**: Theme must sit in the Top/Bottom 20% of Macro ETF strength (`40% 1M + 40% 3M + 20% 1W` vs `SPY`) with aligned absolute momentum (`> 0` Bullish, `< 0` Bearish).
+- **Bottom-Up Door**: Constituent stocks must sit in the Top/Bottom 20% of breadth ($\text{RS} \ge 75$ within $15\%$ of 52-week highs, smoothed via Bayesian shrinkage $C=10$).
+- **Offline Synthetic Stocks-Only Fallback**: When `YYYYMMDD_ETF.csv` is not provided, TABELA remains **100% offline** (never calling Yahoo Finance — see `AGENT_RULES.md` Rule 11). It computes institutional-filtered (`Market Cap >= $500M`, `Price >= $5`), capped market-cap-weighted (`25%` max single-stock weight) synthetic theme & sector returns using a top-500 cap-weighted `SPY` proxy, `% Price Change (YTD)`, macro `ETF_Theme` ranking, and granular `Mapped_Theme` sub-ETF/micro gates.
 
 ### 3. Strict Fibonacci Golden Ratio Structural Gates
-- **Bullish Floor ($\ge 61.8\%$)**: Leading themes must hold the upper Golden Ratio tier of their 52-week range. Disqualifies dead-cat bounces in damaged secular downtrends (e.g. `KRE` at 50.5%, `XHB` at 41.0%).
-- **Bearish Ceiling ($\le 38.2\%$)**: Lagging themes must break down into the lower Fibonacci basement. Disqualifies routine pullbacks in secular bull markets (e.g. `CLOU`, `SKYY`).
-- **Neutral Pocket ($38.2\% - 61.8\%$)**: Middle chop is strictly suppressed ("ignore the middle mess").
+- **Bullish Floor ($\ge 61.8\%$)**: Leading themes must hold the upper Golden Ratio tier of their 52-week range. Disqualifies dead-cat bounces in damaged secular downtrends (e.g. `IHI` at `46.1%`, `KRE` at `50.5%`, `XHB` at `41.0%`).
+- **Bearish Ceiling ($\le 42.0\%$)**: Lagging themes must break down into the lower range tier (`FIBONACCI_LAGGING_CEILING = 42.0`, allowing bear-rally short entries while disqualifying routine bull-market pullbacks).
+- **Neutral Pocket ($42.0\% - 61.8\%$)**: Middle chop is suppressed from Leading/Lagging classification.
 
-### 4. VIP Safety Valve (Emerging IPOs & Solo Leaders)
-New market shifts and high-profile IPOs (e.g., Anthropic `ANT`) often debut before Wall Street launches a dedicated ETF:
-- **Manual Whitelist (`data/unclassified_overrides.csv`)**: Allows direct elevation to Leading status.
-- **Elite RS Exception**: Stocks with $\text{RS} \ge 95$ within $15\%$ of highs and Zacks 1 or 2 pass through directly into the actionable watchlists, designated with a tilde prefix (`~ANT`).
+### 4. VIP Safety Valves (Solo Leaders, Apex Outliers & Manual Whitelist)
+- **Manual Whitelist (`data/unclassified_overrides.csv`)**: Allows direct elevation of emerging IPOs to `Leading` status (`~` prefix).
+- **Solo Leader Exemption (`THEME_EXEMPTION_ENABLED = True`)**: Captures near-ATH institutional leaders (`RS >= 95`, `52W Range >= 85%`, `Zacks 1–2`, `Price >= $10`, `Vol >= 1M` or `500K` + `$50M`/day, `Beta >= 0.8`) inside a **`LEADING` SPDR sector** whose theme is **not `Lagging`** (e.g. `~AXGN`, `~GKOS` in `XLV LEADING` while `IHI` is `Neutral`). Displayed under `Solo Leader` in `THEME BREADTH ANALYSIS`.
+- **Apex Outlier Exemption — Tier A (`APEX_OUTLIER_ENABLED = True`)**: Ultra-strict counter-trend valve (`RS >= 99`, `52W Range >= 95%`, **`Zacks == 1`**, full liquidity & beta gates) that captures top-1% near-ATH breakouts even against a `Lagging` sector/theme (e.g. `~LSCC` vs Bearish `SMH`). Displayed under `Apex Outlier` in `THEME BREADTH ANALYSIS` and `###Unassigned_Long` in TradingView so it never collides with Bearish `###SMH`.
 
 ### 5. Diverging Sub-ETF Sector Override (Long & Short Mirror)
 Broad SPDR sector gates (`BLOCKED_SECTOR_STATUSES: ["LAGGING"]` on Long, `["LEADING"]` on Short) remain active by default, **except** when a theme has its own dedicated sub-ETF (distinct from the broad SPDR itself) that independently passes the strict Fibonacci gate:
-- **Long Override (`Sub_ETF_Long_Override`)**: A `Leading` theme whose dedicated sub-ETF ($\neq$ lagging SPDR) has $\text{Rel vs SPY} > 0$ and $\text{52W Range} \ge 61.8\%$ overrides a `LAGGING` sector (e.g., Cybersecurity `CIBR`/`BUG` breaks through Semiconductor-dragged `XLK = LAGGING`, while weak Tech `SMH`/`IGV` and broad `Utilities` `XLU` remain blocked).
-- **Short Override (`Sub_ETF_Short_Override`)**: Exact mirror — a `Lagging` theme whose dedicated sub-ETF ($\neq$ leading SPDR) has $\text{Rel vs SPY} < 0$ and $\text{52W Range} \le 38.2\%$ overrides a `LEADING` sector (e.g., Solar `TAN` overriding `XLE = LEADING`).
+- **Long Override (`Sub_ETF_Long_Override`)**: A `Leading` theme whose dedicated sub-ETF ($\neq$ lagging SPDR) has $\text{Rel vs SPY} > 0$, $\text{Abs} > 0$, and $\text{52W Range} \ge 61.8\%$ overrides a `LAGGING` sector (e.g., Cybersecurity `CIBR`/`HACK` overriding `XLK = LAGGING`).
+- **Short Override (`Sub_ETF_Short_Override`)**: Exact mirror — a `Lagging` theme whose dedicated sub-ETF ($\neq$ leading SPDR) has $\text{Rel vs SPY} < 0$, $\text{Abs} < 0$, and $\text{52W Range} \le 42.0\%$ overrides a `LEADING` sector (e.g., Solar `TAN`).
+- **REITs Sector Routing**: Because Zacks lumps REITs under `"Finance"`, `pipeline.py` routes `Mapped_Theme == "REITs"` to `XLRE` instead of `XLF`.
 
-### 6. Zacks 3 Elite Exception (`^`)
-Because Zacks EPS revision ranks can lag institutional price accumulation on established leaders (e.g., `PANW`), `LONG_ENTRY["ZACKS_3_EXCEPTION_ENABLED"] = True` permits Zacks Rank 3 stocks **only** when they pass all strict guardrails:
-- `Leading` theme + Sector / Diverging Sub-ETF Gate
-- Top 5% relative strength (`RS_Rating >= 95.0`)
-- Strong Zacks Growth Style Score (`A`, `B`, or `C`)
-- Upper-half 52W range (`>= 50.0%`), Price $\ge \$10$, Liquidity $\ge 1\text{M}$ (or dollar-volume exception)
-- Visually tagged with a caret prefix (`^PANW`) in the Long Universe table.
+### 6. Zacks 3 Exceptions (`^`) & Beta / Liquidity Guardrails
+- **Long Zacks 3 Elite (`^`)**: Permits `Zacks 3` in `Leading` themes when `RS_Rating >= 95.0`, **1M Zacks Rank Change `>= 0`** (blocks downgrades), `52W Range >= 50.0%`, `Price >= $10`, `Vol >= 1M` (or `500K` + `$50M`/day dollar volume), and `Beta >= 0.8` (or `RS >= 85` bypass).
+- **Short Zacks 3 Breakdown (`^`)**: Permits `Zacks 3` in `Lagging` themes when **1M Zacks Rank Change `<= 0`** (blocks upgrades) and (`Short_RS <= 25` OR `>= 30%` off 52W High), with `Price >= $10`, `Vol >= 1M`, `Beta >= 0.8`.
 
-### 7. Terminal Presentation Standards
-- **Stateless Structural Breadth (`[2] STRUCTURAL BREADTH`)**: Pure-number aligned table (`Category | Breakdown | Metric | Share`) with zero subjective status tags or multi-day clutter.
-- **Theme Breadth Tier Clarity**: `Micro Leader` / `Micro Lagging` is reserved strictly for themes promoted by `micro_theme_engine.py` (matching `[ML]` / `[MLg]` 1:1 in the stock tables). Bottom-Up leaders/laggards whose macro parent is Neutral display `Leading (BU)` / `Lagging (BU)`.
-- **Dual 52-Week Distance Columns**: Both **1. LONG UNIVERSE** (`RS`) and **2. SHORT UNIVERSE** (`Sh_RS`) display both **`52H %`** (distance from 52W High) and **`52L %`** (distance from 52W Low) side by side.
-- **TradingView Watchlists & Daily ETF Deltas**: Header lines (`###leading_ETF,`, `###lagging_ETF,`) enforce strict Fibonacci `61.8%` / `38.2%` thresholds from `config.py`. Screened stocks whose theme ETF didn't clear the header gate still group under their mapped primary ETF (`###FDN,...`, `###IGV,...`) so zero candidates vanish. Daily rotation delta lines (`###New_Leading_ETF,`, `###New_Lagging_ETF,`, `###Dropped_Leading_ETF,`, `###Dropped_Lagging_ETF,`) track day-over-day header additions and drops.
+### 7. Terminal Presentation Standards & Companion Tools
+- **Stateless Structural Breadth (`[2] STRUCTURAL BREADTH`)**: Pure-number aligned table (`Category | Breakdown | Metric | Share`) plus Macro Weather & Tape Read.
+- **Theme Breadth Tier Clarity**: `Micro Leader` / `Micro Lagging` is reserved for themes promoted by `micro_theme_engine.py`; Bottom-Up leaders/laggards display `Leading (BU)` / `Lagging (BU)`; `Is_Theme_Exempt` longs display at the bottom of `LEADING / BULLISH THEMES` as `Solo Leader` or `Apex Outlier` with `~` prefixes so 100% of Long Watchlist stocks are visible.
+- **TradingView Watchlists & Daily Deltas**: Headers (`###bullish_ETF,`, `###bearish_ETF,`) serve as a complete 1:1 index of all active sections below (including `Unassigned_Long` / `Unassigned_Short` when present). When `###Unassigned_Short` triggers, a `[DIVERGENCE RADAR]` legend highlights isolated blowups (`1–2`) vs early rotation warnings (`3+` in one Bullish ETF). Daily rotation delta lines (`###New_Bullish_ETF,`, `###New_Bearish_ETF,`, `###Dropped_Bullish_ETF,`, `###Dropped_Bearish_ETF,`) track day-over-day changes.
+- **Portfolio Review (`scripts/review_holdings.py`)**: Cross-checks open holdings and scanner hits against the latest TABELA daily report (`###bullish_ETF` / `###bearish_ETF`, themes, sectors, Zacks, RS).
+- **Standalone ASTA Technical Scanner (`scanner/scanner.py` / `scanner.bat`)**: Separate technical screener (`Bullish_TS_Daily`, `Bullish_TS_Hourly`, `BBC`, `Bullish_Catalyst`) with Yahoo Finance OHLCV cache (strictly separate from TABELA's offline Zacks-CSV pipeline), NaN-row protection on `SPY`, completeness-verified cache sync, and automatic TABELA theme alignment review.
 
 ---
 
