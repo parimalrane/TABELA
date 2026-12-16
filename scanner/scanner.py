@@ -324,13 +324,26 @@ def sync_market_cache(tickers: list[str], ts_eligible: set, latest_market_date: 
     ]
 
     stale_tickers = []
-    if latest_market_date and meta.get("last_synced_date") != latest_market_date:
+    if latest_market_date:
         skip_set = set(missing_ts) | set(missing_cat)
+        cached_eligible = 0
+        actual_stale = []
         for t in tickers:
             if t not in skip_set and t in cache and not cache[t].empty:
+                cached_eligible += 1
                 last_dt = cache[t].index[-1].strftime("%Y%m%d")
                 if last_dt < latest_market_date:
-                    stale_tickers.append(t)
+                    actual_stale.append(t)
+
+        stale_ratio = (len(actual_stale) / cached_eligible) if cached_eligible else 0.0
+        if meta.get("last_synced_date") != latest_market_date:
+            stale_tickers = actual_stale
+        elif stale_ratio > 0.05:
+            print(
+                f"Cache incomplete for {latest_market_date} "
+                f"({len(actual_stale)}/{cached_eligible} cached stocks stale) — resuming sync..."
+            )
+            stale_tickers = actual_stale
 
     new_ignored = set()
 
@@ -380,7 +393,7 @@ def sync_market_cache(tickers: list[str], ts_eligible: set, latest_market_date: 
     # 3. Bulk 5d delta ONLY for stale cached tickers (once per trading day)
     if stale_tickers:
         print(f"Fetching 5d delta in bulk for {len(stale_tickers)} cached stocks...")
-        chunk_size = 500
+        chunk_size = 200
         for i in range(0, len(stale_tickers), chunk_size):
             chunk = stale_tickers[i : i + chunk_size]
             try:
@@ -395,16 +408,36 @@ def sync_market_cache(tickers: list[str], ts_eligible: set, latest_market_date: 
                         keep = max_bars if t in ts_eligible else CATALYST_HISTORY_BARS
                         cache[t] = merged.dropna(subset=["Close"]).tail(keep)
                         cache_dirty = True
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"  [Chunk {i // chunk_size + 1} delta error: {e}]")
 
     if not missing_ts and not missing_cat and not stale_tickers:
         print("Local cache is up-to-date. Zero stock API calls needed.")
 
     meta_dirty = False
-    if latest_market_date and meta.get("last_synced_date") != latest_market_date:
-        meta["last_synced_date"] = latest_market_date
-        meta_dirty = True
+    if latest_market_date:
+        post_cached = 0
+        post_stale = 0
+        for t in tickers:
+            df_t = cache.get(t)
+            if df_t is not None and not df_t.empty:
+                post_cached += 1
+                if df_t.index[-1].strftime("%Y%m%d") < latest_market_date:
+                    post_stale += 1
+
+        sync_complete = post_cached > 0 and (post_stale / post_cached) <= 0.05
+        if sync_complete:
+            if meta.get("last_synced_date") != latest_market_date:
+                meta["last_synced_date"] = latest_market_date
+                meta_dirty = True
+        else:
+            if meta.get("last_synced_date") == latest_market_date:
+                meta["last_synced_date"] = None
+                meta_dirty = True
+            print(
+                f"Warning: {post_stale}/{post_cached} cached stocks still behind {latest_market_date}. "
+                "Cache not marked up-to-date; next run will retry."
+            )
     if len(full_history_checked) != len(meta.get("full_history_checked", [])):
         meta["full_history_checked"] = sorted(full_history_checked)
         meta_dirty = True
@@ -637,6 +670,17 @@ def run_scan():
         print(f"Market date check failed ({e}). Running offline from local cache...")
 
     cache = sync_market_cache(tickers, ts_eligible, latest_market_date)
+
+    if latest_market_date:
+        fresh_total = sum(
+            1 for t in tickers
+            if t in cache and not cache[t].empty and cache[t].index[-1].strftime("%Y%m%d") == latest_market_date
+        )
+        fresh_ts = sum(
+            1 for t in ts_eligible
+            if t in cache and not cache[t].empty and cache[t].index[-1].strftime("%Y%m%d") == latest_market_date
+        )
+        print(f"Coverage for {latest_market_date}: TS {fresh_ts}/{len(ts_eligible)} | Total {fresh_total}/{len(tickers)}")
 
     all_matches = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
