@@ -1232,6 +1232,38 @@ def print_daily_scan(
             else:
                 target_lines.append(" " * prefix_len + line)
 
+    # Append Solo Leader / Apex Outlier stocks (Is_Theme_Exempt) so 100% of Long Watchlist is visible
+    if long_candidates is not None and not long_candidates.empty and "Is_Theme_Exempt" in long_candidates.columns:
+        exempt_longs = long_candidates[long_candidates["Is_Theme_Exempt"].fillna(False).astype(bool)]
+        if not exempt_longs.empty:
+            for m_th, grp in exempt_longs.groupby("Mapped_Theme", sort=False):
+                m_th_str = str(m_th).strip()
+                p_th_str = THEME_TRANSLATION.get(m_th_str, m_th_str)
+                th_cls_ex = str(grp["Theme_Class"].iloc[0]) if "Theme_Class" in grp.columns else "Neutral"
+                tier_lbl = "Apex Outlier" if th_cls_ex == "Lagging" else "Solo Leader"
+                macro = (p_th_str[:14] + "..") if len(p_th_str) > 16 else p_th_str.ljust(16)
+                micro = (m_th_str[:22] + "..") if len(m_th_str) > 24 else m_th_str.ljust(24)
+                rt_col = tier_lbl.ljust(18)
+                etfs_val = THEME_ETF_MAPPING.get(m_th_str) or THEME_ETF_MAPPING.get(p_th_str, "")
+                etfs_col = (etfs_val[:16] + "..") if len(etfs_val) > 18 else etfs_val.ljust(18)
+                prefix = f"{macro} {micro} {rt_col} {etfs_col} "
+                prefix_len = len(prefix)
+                tkrs = [
+                    "~" + str(t).replace("*", "").replace("~", "").strip().upper()
+                    for t in grp["Ticker"].tolist()
+                ]
+                wrapped = textwrap.wrap(
+                    ", ".join(tkrs),
+                    width=max(35, 120 - prefix_len),
+                    break_long_words=False,
+                    break_on_hyphens=False,
+                )
+                for i, line in enumerate(wrapped):
+                    if i == 0:
+                        leading_lines.append(f"{prefix}{line}")
+                    else:
+                        leading_lines.append(" " * prefix_len + line)
+
     col_hdr = f"{'Macro Theme':<16} {'Micro Theme':<24} {'Rank / Tier':<18} {'ETFs':<18} {'Stocks'}"
     col_rule = "-" * 115
 
