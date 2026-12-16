@@ -30,7 +30,7 @@ MACD_HOOK_COMPRESSION = 0.25
 # -----------------------------------------------------
 STRATEGIES = {
     "Bullish_TS_Daily": True,
-    "Bullish_TS_Hourly": True,
+    "Bullish_TS_Hourly": False,
     "BBC": True,
     "Bullish_Catalyst": True,
 }
