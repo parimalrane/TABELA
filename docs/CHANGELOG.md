@@ -15,6 +15,10 @@ All notable architecture, screening, mapping, scanner, and presentation changes 
 ### Stock Theme Mappings (`data/stock_theme_mapping.csv`)
 - Added **`CVLT` $\rightarrow$ `Cybersecurity`** (CommVault Systems — now live in `###CIBR | Cybersecurity`), **`QNT` $\rightarrow$ `Quantum Computing`** (Quantinuum Inc.), and **`MMED` $\rightarrow$ `Medical Devices`** (MiniMed Group, Inc.).
 
+### Early-Leader Detection & Rotation Radar (`config/config.py`, `lifecycle/watchlist_engine.py`, `reporting/presentation_engine.py`)
+- **Option B Solo Leader Valve**: Expanded `THEME_EXEMPTION` to `Sector_Status.isin(["LEADING", "IMPROVING"])` (keeping `Theme_Class != "Lagging"`), with `THEME_EXEMPTION_MIN_RS = 90.0` and `THEME_EXEMPTION_MIN_RANGE = 80.0` (`Zacks 1–2`) to capture early-rotation leaders (`ANF, FIGS, SG, SWBI, TKO, DIS, PRVA, HNGE, JAN, AHR`) ahead of theme `61.8%` confirmation.
+- **Stateless Early Rotation Radar**: Added a read-only `EARLY ROTATION RADAR (Neutral -> Improving)` line beneath `THEME BREADTH ANALYSIS` computed directly from today's single `ETF.csv` (`Rel_1W > 0`, `Rel_1M > 0`, `52W >= 45%`, and `Rel_1W > Rel_1M / 4` or `Rel_1M > Rel_3M`).
+
 ---
 
 ## 2026-12-16 — Watchlist Alignment, Solo Leader / Apex Outlier Valves & Offline Synthetic Fixes

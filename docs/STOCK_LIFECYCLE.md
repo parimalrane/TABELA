@@ -38,7 +38,7 @@ To enter the `LONG UNIVERSE (Screened Institutional Leaders)`:
 * **2. Zacks 3 Elite Exception (`^`)**:
   * `Leading` theme + Non-Lagging Sector (or Sub-ETF override) + `Zacks 3` with **1M Zacks Rank Change `>= 0`** (blocks downgrades) + `RS_Rating >= 95.0` + `52W Range >= 50.0%` + liquidity & beta gates.
 * **3. Solo Leader Exemption (`~` / `Solo Leader`)**:
-  * `Sector_Status == "LEADING"` + `Theme_Class != "Lagging"` (`Neutral`) + `RS_Rating >= 95.0` + `52W Range >= 85.0%` + `Zacks 1–2` + liquidity & beta gates (e.g. `~AXGN`, `~GKOS` in `XLV LEADING`).
+  * `Sector_Status in ["LEADING", "IMPROVING"]` + `Theme_Class != "Lagging"` (`Neutral`) + `RS_Rating >= 90.0` + `52W Range >= 80.0%` + `Zacks 1–2` + liquidity & beta gates (e.g. `~AXGN`, `~GKOS`, `~ANF`, `~FIGS`, `~HNGE`, `~JAN`, `~AHR`).
 * **4. Apex Outlier Exemption — Tier A (`~` / `Apex Outlier`)**:
   * Any Sector/Theme (including `Lagging`) + **`RS_Rating >= 99.0`** + **`52W Range >= 95.0%`** + **`Zacks == 1`** + liquidity & beta gates (e.g. `~LSCC`).
 * **Distance Columns:** Both `52H %` (distance from 52W High) and `52L %` (distance from 52W Low) are displayed side by side.
