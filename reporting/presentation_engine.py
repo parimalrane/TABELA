@@ -1288,29 +1288,6 @@ def print_daily_scan(
 
     print()
 
-    # Stateless Early Rotation Radar (Neutral -> Improving) from today's single ETF.csv
-    if theme_strength is not None and not theme_strength.empty:
-        improving_radar = []
-        for _, ts_r in theme_strength.iterrows():
-            th = str(ts_r.get("Theme", "")).strip()
-            if not th or theme_class_map.get(th) != "Neutral":
-                continue
-            etf_raw = THEME_ETF_MAPPING.get(th)
-            if not etf_raw:
-                continue
-            r3 = pd.to_numeric(ts_r.get("Rel_3M"), errors="coerce")
-            r1m = pd.to_numeric(ts_r.get("Rel_1M"), errors="coerce")
-            r1w = pd.to_numeric(ts_r.get("Rel_1W"), errors="coerce")
-            rng = pd.to_numeric(ts_r.get("52W_Range"), errors="coerce")
-            if pd.isna(r3) or pd.isna(r1m) or pd.isna(r1w) or pd.isna(rng):
-                continue
-            if r1w > 0 and r1m > 0 and rng >= 45.0 and (r1w > (r1m / 4.0) or r1m > r3):
-                etf_clean = re.sub(r"\[.*?\]", "", str(etf_raw)).strip().split(",")[0].strip()
-                improving_radar.append(f"{th} ({etf_clean})" if etf_clean else th)
-        if improving_radar:
-            print("EARLY ROTATION RADAR (Neutral -> Improving): " + ", ".join(improving_radar))
-            print()
-
     print("\n\n")
 
     ZACKS_TO_SPDR = {
