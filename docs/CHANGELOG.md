@@ -1,7 +1,19 @@
 # TABELA — Change Log
-**Last Updated:** December 16, 2026
+**Last Updated:** December 17, 2026
 
 All notable architecture, screening, mapping, scanner, and presentation changes since the December 1, 2026 documentation baseline.
+
+---
+
+## 2026-12-17 — Tide / Wave / Ripple Weight Unification & Ticker Mapping Fixes
+
+### Unified Tide / Wave / Ripple Weights (`config/config.py`, `reporting/presentation_engine.py`)
+- **`SECTOR_COMPOSITE_WEIGHTS`**: Updated from `25% 1W / 25% 1M / 25% 3M / 25% YTD` (which silently fell back to stale `Performance 1Y (%)` in `ETF.csv`) to **`60% 3M (Tide) + 30% 1M (Wave) + 10% 1W (Ripple)`** (`0%` YTD/1Y). Eliminated stale 1-year distortion that propped crashing `XLE` (`-9%` 1W / `-10%` 1M / `-10%` 3M) to `#4` and dragged outperforming `XLY` (`+3.1%` 3M) into `#9 LAGGING`.
+- **`THEME_STRENGTH_CONFIG["PERIOD_WEIGHTS"]`**: Unified to **`60% 3M (Tide) + 30% 1M (Wave) + 10% 1W (Ripple)`** (`0%` 1D noise) so Sectors and Top-Down Themes share the exact same Tide-anchored math.
+- **`reporting/presentation_engine.py`**: Replaced hardcoded `etf_weights` (`0.2/0.4/0.4`) with dynamic lookup from `THEME_STRENGTH_CONFIG["PERIOD_WEIGHTS"]`.
+
+### Stock Theme Mappings (`data/stock_theme_mapping.csv`)
+- Added **`CVLT` $\rightarrow$ `Cybersecurity`** (CommVault Systems — now live in `###CIBR | Cybersecurity`), **`QNT` $\rightarrow$ `Quantum Computing`** (Quantinuum Inc.), and **`MMED` $\rightarrow$ `Medical Devices`** (MiniMed Group, Inc.).
 
 ---
 

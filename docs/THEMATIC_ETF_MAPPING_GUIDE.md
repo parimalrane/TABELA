@@ -38,7 +38,7 @@ When rendering rows in the Theme Breadth table or assigning stocks to TradingVie
 ## 3. TradingView Watchlist Export Rules
 The TradingView export engine enforces strict quantitative rules:
 1. **All Active Table ETFs Included**: Every ETF displayed in the Theme Breadth Analysis table is extracted (both primary and secondary tokens), enforcing a `$500M+` institutional AUM liquidity floor when `ETF.csv` is present.
-2. **Individual Multi-Timeframe Scoring vs SPY**: Every ETF is scored individually against `SPY` using the unified intermediate weights ($40\%\text{ 1M} + 40\%\text{ 3M} + 20\%\text{ 1W}$, `0%` 1D noise). When `ETF.csv` is absent, TABELA stays 100% offline and computes synthetic cap-weighted ETF metrics from `stocks.csv`.
+2. **Individual Multi-Timeframe Scoring vs SPY (Tide / Wave / Ripple)**: Every ETF is scored individually against `SPY` directly from `THEME_STRENGTH_CONFIG["PERIOD_WEIGHTS"]` ($60\%\text{ 3M (Tide)} + 30\%\text{ 1M (Wave)} + 10\%\text{ 1W (Ripple)}$, `0%` 1D noise). When `ETF.csv` is absent, TABELA stays 100% offline and computes synthetic cap-weighted ETF metrics from `stocks.csv`.
 3. **Triple-Gate Structural Health Filter (Relative + Absolute Momentum + Fibonacci 52W Range)**:
    - **Leading ETF Gate**: Outperforming `SPY` ($\text{Rel} \ge 0\%$) **AND** positive absolute trend ($\text{Abs} > 0\%$) **AND** $\text{52W Range} \ge 61.8\%$.
    - **Lagging ETF Gate**: Underperforming `SPY` ($\text{Rel} < 0\%$) **AND** negative absolute trend ($\text{Abs} < 0\%$) **AND** $\text{52W Range} \le 42.0\%$.

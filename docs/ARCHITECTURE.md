@@ -372,12 +372,12 @@ TABELA employs an institutional multi-timeframe alignment engine to separate rea
                                   FINAL TRADINGVIEW WATCHLIST
 ```
 
-### 1. Multi-Timeframe Alignment (Intermediate Trend + Weekly Pulse)
-- **3-Month Anchor (40% Weight)** + **1-Month Tide (40% Weight)** + **1-Week Wave (20% Weight)** (`0%` 1D noise). Ensures steady institutional capital flow without single-day whipsaw.
+### 1. Multi-Timeframe Alignment (Tide / Wave / Ripple)
+- **3-Month Tide (60% Weight)** + **1-Month Wave (30% Weight)** + **1-Week Ripple (10% Weight)** (`0%` 1D noise, `0%` stale 1Y/YTD). Unified across `SECTOR_COMPOSITE_WEIGHTS`, `THEME_STRENGTH_CONFIG["PERIOD_WEIGHTS"]`, and `presentation_engine.py` ETF scoring so healthy 1M Wave pullbacks inside strong 3M Tides stay `Leading` while broken Tides (like `XLE`) rotate immediately to `Lagging`.
 
 ### 2. Dual-Engine Double Confirmation (The Intersection)
 Rather than an arbitrary formula blend where a strong macro score can mask hollow stock participation, the system enforces double confirmation:
-- **Top-Down Door**: Theme must sit in the Top/Bottom 20% of Macro ETF strength (`40% 1M + 40% 3M + 20% 1W` vs `SPY`) with aligned absolute momentum (`> 0` Bullish, `< 0` Bearish).
+- **Top-Down Door**: Theme must sit in the Top/Bottom 20% of Macro ETF strength (`60% 3M + 30% 1M + 10% 1W` vs `SPY`) with aligned absolute momentum (`> 0` Bullish, `< 0` Bearish).
 - **Bottom-Up Door**: Constituent stocks must sit in the Top/Bottom 20% of breadth ($\text{RS} \ge 75$ within $15\%$ of 52-week highs, smoothed via Bayesian shrinkage $C=10$).
 - **Offline Synthetic Stocks-Only Fallback**: When `YYYYMMDD_ETF.csv` is not provided, TABELA remains **100% offline** (never calling Yahoo Finance — see `AGENT_RULES.md` Rule 11). It computes institutional-filtered (`Market Cap >= $500M`, `Price >= $5`), capped market-cap-weighted (`25%` max single-stock weight) synthetic theme & sector returns using a top-500 cap-weighted `SPY` proxy, `% Price Change (YTD)`, macro `ETF_Theme` ranking, and granular `Mapped_Theme` sub-ETF/micro gates.
 

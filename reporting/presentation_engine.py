@@ -1632,7 +1632,10 @@ def print_daily_scan(
         etf_pricing_df['Ticker_clean'] = etf_pricing_df['Ticker'].astype(str).str.strip().str.upper()
         etf_pricing_lookup = etf_pricing_df.set_index('Ticker_clean')
 
-        etf_weights = {'Performance 1W (%)': 0.2, 'Performance 1M (%)': 0.4, 'Performance 3M (%)': 0.4}
+        _cfg_weights = theme_strength_settings.get("period_weights", {}) if theme_strength_settings else {}
+        etf_weights = {p: float(w) for p, w in _cfg_weights.items() if w and float(w) > 0}
+        if not etf_weights:
+            etf_weights = {'Performance 3M (%)': 0.6, 'Performance 1M (%)': 0.3, 'Performance 1W (%)': 0.1}
 
         def _clean_pct_val(v):
             v_str = str(v).replace('%', '').replace('$', '').replace(',', '').strip()
