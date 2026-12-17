@@ -118,15 +118,15 @@ def build_long_watchlist(stocks, registry=None):
     if new_elite_mask.any():
         stocks_clean.loc[new_elite_mask, "Is_Elite_Exception"] = True
 
-    # Independent Leader Theme Exemption (Safety Valve against neutral themes in LEADING sectors):
-    # LEADING Sector + Non-Lagging Theme + Exceptional RS (>= 95.0), Range >= 85%, Zacks 1-2
+    # Independent Leader Theme Exemption (Early-Leader Valve for neutral themes in LEADING/IMPROVING sectors):
+    # LEADING/IMPROVING Sector + Non-Lagging Theme + RS >= 90.0, Range >= 80%, Zacks 1-2
     theme_exemption_enabled = LONG_ENTRY.get("THEME_EXEMPTION_ENABLED", True)
-    theme_exempt_min_rs = LONG_ENTRY.get("THEME_EXEMPTION_MIN_RS", 95.0)
-    theme_exempt_min_range = LONG_ENTRY.get("THEME_EXEMPTION_MIN_RANGE", 85.0)
+    theme_exempt_min_rs = LONG_ENTRY.get("THEME_EXEMPTION_MIN_RS", 90.0)
+    theme_exempt_min_range = LONG_ENTRY.get("THEME_EXEMPTION_MIN_RANGE", 80.0)
     theme_exempt_zacks = LONG_ENTRY.get("THEME_EXEMPTION_ALLOWED_ZACKS", [1, 2])
 
     leading_sector_ok = (
-        (stocks_clean["Sector_Status"] == "LEADING")
+        stocks_clean["Sector_Status"].isin(["LEADING", "IMPROVING"])
         if "Sector_Status" in stocks_clean.columns
         else pd.Series(False, index=stocks_clean.index)
     )
