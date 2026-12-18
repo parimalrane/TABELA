@@ -1386,6 +1386,9 @@ def print_daily_scan(
     if "Is_Theme_Exempt" in long_candidates_df.columns:
         is_exempt = long_candidates_df["Is_Theme_Exempt"].reindex(display_df.index).fillna(False)
         display_df.loc[is_exempt, "Ticker"] = "*" + display_df.loc[is_exempt, "Ticker"]
+        display_df["Is_Theme_Exempt"] = is_exempt.astype(bool)
+    else:
+        display_df["Is_Theme_Exempt"] = False
 
     if "Micro_Tier" in long_candidates_df.columns:
         display_df["Micro_Tier"] = long_candidates_df["Micro_Tier"].reindex(display_df.index).fillna("")
@@ -1746,6 +1749,11 @@ def print_daily_scan(
             tkr = str(row.get('Ticker', '')).replace('*', '').replace('~', '').replace('^', '').replace('+', '').strip().upper()
             if not tkr:
                 continue
+            # Solo Leaders / Apex Outliers in non-Leading themes go to Unassigned_Long (never crown a Neutral ETF)
+            if bool(row.get('Is_Theme_Exempt', False)) and str(row.get('Theme_Class', '')).strip() != 'Leading':
+                if tkr not in unassigned_long_stocks:
+                    unassigned_long_stocks.append(tkr)
+                continue
             micro_theme = str(row.get('Mapped_Theme', '')).strip()
             macro_theme = THEME_TRANSLATION.get(micro_theme, micro_theme)
             target_etf = None
@@ -1816,6 +1824,13 @@ def print_daily_scan(
             else:
                 if tkr not in unassigned_long_stocks:
                     unassigned_long_stocks.append(tkr)
+
+    # Require >= 2 stocks to form a Bullish ETF bucket (single-stock hits route to Unassigned_Long)
+    for _etf in [e for e, s in leading_etf_stocks.items() if len(s) < 2]:
+        for _s in leading_etf_stocks.pop(_etf, []):
+            if _s not in unassigned_long_stocks:
+                unassigned_long_stocks.append(_s)
+        leading_etf_companions.pop(_etf, None)
 
     lagging_etf_stocks = {}
     lagging_etf_companions = {}
@@ -1906,6 +1921,27 @@ def print_daily_scan(
                     unassigned_short_stocks.append(tkr)
                     if not any(tkr in v for v in unassigned_short_conflicts.values()):
                         unassigned_short_conflicts.setdefault("Unmapped", []).append(tkr)
+
+    # Conflicted Bullish ETF Neutralization:
+    # If a Bullish ETF has >= 3 Stage 4 breakdown shorts AND more shorts than longs,
+    # neutralize the ETF (drop from bullish_ETF, route its longs to Unassigned_Long).
+    for _c_etf in list(leading_etf_stocks.keys()):
+        _n_shorts = len(unassigned_short_conflicts.get(_c_etf, []))
+        _n_longs = len(leading_etf_stocks.get(_c_etf, []))
+        if _n_shorts >= 3 and _n_shorts > _n_longs:
+            for _s in leading_etf_stocks.pop(_c_etf, []):
+                if _s not in unassigned_long_stocks:
+                    unassigned_long_stocks.append(_s)
+            leading_etf_companions.pop(_c_etf, None)
+            if _c_etf in leading_etfs:
+                leading_etfs.remove(_c_etf)
+
+    # Require >= 2 stocks to form a Bearish ETF bucket (single-stock hits route to Unassigned_Short)
+    for _etf in [e for e, s in lagging_etf_stocks.items() if len(s) < 2]:
+        for _s in lagging_etf_stocks.pop(_etf, []):
+            if _s not in unassigned_short_stocks:
+                unassigned_short_stocks.append(_s)
+        lagging_etf_companions.pop(_etf, None)
 
     # Active ETF filter: Only include ETFs in ###leading_ETF / ###lagging_ETF if they cleared the ETF dual-gate
     # (when ETF.csv pricing is available). In stocks-only mode (no etf_rel_score_map), include active buckets.
@@ -2039,17 +2075,18 @@ def print_daily_scan(
             print(_format_tv_bucket(etf, stks, lagging_etf_companions, lag_section_etfs))
     if unassigned_short_stocks:
         print('###Unassigned_Short,' + ','.join(unassigned_short_stocks) + ',')
-        print()
-        print('[DIVERGENCE RADAR] ###Unassigned_Short = Stage 4 breakdowns inside currently Bullish ETFs:')
-        for _cetf, _ctkrs in sorted(unassigned_short_conflicts.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-            if _cetf == "Unmapped":
-                _tag = "(unmapped theme)"
-            elif len(_ctkrs) >= 3:
-                _tag = "[!] EARLY DISTRIBUTION / ROTATION WARNING (3+ breakdowns)"
-            else:
-                _tag = "(isolated breakdown)"
-            print(f"  - {_cetf} ({len(_ctkrs)}): {', '.join(_ctkrs)}  {_tag}")
-        print("  Legend: 1-2 = isolated blowup | 3+ in one Bullish ETF = early rotation warning (tighten long stops; watch LEADING -> DETERIORATING)")
+        if unassigned_short_conflicts:
+            print()
+            print('[DIVERGENCE RADAR] ###Unassigned_Short = Stage 4 breakdowns inside currently Bullish ETFs:')
+            for _cetf, _ctkrs in sorted(unassigned_short_conflicts.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+                if _cetf == "Unmapped":
+                    _tag = "(unmapped theme)"
+                elif len(_ctkrs) >= 3:
+                    _tag = "[!] EARLY DISTRIBUTION / ROTATION WARNING (3+ breakdowns)"
+                else:
+                    _tag = "(isolated breakdown)"
+                print(f"  - {_cetf} ({len(_ctkrs)}): {', '.join(_ctkrs)}  {_tag}")
+            print("  Legend: 1-2 = isolated blowup | 3+ in one Bullish ETF = early rotation warning (tighten long stops; watch LEADING -> DETERIORATING)")
     print()
     print()
 
