@@ -193,9 +193,10 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
         return stocks, micro_info
 
     try:
-        from config.config import LONG_ENTRY, SHORT_ENTRY, BOTTOM_UP_THEME_CONFIG
+        from config.config import LONG_ENTRY, SHORT_ENTRY, BOTTOM_UP_THEME_CONFIG, SECTOR_CLASSIFICATION_CONFIG
         from themes.theme_translation_engine import THEME_TRANSLATION, THEME_ETF_MAPPING
 
+        spdr_etfs = {str(k).strip().upper() for k in SECTOR_CLASSIFICATION_CONFIG.get("SPDR_MAP", {}).keys()}
         fib_lead_floor = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LEADING_FLOOR", 61.8))
         fib_lag_ceil = float(BOTTOM_UP_THEME_CONFIG.get("FIBONACCI_LAGGING_CEILING", 42.0))
 
@@ -229,6 +230,11 @@ def apply_micro_theme_promotion(stocks, etf_master, benchmark_returns,
                 # Top-Down missed it (e.g. Restaurants/PEJ) and it has a mapped ETF in THEME_ETF_MAPPING.
                 if parent in td_set or micro not in THEME_ETF_MAPPING:
                     continue
+
+            # Never promote broad SPDR sectors (e.g. XLP, XLU, XLI) as Micro Leaders/Laggards
+            raw_micro_etfs = _parse_etf_tokens(THEME_ETF_MAPPING.get(micro))
+            if raw_micro_etfs and raw_micro_etfs[0] in spdr_etfs:
+                continue
 
             parent_cls = theme_class_map.get(parent)
             if parent_cls is None:

@@ -280,6 +280,7 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
 
     # Pure Bottom-Up rank for source attribution (Both vs BU vs TD)
     stats["BU_Rank"] = stats["BU_Normalized_Score"].rank(ascending=False, method="min")
+    bu_median_rank = total_themes / 2.0
     td_cls_lookup = td_class_map or {}
 
     theme_classes = []
@@ -303,7 +304,9 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
         is_bu_lead = (bu_rank <= n_leading) and (th_rng >= fib_lead_floor) and abs_bull_ok
         is_bu_lag = (bu_rank > lagging_start_idx) and (th_rng <= fib_lag_ceil) and abs_bear_ok
 
-        if idx < n_leading and th_rng >= fib_lead_floor and abs_bull_ok:
+        # Require above-median Bottom-Up breadth for Leading (and below-median for Lagging)
+        # so a macro ETF score alone cannot mask hollow stock participation.
+        if idx < n_leading and th_rng >= fib_lead_floor and abs_bull_ok and bu_rank <= bu_median_rank:
             theme_classes.append("Leading")
             if is_bu_lead and td_cls == "Leading":
                 theme_sources.append("Both")
@@ -313,7 +316,7 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
                 theme_sources.append("TD")
             else:
                 theme_sources.append("BU" if bu_score >= td_score else "TD")
-        elif idx >= lagging_start_idx and th_rng <= fib_lag_ceil and abs_bear_ok:
+        elif idx >= lagging_start_idx and th_rng <= fib_lag_ceil and abs_bear_ok and bu_rank > bu_median_rank:
             theme_classes.append("Lagging")
             if is_bu_lag and td_cls == "Lagging":
                 theme_sources.append("Both")
