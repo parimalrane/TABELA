@@ -3,11 +3,11 @@ THEME_STRENGTH_CONFIG = {
     "BENCHMARK_TICKER": "SPY",
 
     # Relative-return weights by ETF performance period (Tide / Wave / Ripple).
-    # 60% 3M (Tide) + 30% 1M (Wave) + 10% 1W (Ripple) (0% 1D noise)
+    # 30% 3M (Tide) + 50% 1M (Wave) + 20% 1W (Ripple) (0% 1D noise)
     "PERIOD_WEIGHTS": {
-        "Performance 3M (%)": 0.60,
-        "Performance 1M (%)": 0.30,
-        "Performance 1W (%)": 0.10,
+        "Performance 3M (%)": 0.30,
+        "Performance 1M (%)": 0.50,
+        "Performance 1W (%)": 0.20,
         "Performance 6M (%)": 0.00,
         "Performance 1Y (%)": 0.00,
         "Performance 1D (%)": 0.00,
@@ -65,9 +65,9 @@ SHORT_RS_RAW_WEIGHTS = {
 
 # Weights for the sector composite strength score (Tide / Wave / Ripple)
 SECTOR_COMPOSITE_WEIGHTS = {
-    "Performance 1W (%)": 0.10,   # Ripple (10%)
-    "Performance 1M (%)": 0.30,   # Wave (30%)
-    "Performance 3M (%)": 0.60,   # Tide (60%)
+    "Performance 1W (%)": 0.20,   # Ripple (20%)
+    "Performance 1M (%)": 0.50,   # Wave (50%)
+    "Performance 3M (%)": 0.30,   # Tide (30%)
     "Performance YTD (%)": 0.00,  # Disabled (avoids stale 1Y distortion)
 }
 

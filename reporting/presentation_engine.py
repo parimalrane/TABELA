@@ -774,77 +774,17 @@ def print_macro_weather(stocks, theme_strength_settings):
             if not p4w.empty:
                 b_20d = int(round((p4w > 0).mean() * 100))
 
-    # --- Structural Breadth Output Rows (Stateless Minimal Table + Read Column) ---
+    # --- Structural Breadth Output Rows (Stateless Pure-Numbers Table) ---
     adv_pct = (adv_today / total_ad * 100) if total_ad > 0 else 50.0
     tot_ext = nh + nl
     pct_highs = (nh / tot_ext * 100) if tot_ext > 0 else 50.0
 
-    if adv_pct >= 75.0:
-        ad_read = "Broad Thrust"
-    elif adv_pct >= 60.0:
-        ad_read = "Bullish Breadth"
-    elif adv_pct >= 45.0:
-        ad_read = "Neutral / Mixed"
-    elif adv_pct >= 30.0:
-        ad_read = "Bearish Pressure"
-    else:
-        ad_read = "Broad Washout"
-
-    if pct_highs >= 75.0:
-        ext_read = "Strong Expansion"
-    elif pct_highs >= 60.0:
-        ext_read = "Healthy Uptrend"
-    elif pct_highs >= 45.0:
-        ext_read = "Balanced / Choppy"
-    elif pct_highs >= 25.0:
-        ext_read = "Lows Dominating"
-    else:
-        ext_read = "Broad Breakdown"
-
-    mom_read = "Mixed / Rotating"
+    print(f"    {'Category':<24} {'Breakdown':<28} {'Metric':<18} {'Share'}")
+    print("    " + "-" * 84)
+    print(f"    {'Advance / Decline (1D)':<24} {f'{adv_today:,} Adv / {dec_today:,} Dec':<28} {f'Ratio: {ad_ratio:.2f}':<18} {adv_pct:.1f}% Adv")
+    print(f"    {'52-Week Extremes (1Y)':<24} {f'{nh:,} Highs / {nl:,} Lows':<28} {f'Net: {net:+d}':<18} {pct_highs:.1f}% Highs")
     if b_5d is not None and b_20d is not None:
-        if b_5d >= 75 and b_20d >= 70:
-            mom_read = "Overbought / Stretched"
-        elif b_5d >= 60 and b_20d >= 55:
-            mom_read = "Broad Participation" if pct_highs >= 50.0 else "Rotation / Divergent"
-        elif b_5d >= 60 and b_20d < 45:
-            mom_read = "Oversold Bounce"
-        elif b_5d <= 35 and b_20d >= 55:
-            mom_read = "Short-Term Pullback"
-        elif b_5d <= 30 and b_20d <= 30:
-            mom_read = "Washed Out"
-        elif b_5d < 45 and b_20d < 45:
-            mom_read = "Broad Weakness"
-
-    # Cross-timeframe Tape Read synthesis (10 mutually exclusive regimes, priority-ordered)
-    tape_read = "Mixed / Choppy Tape — no broad tailwind; stick strictly to top-tier themes, smaller size."
-    if b_5d is not None and b_20d is not None:
-        if adv_pct < 25.0 and b_5d <= 30 and b_20d <= 30:
-            tape_read = "Capitulation / Washout — panic selling; late to chase fresh shorts, watch for snapback."
-        elif adv_pct >= 75.0 and b_5d >= 60:
-            tape_read = "Broad Thrust / Follow-Through — institutional accumulation day; high-conviction breakout tape."
-        elif b_5d >= 75 and b_20d >= 70 and pct_highs >= 65.0:
-            tape_read = "Extended / Overbought — stretched rally; avoid chasing extended entries, trail stops."
-        elif pct_highs >= 60.0 and b_5d >= 55 and b_20d >= 55 and adv_pct >= 50.0:
-            tape_read = "Aligned Bullish — all timeframes aligned up; offensive posture in leading themes."
-        elif pct_highs >= 60.0 and b_20d >= 55 and (adv_pct < 50.0 or b_5d < 45):
-            tape_read = "Pullback in Uptrend — normal dip inside healthy uptrend; dip-buy leading themes."
-        elif pct_highs >= 55.0 and b_20d < 45:
-            tape_read = "Distribution Under Surface — highs hold up, but average stocks rolling over; tighten risk."
-        elif pct_highs < 40.0 and b_5d < 45 and b_20d < 45:
-            tape_read = "Broad Risk-Off / Bearish — broad weakness across timeframes; favor shorts & cash."
-        elif pct_highs < 45.0 and b_5d >= 60 and b_20d < 45:
-            tape_read = "Oversold Bounce in Weak Tape — short-covering rally in damaged tape; avoid chasing breakouts."
-        elif pct_highs < 45.0 and b_5d >= 55 and b_20d >= 50:
-            tape_read = "Split / Rotation Tape — lagging pockets breaking down while median stocks hold up; selective longs + targeted shorts."
-
-    print(f"    {'Category':<24} {'Breakdown':<28} {'Metric':<18} {'Share':<14} {'Read'}")
-    print("    " + "-" * 107)
-    print(f"    {'Advance / Decline (1D)':<24} {f'{adv_today:,} Adv / {dec_today:,} Dec':<28} {f'Ratio: {ad_ratio:.2f}':<18} {f'{adv_pct:.1f}% Adv':<14} {ad_read}")
-    print(f"    {'52-Week Extremes (1Y)':<24} {f'{nh:,} Highs / {nl:,} Lows':<28} {f'Net: {net:+d}':<18} {f'{pct_highs:.1f}% Highs':<14} {ext_read}")
-    if b_5d is not None and b_20d is not None:
-        print(f"    {'Breadth Momentum (5/20D)':<24} {f'5-Day Pos: {b_5d}%':<28} {f'20-Day Pos: {b_20d}%':<18} {'-':<14} {mom_read}")
-        print(f"    > Tape Read: {tape_read}")
+        print(f"    {'Breadth Momentum (5/20D)':<24} {f'5-Day Pos: {b_5d}%':<28} {f'20-Day Pos: {b_20d}%':<18} -")
     _qa_warn = _range_data_quality_warning(stocks)
     if _qa_warn:
         print(_qa_warn)
