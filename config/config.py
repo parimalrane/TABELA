@@ -113,7 +113,7 @@ ZACKS_TO_SPDR = {
 # ==========================
 
 LONG_ENTRY = {
-    "MIN_RS": 50.0,                    # Must be in top half of market (excludes weak laggards)
+    "MIN_RS": 75.0,                    # Must be in top 25% of market (aligns with LEADER_MIN_RS & filters coattail laggards)
     "BREAKOUT_MIN_RS": 90.0,           # Minimum RS for Breakout classification (top 10%)
     "THEMES": ["Leading", "Unclassified Leader"],
     "BLOCKED_SECTOR_STATUSES": ["LAGGING"], # Never swim upstream against lagging sectors

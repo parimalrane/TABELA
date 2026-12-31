@@ -20,7 +20,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11' # Use the version matching your setup
+          python-version: '3.12' # Required by pandas-ta >= 0.4.x (matches local setup)
           
       - name: Install dependencies
         run: |

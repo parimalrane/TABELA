@@ -2,10 +2,11 @@ name: Daily Scanner Run (5 PM ET)
 
 on:
   schedule:
-    # 5:00 PM Eastern Time (Mon-Fri): 21:00 UTC during EDT (summer), 22:00 UTC during EST (winter).
-    # The Eastern Time guard step ensures only the true 5 PM ET slot executes year-round.
-    - cron: '0 21 * * 1-5'
-    - cron: '0 22 * * 1-5'
+    # 5:15 PM Eastern Time (Mon-Fri): 21:15 UTC during EDT (summer), 22:15 UTC during EST (winter).
+    # Off-the-hour (:15) avoids GitHub Actions top-of-hour queue congestion and gives post-market bars time to settle.
+    # The DST guard matches github.event.schedule against Eastern TZ (EDT vs EST) so queue delays never skip a run.
+    - cron: '15 21 * * 1-5'
+    - cron: '15 22 * * 1-5'
   workflow_dispatch:
 
 jobs:
@@ -15,16 +16,18 @@ jobs:
       contents: write
 
     steps:
-      - name: Check Eastern Time Window (5 PM ET)
+      - name: Check Eastern Time DST Slot (5:15 PM ET)
         id: tz_check
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "should_run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          ET_HOUR=$(TZ="America/New_York" date +%H)
-          echo "Current Eastern hour: $ET_HOUR"
-          if [ "$ET_HOUR" = "17" ]; then
+          ET_TZ=$(TZ="America/New_York" date +%Z)
+          SCHEDULE="${{ github.event.schedule }}"
+          echo "Current Eastern TZ: $ET_TZ | Triggered schedule: $SCHEDULE"
+          if { [ "$ET_TZ" = "EDT" ] && [ "$SCHEDULE" = "15 21 * * 1-5" ]; } || \
+             { [ "$ET_TZ" = "EST" ] && [ "$SCHEDULE" = "15 22 * * 1-5" ]; }; then
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_run=false" >> "$GITHUB_OUTPUT"
@@ -38,7 +41,7 @@ jobs:
         if: steps.tz_check.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
         if: steps.tz_check.outputs.should_run == 'true'
@@ -60,8 +63,8 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: |
-          python scanner/scanner.py > scanner_output.txt
-          cat scanner_output.txt
+          set -o pipefail
+          python scanner/scanner.py 2>&1 | tee scanner_output.txt
 
       - name: Extract Scan Date
         if: steps.tz_check.outputs.should_run == 'true'
@@ -91,4 +94,4 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
           git add market_data/screener_output/
-          git diff --quiet && git diff --staged --quiet || (git commit -m "TABELA Scanner: $SCAN_DATE" && git push)
+          git diff --staged --quiet || (git commit -m "TABELA Scanner: $SCAN_DATE" && git pull --rebase && git push)

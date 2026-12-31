@@ -1098,6 +1098,7 @@ def print_daily_scan(
 
     leading_lines = []
     lagging_lines = []
+    displayed_leading_tickers = set()
 
     for _, row in breadth_display_df.iterrows():
         mapped_theme = str(row['Mapped_Theme'])
@@ -1154,6 +1155,9 @@ def print_daily_scan(
 
         leaders_raw = str(row['Leaders']).strip()
         clean_tokens = [t.strip().lstrip("#") for t in leaders_raw.split(",") if t.strip()]
+        if is_leading:
+            for _tok in clean_tokens:
+                displayed_leading_tickers.add(_tok.replace("*", "").replace("~", "").replace("^", "").strip().upper())
         leaders_str = ", ".join(clean_tokens)
         if not leaders_str:
             target_lines.append(prefix)
@@ -1172,15 +1176,20 @@ def print_daily_scan(
             else:
                 target_lines.append(" " * prefix_len + line)
 
-    # Append Solo Leader / Apex Outlier stocks (Is_Theme_Exempt) so 100% of Long Watchlist is visible
+    # Append Solo Leader / Apex Outlier stocks (Is_Theme_Exempt) not already shown under Leading themes
     if long_candidates is not None and not long_candidates.empty and "Is_Theme_Exempt" in long_candidates.columns:
-        exempt_longs = long_candidates[long_candidates["Is_Theme_Exempt"].fillna(False).astype(bool)]
+        exempt_longs = long_candidates[long_candidates["Is_Theme_Exempt"].fillna(False).astype(bool)].copy()
+        if not exempt_longs.empty:
+            exempt_longs["_clean_tkr"] = exempt_longs["Ticker"].astype(str).str.replace("*", "", regex=False).str.replace("~", "", regex=False).str.replace("^", "", regex=False).str.strip().str.upper()
+            exempt_longs = exempt_longs[~exempt_longs["_clean_tkr"].isin(displayed_leading_tickers)]
         if not exempt_longs.empty:
             for m_th, grp in exempt_longs.groupby("Mapped_Theme", sort=False):
                 m_th_str = str(m_th).strip()
                 p_th_str = THEME_TRANSLATION.get(m_th_str, m_th_str)
                 th_cls_ex = str(grp["Theme_Class"].iloc[0]) if "Theme_Class" in grp.columns else "Neutral"
-                tier_lbl = "Apex Outlier" if th_cls_ex == "Lagging" else "Solo Leader"
+                sec_stat_ex = str(grp["Sector_Status"].iloc[0]) if "Sector_Status" in grp.columns else ""
+                is_apex = (th_cls_ex == "Lagging") or (sec_stat_ex not in ("LEADING", "IMPROVING"))
+                tier_lbl = "Apex Outlier" if is_apex else "Solo Leader"
                 macro = (p_th_str[:14] + "..") if len(p_th_str) > 16 else p_th_str.ljust(16)
                 micro = (m_th_str[:22] + "..") if len(m_th_str) > 24 else m_th_str.ljust(24)
                 rt_col = tier_lbl.ljust(18)
@@ -1241,12 +1250,18 @@ def print_daily_scan(
 
     if long_candidates is not None:
         if "Sector" in long_candidates.columns:
-            long_candidates["Sector (SPDR)"] = long_candidates["Sector"].map(ZACKS_TO_SPDR).fillna("N/A")
+            if "Sector (SPDR)" not in long_candidates.columns:
+                long_candidates["Sector (SPDR)"] = long_candidates["Sector"].map(ZACKS_TO_SPDR).fillna("N/A")
+            if "Mapped_Theme" in long_candidates.columns:
+                long_candidates.loc[long_candidates["Mapped_Theme"].astype(str).str.strip() == "REITs", "Sector (SPDR)"] = "XLRE"
             long_candidates["Sector Rank"] = long_candidates["Sector (SPDR)"].map(sector_rs_map).fillna(0).astype(int)
 
     if distribution_watchlist is not None:
         if "Sector" in distribution_watchlist.columns:
-            distribution_watchlist["Sector (SPDR)"] = distribution_watchlist["Sector"].map(ZACKS_TO_SPDR).fillna("N/A")
+            if "Sector (SPDR)" not in distribution_watchlist.columns:
+                distribution_watchlist["Sector (SPDR)"] = distribution_watchlist["Sector"].map(ZACKS_TO_SPDR).fillna("N/A")
+            if "Mapped_Theme" in distribution_watchlist.columns:
+                distribution_watchlist.loc[distribution_watchlist["Mapped_Theme"].astype(str).str.strip() == "REITs", "Sector (SPDR)"] = "XLRE"
             distribution_watchlist["Sector Rank"] = distribution_watchlist["Sector (SPDR)"].map(sector_rs_map).fillna(0).astype(int)
 
     strong_bullish_out = "========================================\nSTRONG BULLISH (Trend Continuation)\nLegend: ~ = Unknown/Unclassified\n========================================\n"
@@ -1332,6 +1347,8 @@ def print_daily_scan(
 
     if "Micro_Tier" in long_candidates_df.columns:
         display_df["Micro_Tier"] = long_candidates_df["Micro_Tier"].reindex(display_df.index).fillna("")
+    if "Sector_Status" in long_candidates_df.columns:
+        display_df["Sector_Status"] = long_candidates_df["Sector_Status"].reindex(display_df.index).fillna("")
     true_longs = display_df
     true_long_tickers = true_longs["Ticker"].tolist()
 
@@ -1428,7 +1445,7 @@ def print_daily_scan(
     bullish_list = []
     if not true_longs.empty:
         bullish_df = true_longs.copy()
-        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Zacks', 'ZΔ', 'RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier']
+        cols = ['Ticker', 'Price', 'Mapped_Theme', 'Theme_Class', 'Zacks', 'ZΔ', 'RS_Rating', '52H %', '52L %', 'Sector (Rk)', 'Micro_Tier', 'Is_Theme_Exempt', 'Sector_Status']
         cols = [c for c in cols if c in bullish_df.columns]
         bullish_df = bullish_df[cols]
         bullish_df['_score_num'] = pd.to_numeric(bullish_df['RS_Rating'], errors='coerce').fillna(0)
@@ -1446,18 +1463,28 @@ def print_daily_scan(
         bearish_df = bearish_df.sort_values(['_score_num'], ascending=[True]).drop(columns=['_score_num'])
         bearish_list = bearish_df.to_dict('records')
 
-    def _micro_tag(theme_name, tier):
+    def _micro_tag(theme_name, tier, is_exempt=False, theme_cls="", sector_status=""):
         tier = str(tier or "")
         if tier == "Micro Leader":
             return str(theme_name)[:21] + " [ML]"
         if tier == "Micro Lagging":
             return str(theme_name)[:20] + " [MLg]"
+        if is_exempt:
+            is_apex = (str(theme_cls) == "Lagging") or (str(sector_status) not in ("LEADING", "IMPROVING"))
+            tag = " [Apex]" if is_apex else " [Solo]"
+            return str(theme_name)[:26 - len(tag)] + tag
         return str(theme_name)[:26]
 
     def format_bullish_row(r):
         t = str(r.get("Ticker", "")).strip()[:6]
         pr = str(r.get("Price", ""))[:8]
-        theme = _micro_tag(r.get("Mapped_Theme", ""), r.get("Micro_Tier"))
+        theme = _micro_tag(
+            r.get("Mapped_Theme", ""),
+            r.get("Micro_Tier"),
+            is_exempt=bool(r.get("Is_Theme_Exempt", False)),
+            theme_cls=r.get("Theme_Class", ""),
+            sector_status=r.get("Sector_Status", ""),
+        )
         zk = str(r.get("Zacks", ""))[:2]
         zd = str(r.get("ZΔ", "-"))[:3]
         rs = str(r.get("RS_Rating", ""))[:4]
@@ -1500,10 +1527,12 @@ def print_daily_scan(
     active_bearish_set = set(all_bearish_tickers)
 
     # 1. LONG UNIVERSE
+    from config.config import LONG_ENTRY as _LONG_ENTRY_CFG
+    _min_rs_lbl = int(round(float(_LONG_ENTRY_CFG.get("MIN_RS", 75.0))))
     long_out = sep_line
     long_out += '1. LONG UNIVERSE (Screened Institutional Leaders)\n'
-    long_out += 'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 52W>=50% ZΔ>=0) | RS >= 50 | Price >= $10 | Vol >= 1M (or 500k+$50M$) | Beta >= 0.8 (or RS>=85)\n'
-    long_out += 'Legend: [ML] = Micro Leader | ^ = Zacks 3 Elite | ~ = Unclassified Leader\n'
+    long_out += f'Criteria: Leading Themes | Non-Lagging Sectors (or Diverging Sub-ETF) | Zacks 1-2 (or Z3 RS>=95 52W>=50% ZΔ>=0) | RS >= {_min_rs_lbl} | Price >= $10 | Vol >= 1M (or 500k+$50M$) | Beta >= 0.8 (or RS>=85)\n'
+    long_out += 'Legend: [ML] = Micro Leader | [Solo] = Solo Leader | [Apex] = Apex Outlier | * = Theme/Sector Exempt | ^ = Zacks 3 Elite | ~ = Unclassified Leader\n'
     long_out += sep_line
 
     if bullish_list:
@@ -1901,15 +1930,11 @@ def print_daily_scan(
     for _e, _stks in leading_etf_stocks.items():
         if _stks and _e not in long_etf_header:
             long_etf_header.append(_e)
-    if unassigned_long_stocks:
-        long_etf_header.append('Unassigned_Long')
     leading_etf_str = ','.join(long_etf_header)
     bearish_etf_header = list(active_lagging_etfs)
     for _e, _stks in lagging_etf_stocks.items():
         if _stks and _e not in bearish_etf_header:
             bearish_etf_header.append(_e)
-    if unassigned_short_stocks:
-        bearish_etf_header.append('Unassigned_Short')
     lagging_etf_str = ','.join(bearish_etf_header)
 
     # =========================================================================
