@@ -35,7 +35,7 @@ BOTTOM_UP_THEME_CONFIG = {
     "SHRINKAGE_C": 10.0,                # Confidence weighting parameter (smooths small themes)
     "TOP_TIER_PCT": 0.20,               # Top 20% of themes = Leading (Pareto 20/20)
     "BOTTOM_TIER_PCT": 0.20,            # Bottom 20% of themes = Lagging (Pareto 20/20)
-    "FIBONACCI_LEADING_FLOOR": 61.8,  # Must hold >= 61.8% 52W Range to qualify as Leading (Strict Golden Ratio)
+    "FIBONACCI_LEADING_FLOOR": 78.6,  # Must hold >= 78.6% 52W Range to qualify as Leading (Fibonacci 78.6% level)
     "FIBONACCI_LAGGING_CEILING": 42.0,  # Must be <= 42.0% 52W Range to qualify as Lagging (allows bear-rally short entries)
     # Dual-Engine Composite Weights:
     "WEIGHT_TOP_DOWN_ETF": 0.50,        # 50% Macro Top-Down ETF momentum
@@ -126,7 +126,7 @@ LONG_ENTRY = {
     "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
     "BETA_BYPASS_MIN_RS": 85.0,        # Uncorrelated momentum leaders (RS >= 85, e.g. REGN/REPL) bypass MIN_BETA
     "MIN_PCT_OFF_LOW": 0.0,            # 52W distance unconstrained (evaluated on chart)
-    "MIN_52W_RANGE": 0.0,              # 52W range unconstrained for Zacks 1-2 (evaluated on chart; Z3 uses PULLBACK_CONFIG 50%)
+    "MIN_52W_RANGE": 50.0,             # 52W range floor >= 50% (blocks damaged bottom-half bounces; matches Z3)
     "BREAKOUT_MIN_52W_RANGE": 85.0,    # Minimum 52W range for breakout classification (near highs)
     # Zacks 3 Exception:
     "ZACKS_3_EXCEPTION_ENABLED": True,
@@ -160,7 +160,7 @@ SHORT_ENTRY = {
     "MIN_VOLUME": 1_000_000,
     "MIN_BETA": 0.8,                   # Exclude slow movers (missing/NA Beta for IPOs passes; skipped if col absent)
     "MAX_PCT_OFF_HIGH": 0.0,           # 52W distance unconstrained for Z4-5 (evaluated on chart)
-    "MAX_52W_RANGE": 100.0,            # Preserved for backward-compat
+    "MAX_52W_RANGE": 50.0,             # 52W range ceiling <= 50% (blocks upper-half stocks; mirrors Long MIN_52W_RANGE)
 }
 
 # ==========================

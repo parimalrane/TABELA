@@ -28,6 +28,9 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
 
     enabled = config.get("ENABLED", True)
     min_rs = float(config.get("LEADER_MIN_RS", 75.0))
+    min_52w_range = float(config.get("LEADER_MIN_52W_RANGE", 90.0))
+    min_price = float(config.get("LEADER_MIN_PRICE", 10.0))
+    min_volume = float(config.get("LEADER_MIN_VOLUME", 1_000_000))
     max_off_hi = float(config.get("LEADER_MAX_OFF_HIGH_PCT", 15.0))
     C = float(config.get("SHRINKAGE_C", 10.0))
     top_pct = float(config.get("TOP_TIER_PCT", 0.20))
@@ -39,8 +42,32 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
 
     df = stocks.copy()
 
-    # Clean price columns to calculate % off 52-week high or range near highs
-    if "52 Week High" in df.columns and "Last Close" in df.columns:
+    # Filter to institutional liquid pool (Price >= $10, Avg Volume >= 1M) when columns exist
+    if "Last Close" in df.columns:
+        px_liq = pd.to_numeric(
+            df["Last Close"].astype(str).str.replace(r"[%$,]", "", regex=True),
+            errors="coerce"
+        ).fillna(0.0)
+        df = df[px_liq >= min_price].copy()
+    if "Avg Volume" in df.columns:
+        vol_liq = pd.to_numeric(
+            df["Avg Volume"].astype(str).str.replace(r"[%$,]", "", regex=True),
+            errors="coerce"
+        ).fillna(0.0)
+        df = df[vol_liq >= min_volume].copy()
+
+    # Calculate 52W H-L Range (primary) for constituent leadership near 52W highs
+    if "Price as a % of 52 Wk H-L Range" in df.columns:
+        range_val = pd.to_numeric(
+            df["Price as a % of 52 Wk H-L Range"].astype(str).str.replace(r"[%$,]", "", regex=True),
+            errors="coerce"
+        ).fillna(0.0)
+    elif "52W Range" in df.columns:
+        range_val = pd.to_numeric(
+            df["52W Range"].astype(str).str.replace(r"[%$,]", "", regex=True),
+            errors="coerce"
+        ).fillna(0.0)
+    elif "52 Week High" in df.columns and "Last Close" in df.columns:
         clean_close = pd.to_numeric(
             df["Last Close"].astype(str).str.replace(r"[%$,]", "", regex=True),
             errors="coerce"
@@ -50,29 +77,19 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
             errors="coerce"
         )
         pct_off_hi = ((clean_high - clean_close) / clean_high * 100.0).fillna(999.0)
+        range_val = (100.0 - pct_off_hi).clip(lower=0.0)
     elif "% off Hi" in df.columns:
         pct_off_hi = pd.to_numeric(
             df["% off Hi"].astype(str).str.replace(r"[%$,]", "", regex=True),
             errors="coerce"
         ).abs().fillna(999.0)
-    elif "Price as a % of 52 Wk H-L Range" in df.columns:
-        range_val = pd.to_numeric(
-            df["Price as a % of 52 Wk H-L Range"].astype(str).str.replace(r"[%$,]", "", regex=True),
-            errors="coerce"
-        ).fillna(0.0)
-        pct_off_hi = (100.0 - range_val).clip(lower=0.0)
-    elif "52W Range" in df.columns:
-        range_val = pd.to_numeric(
-            df["52W Range"].astype(str).str.replace(r"[%$,]", "", regex=True),
-            errors="coerce"
-        ).fillna(0.0)
-        pct_off_hi = (100.0 - range_val).clip(lower=0.0)
+        range_val = (100.0 - pct_off_hi).clip(lower=0.0)
     else:
-        pct_off_hi = pd.Series(0.0, index=df.index)
+        range_val = pd.Series(100.0, index=df.index)
 
-    # Individual constituent leadership condition
+    # Individual constituent leadership condition: RS >= 75 and 52W Range >= 90%
     rs_col = pd.to_numeric(df.get("RS_Rating", 0), errors="coerce").fillna(0)
-    is_leader = (rs_col >= min_rs) & (pct_off_hi <= max_off_hi)
+    is_leader = (rs_col >= min_rs) & (range_val >= min_52w_range)
     df["_is_constituent_leader"] = is_leader
 
     # Filter out Unknown / empty themes for the statistical aggregation
@@ -304,9 +321,10 @@ def calculate_bottom_up_theme_classification(stocks, top_down_theme_strength=Non
         is_bu_lead = (bu_rank <= n_leading) and (th_rng >= fib_lead_floor) and abs_bull_ok
         is_bu_lag = (bu_rank > lagging_start_idx) and (th_rng <= fib_lag_ceil) and abs_bear_ok
 
-        # Require above-median Bottom-Up breadth for Leading (and below-median for Lagging)
-        # so a macro ETF score alone cannot mask hollow stock participation.
-        if idx < n_leading and th_rng >= fib_lead_floor and abs_bull_ok and bu_rank <= bu_median_rank:
+        # Require above-median Bottom-Up breadth and at least 1 constituent leader for Leading
+        # (and below-median for Lagging) so a macro ETF score alone cannot mask hollow stock participation.
+        n_leaders = int(stats.loc[idx, "leaders"])
+        if idx < n_leading and th_rng >= fib_lead_floor and abs_bull_ok and bu_rank <= bu_median_rank and n_leaders >= 1:
             theme_classes.append("Leading")
             if is_bu_lead and td_cls == "Leading":
                 theme_sources.append("Both")

@@ -189,6 +189,17 @@ def _meets_criteria(row, criteria_dict):
                 except (ValueError, TypeError):
                     pass
 
+    if "MAX_52W_RANGE" in criteria_dict:
+        max_52w = criteria_dict["MAX_52W_RANGE"]
+        if max_52w is not None and float(max_52w) < 100.0:
+            if "Price as a % of 52 Wk H-L Range" in row and pd.notna(row["Price as a % of 52 Wk H-L Range"]):
+                try:
+                    pos_52w = float(str(row["Price as a % of 52 Wk H-L Range"]).replace('%', '').strip())
+                    if pos_52w > float(max_52w):
+                        return False
+                except (ValueError, TypeError):
+                    pass
+
     return True
 
 def pre_distribution_update(registry: Dict, current_long_candidates: pd.DataFrame, stocks: pd.DataFrame = None) -> Tuple[Dict, Dict]:
